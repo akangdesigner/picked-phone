@@ -81,7 +81,8 @@ const HIDDEN = [
   {id:'h5', k:'dorm', fig:4, d:'12月8日 週一 23:40', loc:'宿舍'},
   {id:'h6', k:'street', fig:5, d:'12月11日 週五 00:31', loc:'宿舍附近'}
 ];
-const thumb = p => p.paper ? `<div class="thumbp">${RULES}</div>` : scene(p.k, p.fig);
+const pic = (id, cls) => `<img class="${cls}" src="img/${id}.jpg" alt="" draggable="false">`;
+const thumb = p => p.paper ? `<div class="thumbp">${RULES}</div>` : pic(p.id, 'tim');
 
 /* ---------- 聊聊（聊天 App）與簡訊 ---------- */
 // 訊息格式：[邊, 內容, 時間, 發話人(群組用)]；邊＝l 左、r 右、st 貼圖(左)、rst 貼圖(右)、ts 日期
@@ -256,7 +257,7 @@ function renderHome() {
   $('apps').innerHTML = `
     <div class="wg wg-w"><div><small>溪洲</small><b>17°</b></div><div class="wg-s">☁️ 多雲<br><small>最高 20° 最低 15°</small></div></div>
     <div class="wg wg-c"><small>星期${'日一二三四五六'[d.getDay()]}</small><b>${d.getDate()}</b><span>12/18 期末報告繳交</span></div>
-    <button class="wg wg-p" id="wgp"><span class="wg-img">${scene('cat')}</span><span class="wg-t">回憶・一個月前</span></button>
+    <button class="wg wg-p" id="wgp"><span class="wg-img">${pic('cat','tim')}</span><span class="wg-t">回憶・一個月前</span></button>
     ${APPS.map(appBtn).join('')}`;
   $('dock').innerHTML = DOCK.map(appBtn).join('');
   document.querySelectorAll('#home .app').forEach(b => b.onclick = () => open(b.dataset.o, b.dataset.n));
@@ -325,7 +326,7 @@ function viewer(list, i) {
 function step(d) { const n = pidx + d; if (n < 0 || n >= plist.length) return; pidx = n; drawView(); }
 function drawView() {
   const p = plist[pidx];
-  $('stage').innerHTML = p.paper ? `<div class="paper">${RULES}</div>` : `<div style="width:100%;aspect-ratio:1">${scene(p.k, p.fig)}</div>`;
+  $('stage').innerHTML = p.paper ? `<div class="paper">${RULES}</div>` : `<div style="width:100%;aspect-ratio:3/4">${pic(p.id,'sim')}</div>`;
   zoom = 1; tx = 0; ty = 0;
   $('vtitle').innerHTML = esc(p.d.split(' ')[0]) + '<br><small style="color:#888">' + esc(p.d.split(' ').slice(1).join(' ')) + '</small>';
   $('vinfo').innerHTML = `<b>${esc(p.d)}</b><span>📍 ${esc(p.loc)}</span>${p.dev?`<span>${esc(p.dev)}</span>`:''}`;

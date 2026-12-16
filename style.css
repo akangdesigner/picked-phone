@@ -213,3 +213,5 @@ input.ntitle{margin:0 12px 8px;background:none;border:0;border-bottom:1px solid 
 .plus{color:#8e98a3;font-size:24px;padding:0 4px}
 .chat.s-sms .m.r{background:#0a84ff}
 .inp.s-sms button{background:#0a84ff}
+.tim{width:100%;height:100%;object-fit:cover;display:block}
+.sim{width:100%;height:100%;object-fit:contain;display:block;user-select:none;-webkit-user-drag:none}
