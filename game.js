@@ -475,7 +475,7 @@ function openChat(src, id) {
 }
 // 已讀與回覆照真人節奏：對方不會秒讀，讀了也要想一下才回；離開聊天室時回覆會跳通知
 const rnd = (a, b) => (a + Math.random() * (b - a)) * 1000;
-const READ = {mom:[12, 30], kai:[25, 60], yun:[8, 20], grp:[10, 25]};
+const READ = {mom:[1, 3], kai:[2, 5], yun:[1, 3], grp:[1, 4]};
 function readTxt(m, t) {
   if (m[0][0] !== 'r' || csrc !== 'chat' || t.self) return '';
   if (m.length > 4) return m[4] ? (t.group ? `已讀 ${m[4]}<br>` : '已讀<br>') : '';
@@ -492,19 +492,19 @@ function send(t) {
   const m = ['r', v, hm, undefined, 0, 'm' + Date.now()]; t.msgs.push(m); addMsg(m, t);
   if (t.self) return;
   const key = src + ':' + t.id, first = t.reply && !S.sent[key] && !t.pending;
-  const [lo, hi] = READ[t.id] || [15, 40];
+  const [lo, hi] = READ[t.id] || [1, 5];
   // 先讀
-  let readAt = rnd(first ? lo : lo * 1.5, first ? hi : hi * 2);
+  let readAt = rnd(lo, hi);
   if (src === 'chat') {
-    if (t.group) { let n = 0; const step = () => { n++; markRead(m, t, n); if (n < t.group - 1) setTimeout(step, rnd(6, 30)); }; setTimeout(step, readAt); }
+    if (t.group) { let n = 0; const step = () => { n++; markRead(m, t, n); if (n < t.group - 1) setTimeout(step, rnd(1, 4)); }; setTimeout(step, readAt); }
     else setTimeout(() => markRead(m, t, 1), readAt);
   }
   if (!first) return;
   t.pending = 1;
   // 再回：讀完想一下、打字要時間
-  let at = readAt + rnd(8, 22);
+  let at = readAt + rnd(2, 5);
   t.reply.forEach((r, k) => {
-    if (k) at += rnd(3, 6) + r.length * 250;
+    if (k) at += rnd(1, 2.5) + r.length * 120;
     setTimeout(() => {
       const now = new Date(), hm2 = pad2(now.getHours()) + ':' + pad2(now.getMinutes());
       const rm = ['l', r, hm2, t.group ? '小芸' : undefined]; t.msgs.push(rm);
