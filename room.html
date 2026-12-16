@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>喜房（密室試玩）</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#000;overflow:hidden;font-family:-apple-system,"PingFang TC","Noto Sans TC",sans-serif;color:#eee;user-select:none;-webkit-user-select:none}
+#view{position:fixed;inset:0;overflow:hidden;touch-action:none}
+.wall{position:absolute;top:0;height:100%;aspect-ratio:1/1;left:0;will-change:transform;transition:opacity .45s}
+.wall.hide{opacity:0;pointer-events:none}
+.wall>img.bg{width:100%;height:100%;display:block;filter:brightness(.82) contrast(1.05) saturate(.9)}
+.hs{position:absolute;transform:translate(-50%,-50%);border-radius:50%;cursor:pointer}
+.hs::after{content:"";position:absolute;left:50%;top:50%;width:10px;height:10px;margin:-5px;border-radius:50%;background:rgba(255,240,220,.55);box-shadow:0 0 10px rgba(255,220,180,.8);animation:pulse 2.4s infinite;opacity:.0}
+body.hint .hs::after{opacity:1}
+@keyframes pulse{0%,100%{transform:scale(.7);opacity:.25}50%{transform:scale(1.2);opacity:.8}}
+/* 相機才看得到 */
+.ghost{position:absolute;pointer-events:none;mix-blend-mode:screen;opacity:0;transition:opacity .6s;filter:contrast(1.25) brightness(.9)}
+.ghost img{width:100%;height:100%;object-fit:cover;object-position:50% 40%;display:block}
+body.cam .ghost{opacity:.62}
+/* 手電筒才看得到 */
+.scrawl{position:absolute;transform:translate(-50%,-50%);font-family:"Noto Serif TC","Songti TC",serif;color:rgba(120,10,10,.85);font-weight:700;letter-spacing:.2em;opacity:0;text-shadow:0 0 1px rgba(60,0,0,.6);pointer-events:none;mix-blend-mode:multiply;writing-mode:vertical-rl}
+body.torch .scrawl{opacity:1}
+/* 黑暗層 */
+#dark{position:fixed;inset:0;pointer-events:none;background:#000;opacity:0;transition:opacity .4s}
+body.torch #dark{opacity:.9;-webkit-mask-image:radial-gradient(circle 130px at var(--lx,50%) var(--ly,45%),transparent 30%,#000 100%);mask-image:radial-gradient(circle 130px at var(--lx,50%) var(--ly,45%),transparent 30%,#000 100%)}
+.vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 45%,rgba(0,0,0,.75) 100%)}
+.grain{position:fixed;inset:-50%;pointer-events:none;opacity:.08;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");animation:gr 1s steps(4) infinite}
+@keyframes gr{25%{transform:translate(3%,-2%)}50%{transform:translate(-2%,3%)}75%{transform:translate(2%,2%)}}
+/* 轉身 */
+.turn{position:fixed;top:50%;width:44px;height:88px;margin-top:-44px;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.55);font-size:30px;cursor:pointer;z-index:5}
+.turn.l{left:0;background:linear-gradient(90deg,rgba(0,0,0,.5),transparent)}
+.turn.r{right:0;background:linear-gradient(270deg,rgba(0,0,0,.5),transparent)}
+body.cam .turn{display:none}
+/* 內心獨白 */
+#say{position:fixed;left:16px;right:16px;bottom:calc(120px + env(safe-area-inset-bottom));padding:12px 14px;background:rgba(10,4,4,.78);border-left:2px solid #8e1b1b;font-size:15px;line-height:1.7;letter-spacing:.03em;opacity:0;transform:translateY(8px);transition:.35s;pointer-events:none;z-index:6}
+#say.on{opacity:1;transform:none}
+/* 手上的手機 */
+#ph{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));width:76px;height:96px;border-radius:14px;background:#b3121c;box-shadow:0 8px 24px rgba(0,0,0,.7),inset 0 0 0 2px #6d0a10;z-index:7;cursor:pointer;transition:all .4s cubic-bezier(.2,.8,.2,1);overflow:hidden}
+#ph .scr{position:absolute;inset:5px;border-radius:10px;background:#0b0b0d;display:flex;align-items:center;justify-content:center;font-size:11px;color:#888}
+#ph .scr b{font-size:20px;color:#ddd;font-weight:600}
+#ph.open{width:min(330px,calc(100vw - 32px));height:260px;border-radius:26px}
+#ph.open .mini{display:none}
+#ph .apps{display:none;position:absolute;inset:5px;border-radius:22px;background:linear-gradient(160deg,#2b1416,#0d0607);padding:16px 14px;flex-wrap:wrap;gap:14px 0;align-content:flex-start}
+#ph.open .apps{display:flex}
+.ap{width:25%;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:11px;color:#ddd;cursor:pointer}
+.ap i{width:52px;height:52px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:24px}
+.ap.on i{box-shadow:0 0 0 2px #fff}
+.sb{width:100%;display:flex;justify-content:space-between;font-size:11px;color:#bbb;padding:0 6px 4px}
+/* 相機取景 */
+#cam{position:fixed;inset:0;pointer-events:none;display:none;z-index:4}
+body.cam #cam{display:block}
+#cam .fr{position:absolute;inset:70px 20px 170px;border:1px solid rgba(255,255,255,.35)}
+#cam .fr::before,#cam .fr::after{content:"";position:absolute;left:33.3%;right:33.3%;top:0;bottom:0;border-left:1px solid rgba(255,255,255,.15);border-right:1px solid rgba(255,255,255,.15)}
+#cam .top{position:absolute;top:calc(20px + env(safe-area-inset-top));left:0;right:0;text-align:center;font-size:12px;color:#ffcc00;letter-spacing:.1em}
+#cam .rec{position:absolute;top:calc(20px + env(safe-area-inset-top));left:20px;font-size:12px;color:#fff}
+#shut{position:fixed;left:50%;bottom:calc(40px + env(safe-area-inset-bottom));width:70px;height:70px;margin-left:-35px;border-radius:50%;border:4px solid #fff;background:rgba(255,255,255,.9);background-clip:content-box;padding:4px;z-index:8;display:none;cursor:pointer}
+body.cam #shut{display:block}
+#camx{position:fixed;left:24px;bottom:calc(58px + env(safe-area-inset-bottom));font-size:15px;color:#fff;z-index:8;display:none;cursor:pointer}
+body.cam #camx{display:block}
+#lastshot{position:fixed;left:24px;bottom:calc(100px + env(safe-area-inset-bottom));width:46px;height:46px;border-radius:6px;border:2px solid #fff;background:#222 center/cover;z-index:8;display:none}
+body.cam #lastshot.has{display:block}
+#flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:9;transition:opacity .5s}
+body.cam #ph{display:none}
+</style>
+</head>
+<body>
+<div id="view"></div>
+<div id="dark"></div>
+<div class="vig"></div>
+<div class="grain"></div>
+<div class="turn l" id="tl">‹</div>
+<div class="turn r" id="tr">›</div>
+<div id="cam"><div class="top">照片</div><div class="rec">⚡︎ 自動</div><div class="fr"></div></div>
+<div id="lastshot"></div>
+<div id="camx">完成</div>
+<div id="shut"></div>
+<div id="flash"></div>
+<div id="say"></div>
+<div id="ph">
+  <div class="scr mini"><div style="text-align:center"><b>3:21</b><br>12月19日</div></div>
+  <div class="apps">
+    <div class="sb"><span>3:21</span><span>無服務　23%</span></div>
+    <div class="ap" data-a="cam"><i style="background:#3a3a3c">📷</i>相機</div>
+    <div class="ap" data-a="torch"><i style="background:#3a3a3c">🔦</i>手電筒</div>
+    <div class="ap" data-a="line"><i style="background:#06c755;color:#fff;font-size:15px;font-weight:800">LINE</i>LINE</div>
+    <div class="ap" data-a="pho"><i style="background:#fff">🌼</i>照片</div>
+    <div class="ap" data-a="note"><i style="background:#ffd60a">📝</i>備忘錄</div>
+    <div class="ap" data-a="close"><i style="background:transparent;border:1px solid #555;font-size:18px">⌄</i>放下</div>
+  </div>
+</div>
+<script>
+(() => {
+const $ = id => document.getElementById(id);
+// 座標都是該面牆圖片的百分比
+const WALLS = [
+  { id:'bed', hs:[
+      {x:50,y:58,r:120,t:'被子摺得很整齊，枕頭有兩個。<br>其中一個枕頭上有一個凹痕，像剛剛有人躺過。'},
+      {x:88,y:75,r:50,t:'紅蠟燭。燒了很久，卻一點都沒有變短。'}],
+    ghost:{x:36,y:46,w:30,h:38}, scrawl:[{x:50,y:22,t:'等　你　等　你　等　你',s:15}] },
+  { id:'desk', hs:[
+      {x:32.5,y:65,r:50,t:'時鐘停在三點三十三分。<br>秒針在抖，但沒有往前走。'},
+      {x:48.6,y:58,r:45,t:'一朵紅花插在瓶子裡。<br>手機第一張照片寫著：「拿紅花的人在說謊。」<br>我把伸出去的手縮了回來。'},
+      {x:71,y:65,r:50,t:'木盒上了鎖，鎖頭是四個轉輪數字。'},
+      {x:50,y:87,r:70,t:'抽屜卡住了，拉不開。裡面有東西滑動的聲音。'}],
+    ghost:null, scrawl:[{x:22,y:30,t:'一九六八・十二・十二',s:13}] },
+  { id:'door', hs:[
+      {x:50,y:62,r:90,t:'門從外面鎖住了。<br>門縫外很安靜，安靜得像有人貼在上面聽。'},
+      {x:50,y:40,r:45,t:'紅色的「囍」字剪紙，邊角已經褪成粉色。<br>膠帶是新的。'}],
+    ghost:{x:4,y:52,w:26,h:34}, scrawl:[{x:77,y:40,t:"不要回答",s:22}] },
+  { id:'mirror', hs:[
+      {x:31.5,y:48.6,r:60,t:'鏡子裡有房間、有蠟燭、有窗戶。<br>沒有我。'},
+      {x:75,y:38.5,r:80,t:'窗戶整片糊滿舊報紙。<br>其中一則被撕掉一半：「溪洲……新娘……婚前夜……」<br>名字只剩「陳秀」兩個字。'}],
+    ghost:{x:25,y:38,w:13,h:22,inMirror:1}, scrawl:[{x:92,y:70,t:'他　沒　有　來',s:13}] }
+];
+let cur = 0, pan = 0, mode = '';
+const view = $('view');
+const els = WALLS.map((w, i) => {
+  const d = document.createElement('div'); d.className = 'wall' + (i ? ' hide' : '');
+  d.innerHTML = `<img class="bg" src="img/room/${w.id}.jpg" alt="">` +
+    (w.ghost ? `<div class="ghost" style="left:${w.ghost.x}%;top:${w.ghost.y}%;width:${w.ghost.w}%;height:${w.ghost.h}%"><img src="img/room/bride.jpg" alt=""></div>` : '') +
+    w.scrawl.map(s => `<div class="scrawl" style="left:${s.x}%;top:${s.y}%;font-size:${s.s}px">${s.t}</div>`).join('') +
+    w.hs.map((h, j) => `<div class="hs" data-j="${j}" style="left:${h.x}%;top:${h.y}%;width:${h.r}px;height:${h.r}px"></div>`).join('');
+  view.appendChild(d); return d;
+});
+const size = () => view.clientHeight;
+const maxPan = () => Math.max(0, size() - view.clientWidth);
+function place() { pan = Math.min(maxPan(), Math.max(0, pan)); els.forEach(e => e.style.transform = `translateX(${-pan}px)`); }
+function center() { pan = maxPan() / 2; place(); }
+center(); addEventListener('resize', place);
+
+function turn(d) {
+  els[cur].classList.add('hide'); cur = (cur + d + 4) % 4; els[cur].classList.remove('hide');
+  center(); hideSay();
+}
+$('tl').onclick = () => turn(-1); $('tr').onclick = () => turn(1);
+
+// 拖曳看左右（手電筒模式＝移動光圈）
+let down = null, moved = 0;
+view.addEventListener('pointerdown', e => { down = { x: e.clientX, p: pan }; moved = 0; light(e); });
+addEventListener('pointermove', e => {
+  if (mode === 'torch') light(e);
+  if (!down) return;
+  const dx = e.clientX - down.x; moved = Math.max(moved, Math.abs(dx));
+  if (mode !== 'torch') { pan = down.p - dx; place(); }
+});
+addEventListener('pointerup', e => {
+  if (down && moved < 8) { const h = e.target.closest('.hs'); if (h && mode !== 'cam') say(WALLS[cur].hs[h.dataset.j].t); else if (!h) hideSay(); }
+  down = null;
+});
+function light(e) { document.body.style.setProperty('--lx', e.clientX + 'px'); document.body.style.setProperty('--ly', e.clientY + 'px'); }
+
+let sayT;
+function say(t) { const s = $('say'); s.innerHTML = t; s.classList.add('on'); clearTimeout(sayT); sayT = setTimeout(hideSay, 6000); }
+function hideSay() { $('say').classList.remove('on'); }
+
+// 手機
+const ph = $('ph');
+ph.addEventListener('click', e => {
+  const a = e.target.closest('.ap');
+  if (!ph.classList.contains('open')) { ph.classList.add('open'); return; }
+  if (!a) return;
+  const k = a.dataset.a;
+  if (k === 'close') { ph.classList.remove('open'); return; }
+  if (k === 'cam') { setMode('cam'); return; }
+  if (k === 'torch') { setMode(mode === 'torch' ? '' : 'torch'); a.classList.toggle('on', mode === 'torch'); ph.classList.remove('open'); say(mode === 'torch' ? '手電筒打開了。光照到的地方，牆壁好像比剛才更舊。' : '手電筒關了。'); return; }
+  if (k === 'line') { say('LINE 一直在轉圈。左上角寫著：無服務。<br>可是，剛才好像有一則通知跳出來又消失了。'); return; }
+  say('（試玩版還沒做這個 App）');
+});
+function setMode(m) {
+  mode = m; document.body.classList.toggle('cam', m === 'cam'); document.body.classList.toggle('torch', m === 'torch');
+  if (m === 'cam') { ph.classList.remove('open'); hideSay(); document.querySelectorAll('.ap[data-a=torch]').forEach(x => x.classList.remove('on')); }
+}
+$('camx').onclick = () => { setMode(''); const g = WALLS[cur].ghost; if (g) say(g.inMirror ? '鏡頭裡，鏡子中坐著一個穿紅衣的人。<br>我放下手機，看向鏡子。鏡子裡什麼都沒有。' : '我放下手機。<br>那個位置是空的。被子上卻多了一個坐過的凹痕。'); };
+$('shut').onclick = () => {
+  const f = $('flash'); f.style.transition = 'none'; f.style.opacity = .9; requestAnimationFrame(() => { f.style.transition = 'opacity .5s'; f.style.opacity = 0; });
+  const ls = $('lastshot'); ls.style.backgroundImage = `url(img/room/${WALLS[cur].id}.jpg)`; ls.classList.add('has');
+};
+// 開場：只給一句，不給說明
+setTimeout(() => say('……頭好痛。<br>這是哪裡？手機還握在我手上。'), 700);
+})();
+</script>
+</body>
+</html>
