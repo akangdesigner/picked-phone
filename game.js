@@ -10,7 +10,7 @@ const pad2 = n => String(n).padStart(2, '0');
 
 /* ---------- 存檔 ---------- */
 const KEY = 'picked-phone-v1';
-let S = {stage:0, notes:[], read:{}, sent:{}, tl:'12/12'};
+let S = {stage:0, notes:[], read:{}, sent:{}, tl:'12/12', hist:{}, cnt:{}};
 try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch(e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {} };
 
@@ -250,7 +250,7 @@ function pushLive(x) {
   const th = listOf(x.src).find(t => t.id === x.th);
   if (th.msgs.some(m => m[5]) || S.sent[x.src + ':' + x.th]) return; // 玩家已經跟他聊過，就不再推「你開機了嗎」這種訊息
   const d = new Date(), hm = pad2(d.getHours()) + ':' + pad2(d.getMinutes());
-  if (!th.msgs.some(m => m[1] === x.m)) { ensureToday(th); th.msgs.push(['l', x.m, hm]); }
+  if (!th.msgs.some(m => m[1] === x.m)) { ensureToday(th, x.src); pushMsg(x.src, th, ['l', x.m, hm]); }
   th.unread = 1; S.read[id] = 1; save();
   banner(x.src === 'sms' ? IC.msg : IC.chat, x.src === 'sms' ? th.n : 'LINE・' + th.n, x.m, () => openChat(x.src, th.id));
   if (cur === 'home') renderHome(); if (cur === 'msgs' || cur === 'chatapp') renderList(cur === 'msgs' ? 'sms' : 'chat');
@@ -410,7 +410,9 @@ const lastMsg = t => { const m = t.msgs.filter(m => m[0] !== 'ts').slice(-1)[0] 
   return [txt, fmtWhen(d, m[2])]; };
 const sortKey = t => { const d = tsOf(t), m = (t.msgs.filter(m => m[0] !== 'ts').slice(-1)[0] || [])[2] || '00:00';
   if (d === '今天') return 2e7 + +m.replace(':', ''); const [mo, da] = d.split('（')[0].split('/').map(Number); return (mo * 100 + da) * 1e4 + +m.replace(':', ''); };
-const ensureToday = t => { if (tsOf(t) !== '今天') t.msgs.push(['ts', '今天']); };
+const ensureToday = (t, src = 'chat') => { if (tsOf(t) !== '今天') pushMsg(src, t, ['ts', '今天']); };
+// 聊天紀錄存起來：重新整理後，你傳的、對方回的、後來進來的訊息都還在
+function pushMsg(src, t, m) { t.msgs.push(m); (S.hist[src + ':' + t.id] = S.hist[src + ':' + t.id] || []).push(m); save(); }
 function renderList(src) {
   const el = $(src === 'sms' ? 'msgs' : 'chatapp'), list = listOf(src);
   if (src === 'sms') {
@@ -482,36 +484,60 @@ function readTxt(m, t) {
   return t.group ? `已讀 ${t.group - 1}<br>` : '已讀<br>';
 }
 function markRead(m, t, n) {
-  m[4] = n; if (ct !== t) return;
+  m[4] = n; save(); if (ct !== t) return;
   const el = document.querySelector(`[data-mid="${m[5]}"]`); if (el) el.innerHTML = readTxt(m, t) + esc(m[2]);
+}
+// 對方怎麼回：先看有沒有關鍵字，第一次用劇本，之後輪流用各自的回話（字串或 [內容, 群組發話人]）
+const MORE = {
+  mom: [['你到底是誰','為什麼不說話'], ['我女兒在哪裡','求求你告訴我'], ['請你把手機送到派出所','我們會去拿'], ['……','你還在嗎']],
+  kai: [['所以你是誰'], ['語晴最近怪怪的','她說有人一直跟著她'], ['你撿到手機的地方在哪？'], ['……我先去問她室友']],
+  yun: [['欸你先別慌','語晴應該只是回阿嬤家'], ['我剛剛有看到她啦','她說她沒事'], ['你把手機放回原處就好了']],
+  grp: [[['你是誰？？','阿凱'], ['這是語晴的手機吧','小芸']], [['有人跟她家人聯絡了嗎','阿凱']], [['報告她的部分我先幫她寫','小芸'], ['……','阿凱']]],
+  unk: [['相簿你看完了嗎'], ['不要再問我是誰'], ['她在等你'], ['3:33 再聯絡']]
+};
+const KW = {
+  mom: [[/語晴|雨晴|我是/, ['你不是語晴','她都叫我媽 不會這樣講話']], [/撿|路邊|地上/, ['你在哪裡撿到的？？','拜託告訴我地址']], [/警察|報警/, ['我們已經報警了','你可以直接拿去派出所']]],
+  kai: [[/撿|路邊|地上/, ['在哪撿的？','她的手機從來不離身的']], [/語晴|雨晴|我是/, ['不要鬧了','語晴打字不會這樣']]],
+  yun: [[/語晴|雨晴|我是/, ['語晴！！你終於出現了','我就知道你沒事']]],
+  unk: [[/誰/, ['你很快就會知道']]]
+};
+function pickReply(src, t, v) {
+  const key = src + ':' + t.id;
+  for (const [re, arr] of (KW[t.id] || [])) if (re.test(v)) return arr;
+  if (!S.sent[key] && t.reply) return t.reply;
+  const pool = MORE[t.id]; if (!pool) return null;
+  const i = S.cnt[key] || 0; S.cnt[key] = i + 1; save();
+  return pool[i % pool.length];
 }
 function send(t) {
   const v = $('txt').value.trim(); if (!v) return; $('txt').value = ''; if ($('txt').oninput) $('txt').oninput();
   const d = new Date(), hm = pad2(d.getHours()) + ':' + pad2(d.getMinutes()), src = csrc;
-  if (tsOf(t) !== '今天') { t.msgs.push(['ts', '今天']); addMsg(['ts', '今天'], t); }
-  const m = ['r', v, hm, undefined, 0, 'm' + Date.now()]; t.msgs.push(m); addMsg(m, t);
+  if (tsOf(t) !== '今天') { pushMsg(src, t, ['ts', '今天']); addMsg(['ts', '今天'], t); }
+  const m = ['r', v, hm, undefined, 0, 'm' + Date.now()]; pushMsg(src, t, m); addMsg(m, t);
   if (t.self) return;
-  const key = src + ':' + t.id, first = t.reply && !S.sent[key] && !t.pending;
+  const key = src + ':' + t.id;
   const [lo, hi] = READ[t.id] || [1, 5];
   // 先讀
-  let readAt = rnd(lo, hi);
+  const readAt = rnd(lo, hi);
   if (src === 'chat') {
     if (t.group) { let n = 0; const step = () => { n++; markRead(m, t, n); if (n < t.group - 1) setTimeout(step, rnd(1, 4)); }; setTimeout(step, readAt); }
     else setTimeout(() => markRead(m, t, 1), readAt);
   }
-  if (!first) return;
+  if (t.pending) return; // 對方還在回上一則
+  const reply = pickReply(src, t, v); if (!reply) return;
   t.pending = 1;
   // 再回：讀完想一下、打字要時間
   let at = readAt + rnd(2, 5);
-  t.reply.forEach((r, k) => {
+  reply.forEach((r0, k) => {
+    const [r, who] = Array.isArray(r0) ? r0 : [r0, t.group ? '小芸' : undefined];
     if (k) at += rnd(1, 2.5) + r.length * 120;
     setTimeout(() => {
       const now = new Date(), hm2 = pad2(now.getHours()) + ':' + pad2(now.getMinutes());
-      const rm = ['l', r, hm2, t.group ? '小芸' : undefined]; t.msgs.push(rm);
-      if (k === t.reply.length - 1) { S.sent[key] = 1; save(); t.pending = 0; }
+      const rm = ['l', r, hm2, who]; pushMsg(src, t, rm);
+      if (k === reply.length - 1) { S.sent[key] = 1; save(); t.pending = 0; }
       if (ct === t && (cur === 'chatl' || cur === 'chatv')) { addMsg(rm, t); return; }
       t.unread = 1; UNREAD[t.id] = (UNREAD[t.id] || 0) + 1;
-      banner(src === 'sms' ? IC.msg : IC.chat, src === 'sms' ? t.n : (t.group ? t.n : 'LINE'), (src === 'chat' && t.group ? '小芸：' : (src === 'chat' ? t.n + '：' : '')) + r, () => { renderList(src); openChat(src, t.id); });
+      banner(src === 'sms' ? IC.msg : IC.chat, src === 'sms' ? t.n : (t.group ? t.n : 'LINE'), (src === 'chat' ? (who || t.n) + '：' : '') + r, () => { renderList(src); openChat(src, t.id); });
       if (cur === 'home') renderHome(); if (cur === 'msgs' || cur === 'chatapp') renderList(cur === 'msgs' ? 'sms' : 'chat');
     }, at);
   });
@@ -771,6 +797,8 @@ function act1Done() {
 }
 
 /* ---------- 開始 ---------- */
+// 把存下來的聊天紀錄接回去
+Object.entries(S.hist).forEach(([k, arr]) => { const [src, id] = k.split(':'); const th = listOf(src).find(t => t.id === id); if (th) arr.forEach(m => th.msgs.push(m)); });
 // 已解鎖過：重新整理直接回到上次的畫面，不用再滑一次、輸一次密碼
 if (S.stage >= 1) {
   let last = 'home'; try { last = sessionStorage.getItem('pp-last') || 'home'; } catch(e) {}
