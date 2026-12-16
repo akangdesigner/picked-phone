@@ -171,27 +171,29 @@ $('screens').innerHTML = `
   <div class="pad" id="pad"></div><div class="lockhint" id="lockhint"></div>
 </section>
 <section class="scr hide" id="home"><div class="apps" id="apps"></div><div class="pgdots"><i></i><i></i></div><div class="dock" id="dock"></div></section>
-<section class="scr hide appv" id="photos"></section>
-<section class="scr hide appv" id="msgs"></section>
+<section class="scr hide appv ios" id="photos"></section>
+<section class="scr hide appv ios" id="msgs"></section>
 <section class="scr hide appv" id="chatapp"></section>
 <section class="scr hide appv" id="chatl"></section>
-<section class="scr hide appv" id="chatv"></section>
-<section class="scr hide appv" id="map"></section>
-<section class="scr hide appv" id="notes"></section>
+<section class="scr hide appv ios" id="chatv"></section>
+<section class="scr hide appv ios" id="map"></section>
+<section class="scr hide appv ios" id="notes"></section>
 <section class="scr hide appv" id="temple"></section>
-<section class="scr hide appv" id="phone"></section>
-<section class="scr hide appv" id="cal"></section>
+<section class="scr hide appv ios" id="phone"></section>
+<section class="scr hide appv ios" id="cal"></section>
 <section class="scr hide appv" id="cam"></section>
-<section class="scr hide appv" id="settings"></section>
-<section class="scr hide appv" id="blank"></section>`;
+<section class="scr hide appv ios" id="settings"></section>
+<section class="scr hide appv ios" id="blank"></section>
+<section class="scr hide appv" id="wea"></section>`;
 
 let cur = 'lock';
+const LT = new Set(['chatapp','chatl','photos','msgs','chatv','map','notes','phone','cal','settings','blank']);
 const remember = v => { try { sessionStorage.setItem('pp-last', v); } catch(e) {} };
 function go(id) {
   if (id === 'home') remember('home');
   if (id === cur) return;
   $(cur).classList.add('hide'); $(id).classList.remove('hide'); cur = id;
-  $('ph').classList.toggle('lt', id === 'chatapp' || id === 'chatl');
+  $('ph').classList.toggle('lt', LT.has(id));
   $('bar').style.display = (id === 'lock' || id === 'pin') ? 'none' : 'block';
 }
 $('bar').style.display = 'none';
@@ -255,7 +257,7 @@ function pushLive(x) {
 }
 
 /* ---------- 主畫面 ---------- */
-const APPS = [['chat','LINE','chat'],['pho','相簿','photos'],['map','地圖','map'],['not','備忘錄','notes'],['tem','求籤','temple'],['cal','行事曆','cal'],['wea','天氣',''],['set','設定','settings']];
+const APPS = [['chat','LINE','chat'],['pho','相簿','photos'],['map','地圖','map'],['not','備忘錄','notes'],['tem','求籤','temple'],['cal','行事曆','cal'],['wea','天氣','wea'],['set','設定','settings']];
 const DOCK = [['phn','電話','phone'],['msg','訊息','msgs'],['pho','相簿','photos'],['cam','相機','cam']];
 const UNREAD = {mom:3, grp:12, kai:3, yun:4, cls:37};
 function badgeOf(o) {
@@ -281,7 +283,7 @@ function open(o, name) {
   if (!o) { blank(name); return; }
   remember(o);
   if (o === 'chat' || o === 'msgs') { renderList(o === 'msgs' ? 'sms' : 'chat'); go(o === 'msgs' ? 'msgs' : 'chatapp'); return; }
-  ({photos:renderPhotos, map:renderMap, notes:renderNotes, temple:renderTemple, phone:renderPhone, cal:renderCal, cam:renderCam, settings:renderSettings})[o]();
+  ({photos:renderPhotos, map:renderMap, notes:renderNotes, temple:renderTemple, phone:renderPhone, cal:renderCal, cam:renderCam, settings:renderSettings, wea:renderWea})[o]();
   go(o);
 }
 function blank(name) {
@@ -293,7 +295,7 @@ function blank(name) {
 let ptab = 'lib', plist = [], pidx = 0;
 function renderPhotos() {
   const s = $('photos');
-  s.innerHTML = `<div class="hd">相簿</div><div class="tabs"><button data-t="lib" class="${ptab==='lib'?'on':''}">圖庫</button><button data-t="alb" class="${ptab==='alb'?'on':''}">相簿</button></div><div class="body" id="pbody"></div>`;
+  s.innerHTML = `<div class="hd">${ptab === 'lib' ? '圖庫' : '相簿'}<span class="hdr">${ptab === 'lib' ? '<span class="pill">選取</span>' : ''}</span></div><div class="tabs"><button data-t="lib" class="${ptab==='lib'?'on':''}">圖庫</button><button data-t="alb" class="${ptab==='alb'?'on':''}">相簿</button></div><div class="body" id="pbody"></div>`;
   s.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { ptab = b.dataset.t; renderPhotos(); });
   const body = $('pbody');
   if (ptab === 'lib') { body.innerHTML = gridHTML(PHOTOS); bindGrid(body, PHOTOS); }
@@ -332,7 +334,8 @@ function viewer(list, i) {
   const v = document.createElement('div'); v.className = 'view'; v.id = 'view';
   v.innerHTML = `<div class="hd sm"><button class="back" id="vback">‹ 返回</button><span id="vtitle" style="font-size:14px;text-align:center"></span><span class="r"></span></div><div class="stage" id="stage"></div><div class="info" id="vinfo"></div><div class="vbar"><button id="vprev" aria-label="上一張">‹</button><button id="vinf" aria-label="資訊">ⓘ</button><button id="vnext" aria-label="下一張">›</button></div>`;
   $('photos').appendChild(v);
-  $('vback').onclick = () => v.remove();
+  $('ph').classList.remove('lt');
+  $('vback').onclick = () => { v.remove(); $('ph').classList.add('lt'); };
   $('vprev').onclick = () => step(-1); $('vnext').onclick = () => step(1);
   $('vinf').onclick = () => $('vinfo').classList.toggle('on');
   bindZoom($('stage'));
@@ -411,7 +414,8 @@ const ensureToday = t => { if (tsOf(t) !== '今天') t.msgs.push(['ts', '今天'
 function renderList(src) {
   const el = $(src === 'sms' ? 'msgs' : 'chatapp'), list = listOf(src);
   if (src === 'sms') {
-    el.innerHTML = '<div class="hd">訊息</div>' + `<div class="body list s-sms">${list.map(t => { const [lm, lt] = lastMsg(t); const un = t.unread !== 0 && !t.official; return `<button data-t="${t.id}"><span class="av" style="background:${t.c}">${t.av}</span><span class="t"><b>${esc(t.n)}</b><span class="sub">${esc(lm)}</span></span><span class="when">${esc(lt)}${un ? '<i class="dot"></i>' : ''}</span></button>`; }).join('')}</div>`;
+    const rows = list.slice().sort((a, b) => sortKey(b) - sortKey(a));
+    el.innerHTML = navI('<span class="lk">編輯</span>', `<span class="lk">${IS.compose}</span>`) + '<div class="hd">訊息</div>' + searchI() + `<div class="body ilist sms">${rows.map(t => { const lm = t.msgs.filter(m => m[0] !== 'ts').slice(-1)[0]; const un = t.unread !== 0 && !t.official; return `<button data-t="${t.id}"><i class="${un ? 'ud' : ''}"></i><span class="av">${t.official ? iniAv(t.n) : PERSON}</span><span class="t"><b>${esc(t.n)}</b><span class="sub">${esc(lm[1])}</span></span><span class="when">${whenI(tsOf(t), lm[2])}${IS.chev}</span></button>`; }).join('')}</div>`;
     el.querySelectorAll('[data-t]').forEach(b => b.onclick = () => openChat(src, b.dataset.t));
     return;
   }
@@ -431,7 +435,7 @@ function renderList(src) {
 let ct = null, csrc = 'chat', lastK = '';
 const keyOf = (m, t) => m[0] === 'ts' ? '' : m[0][0] === 'r' ? 'r' : 'l:' + (m[3] || t.id);
 function bubble(m, t, cont) {
-  if (m[0] === 'ts') return `<div class="ts">${esc(m[1])}</div>`;
+  if (m[0] === 'ts') return `<div class="ts">${csrc === 'sms' ? '<b>簡訊</b><br>' + esc(m[1] === '今天' ? '今天' : whenI(m[1], '')) : esc(m[1])}</div>`;
   const right = m[0][0] === 'r', st = m[0].includes('st'), line = csrc === 'chat';
   const time = m[2] ? `<span class="mt"${m[5] ? ` data-mid="${m[5]}"` : ''}>${readTxt(m, t)}${esc(m[2])}</span>` : '';
   const body = st ? `<div class="stk">${m[1]}</div>` : `<div class="m ${right ? 'r' : 'l'}${cont ? '' : ' tail'}">${esc(m[1])}</div>`;
@@ -456,15 +460,16 @@ function openChat(src, id) {
       <div class="chat s-chat" id="chat"></div>${t.official ? '<div class="inp s-chat lnno">此官方帳號不提供一對一聊天</div>' :
       `<form class="lnin" id="form"><span class="ico">${SV.plus}</span><span class="ico">${SV.cam}</span><span class="ico">${SV.img}</span><label class="fld"><input id="txt" placeholder="Aa" autocomplete="off" enterkeyhint="send"><span class="ico e">${SV.emo}</span></label><button aria-label="送出" id="sbtn" class="ico">${SV.mic}</button></form>`}`;
   } else {
-    $(screen).innerHTML = `<div class="hd sm s-sms"><button class="back" id="cback">‹</button><span class="cn">${esc(t.n)}</span><span class="r"></span></div>
-      <div class="chat s-sms" id="chat"></div>${t.official ? '<div class="inp" style="justify-content:center;color:#777;font-size:13px">此號碼不支援回覆</div>' : `<form class="inp s-sms" id="form"><input id="txt" placeholder="簡訊" autocomplete="off" enterkeyhint="send"><button aria-label="送出">↑</button></form>`}`;
+    const un = SMS.filter(x => x !== t && x.unread !== 0 && !x.official).length;
+    $(screen).innerHTML = `<div class="ichd"><button class="lk" id="cback">${IS.back}${un ? `<span class="bc">${un}</span>` : ''}</button><span class="who"><span class="av">${t.official ? iniAv(t.n) : PERSON}</span><small>${esc(t.n)} ›</small></span><span></span></div>
+      <div class="chat s-sms" id="chat"></div>${t.official ? '<div class="inoreply">此寄件者不支援回覆。</div>' : `<form class="iin" id="form"><span class="ipl">${IS.plus}</span><label class="ifl"><input id="txt" placeholder="簡訊" autocomplete="off" enterkeyhint="send"><button aria-label="送出" id="sbtn">${IS.mic}</button></label></form>`}`;
   }
   $('cback').onclick = () => { renderList(src); go(src === 'sms' ? 'msgs' : 'chatapp'); };
   $('chat').innerHTML = renderMsgs(t);
   $('chat').scrollTop = 1e6;
   if (!t.official) {
     $('form').onsubmit = e => { e.preventDefault(); send(t); };
-    if (src === 'chat') { const sb = $('sbtn'); $('txt').oninput = () => { const on = !!$('txt').value.trim(); sb.innerHTML = on ? SV.send : SV.mic; sb.classList.toggle('go', on); }; }
+    { const sb = $('sbtn'), on2 = src === 'chat' ? SV.send : IS.up, off2 = src === 'chat' ? SV.mic : IS.mic; $('txt').oninput = () => { const on = !!$('txt').value.trim(); sb.innerHTML = on ? on2 : off2; sb.classList.toggle('go', on); }; }
   }
   go(screen);
 }
@@ -517,11 +522,11 @@ function add(html) { const c = $('chat'); if (!c) return; c.insertAdjacentHTML('
 let mapPin = null;
 function renderMap() {
   const s = $('map');
-  const roads = `<path d="M0 70 Q40 60 100 75" stroke="#fff" stroke-width="3" fill="none"/><path d="M45 0 L55 100" stroke="#fff" stroke-width="3"/><path d="M0 30 L100 50" stroke="#fff" stroke-width="2"/><path d="M70 0 Q75 40 100 30" stroke="#fff" stroke-width="2" fill="none"/><path d="M60 100 Q80 50 100 10" stroke="#9cc3e6" stroke-width="5" fill="none" opacity=".9"/><text x="92" y="44" font-size="2.6" fill="#5a86b0">溪洲溪</text><rect x="20" y="56" width="14" height="10" fill="#d9e8cf"/><rect x="47" y="34" width="12" height="9" fill="#e8dcc9"/>`;
+  const roads = `<path d="M0 70 Q40 60 100 75" stroke="#fff" stroke-width="3" fill="none"/><path d="M45 0 L55 100" stroke="#fff" stroke-width="3"/><path d="M0 30 L100 50" stroke="#fff" stroke-width="2"/><path d="M70 0 Q75 40 100 30" stroke="#fff" stroke-width="2" fill="none"/><path d="M60 100 Q80 50 100 10" stroke="#a7d4f5" stroke-width="5" fill="none" opacity=".9"/><text x="92" y="44" font-size="2.6" fill="#5a86b0">溪洲溪</text><rect x="20" y="56" width="14" height="10" fill="#cfe8c4"/><rect x="47" y="34" width="12" height="9" fill="#e8dcc9"/>`;
   const pins = Object.entries(PLACES).filter(([k]) => k !== '清溪宮' || S.stage >= 2 || mapPin === '清溪宮')
-    .map(([k,p]) => `<g transform="translate(${p.x} ${p.y})"><path d="M0 0c-2.6 0-4.6-2-4.6-4.6C-4.6-8.2 0-12 0-12s4.6 3.8 4.6 7.4C4.6-2 2.6 0 0 0z" transform="scale(.7) translate(0 2)" fill="${k==='清溪宮'?'#b3122c':k===mapPin?'#ff3b30':'#4a90d9'}"/><text y="3.2" font-size="2.8" text-anchor="middle" fill="#333">${p.t.split('・')[0]}</text></g>`).join('');
-  s.innerHTML = `<div class="mapv"><svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMin meet"><rect x="-100" y="-100" width="300" height="300" fill="#ece6d8"/>${roads}${pins}</svg>
-    <form class="msearch" id="msf"><input id="mq" placeholder="搜尋地點" autocomplete="off" enterkeyhint="search"></form>
+    .map(([k,p]) => `<g transform="translate(${p.x} ${p.y})"><path d="M0 0c-2.6 0-4.6-2-4.6-4.6C-4.6-8.2 0-12 0-12s4.6 3.8 4.6 7.4C4.6-2 2.6 0 0 0z" transform="scale(.7) translate(0 2)" fill="${k==='清溪宮'?'#b3122c':k===mapPin?'#ea4335':'#ea4335'}"/><text y="3.2" font-size="2.8" text-anchor="middle" fill="#333">${p.t.split('・')[0]}</text></g>`).join('');
+  s.innerHTML = `<div class="mapv"><svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMin meet"><rect x="-100" y="-100" width="300" height="300" fill="#f3f1ed"/>${roads}${pins}</svg>
+    <form class="msearch" id="msf"><span class="mg">${SV.search}</span><input id="mq" placeholder="在這裡搜尋" autocomplete="off" enterkeyhint="search"></form>
     <div class="sheet" id="sheet"></div></div>`;
   $('msf').onsubmit = e => { e.preventDefault(); search($('mq').value.trim()); };
   mapPin ? showPlace(mapPin) : showTL();
@@ -555,26 +560,31 @@ const HERNOTES = [
   {t:'阿嬤說的', d:'11/19', b:'阿嬤說，有事情想不通，就去廟裡問神明。\n問之前要先講清楚自己是誰、住哪裡。\n\n籤要擲到聖筊才算數。'}
 ];
 function renderNotes() {
-  const mine = S.notes;
-  $('notes').innerHTML = `<div class="hd">備忘錄</div><div class="body note-l">
-    <div class="sect">我的筆記</div>${mine.length ? mine.map((n,i) => `<button data-m="${i}"><b>${esc(n.t || '新筆記')}</b><span>${esc(n.d)}　${esc((n.b||'').split('\n')[0])}</span></button>`).join('') : '<div style="color:#666;padding:6px 16px 10px;font-size:14px">點右下角，把線索和想法記下來。</div>'}
-    <div class="sect">語晴的備忘錄</div>${HERNOTES.map((n,i) => `<button data-h="${i}"><b>${esc(n.t)}</b><span>${n.d}　${esc(n.b.split('\n')[0])}</span></button>`).join('')}
-  </div><button class="newn" id="newn" aria-label="新增筆記">＋</button>`;
+  const mine = S.notes, total = mine.length + HERNOTES.length;
+  const nrow = (n, attr, i) => `<button ${attr}="${i}"><b>${esc(n.t || '新增備忘錄')}</b><span><em>${esc(n.d)}</em>　${esc((n.b || '').split('\n').find(x => x.trim() && x !== n.t) || '沒有其他文字')}</span></button>`;
+  $('notes').innerHTML = navI(`<span class="lk yel">${IS.back}資料夾</span>`, `<span class="lk yel">${IS.more}</span>`) + `<div class="hd">備忘錄</div>${searchI()}<div class="body grp nl">
+    ${mine.length ? `<div class="gh">你的筆記</div><div class="card">${mine.map((n, i) => nrow(n, 'data-m', i)).join('')}</div>` : '<div class="gh">你的筆記</div><div class="card"><div class="ntip">點右下角 ✎，把線索和想法記下來。</div></div>'}
+    <div class="gh">前 30 天</div><div class="card">${HERNOTES.slice(0, 2).map((n, i) => nrow(n, 'data-h', i)).join('')}</div>
+    <div class="gh">11月</div><div class="card">${nrow(HERNOTES[2], 'data-h', 2)}</div>
+  </div><nav class="ntool"><span></span><small>${total} 則備忘錄</small><button class="lk yel" id="newn" aria-label="新增筆記">${IS.compose}</button></nav>`;
   $('notes').querySelectorAll('[data-h]').forEach(b => b.onclick = () => readNote(HERNOTES[+b.dataset.h]));
   $('notes').querySelectorAll('[data-m]').forEach(b => b.onclick = () => editNote(+b.dataset.m));
   $('newn').onclick = () => { const d = new Date(); S.notes.unshift({t:'', b:'', d:(d.getMonth()+1)+'/'+d.getDate()}); save(); editNote(0); };
 }
 function readNote(n) {
-  $('notes').innerHTML = `<div class="hd sm"><button class="back" id="nback">‹ 備忘錄</button><span></span><span class="r"></span></div><div class="ndoc"><h3>${esc(n.t)}</h3><div style="color:#888;font-size:13px;margin-bottom:10px">${n.d}</div>${esc(n.b)}</div>`;
+  $('notes').innerHTML = navI(`<button class="lk yel" id="nback">${IS.back}備忘錄</button>`, `<span class="lk yel">${IS.share}${IS.more}</span>`) +
+    `<div class="ndoc"><div class="ndt">2026年${n.d.replace('/', '月')}日</div><h3>${esc(n.t)}</h3>${esc(n.b)}</div>`;
   $('nback').onclick = renderNotes;
 }
 function editNote(i) {
   const n = S.notes[i];
-  $('notes').innerHTML = `<div class="hd sm"><button class="back" id="nback">‹ 備忘錄</button><span></span><button class="lnk r" id="ndel">刪除</button></div>
-    <input class="ntitle" id="nt" placeholder="標題" value="${esc(n.t)}"><textarea class="ned" id="nb" placeholder="記下線索、密碼、想法…">${esc(n.b)}</textarea>`;
+  $('notes').innerHTML = navI(`<button class="lk yel" id="nback">${IS.back}備忘錄</button>`, `<button class="lk yel" id="ndone">完成</button>`) +
+    `<div class="ndt">2026年${n.d.replace('/', '月')}日</div><input class="ntitle" id="nt" placeholder="標題" value="${esc(n.t)}"><textarea class="ned" id="nb" placeholder="記下線索、密碼、想法…">${esc(n.b)}</textarea>
+    <nav class="ntool"><button class="lk yel" id="ndel" aria-label="刪除">${IS.trash}</button><span></span><span></span></nav>`;
   const sync = () => { n.t = $('nt').value; n.b = $('nb').value; save(); };
   $('nt').oninput = sync; $('nb').oninput = sync;
-  $('nback').onclick = () => { if (!n.t && !n.b) S.notes.splice(i, 1); save(); renderNotes(); };
+  const back = () => { if (!n.t && !n.b) S.notes.splice(i, 1); save(); renderNotes(); };
+  $('nback').onclick = back; $('ndone').onclick = back;
   $('ndel').onclick = () => { S.notes.splice(i, 1); save(); renderNotes(); };
   setTimeout(() => { const el = n.t ? $('nb') : $('nt'); if (el) el.focus(); }, 50);
 }
@@ -618,38 +628,129 @@ function mineView() {
     <div class="qian"><h4>${QIAN.no}</h4>${QIAN.lines.join('<br>')}<small>${QIAN.note}</small></div>`;
 }
 
-/* ---------- 電話 ---------- */
+
+/* ---------- iOS 共用 ---------- */
+const apI = hm => { if (!hm) return ''; let [h, m] = hm.split(':').map(Number); return (h < 12 ? '上午' : '下午') + ((h % 12) || 12) + ':' + String(m).padStart(2, '0'); };
+function dayI(mo, da, hm) {
+  const now = new Date(), t0 = new Date(now.getFullYear(), now.getMonth(), now.getDate()), dt = new Date(now.getFullYear(), mo - 1, da);
+  const diff = Math.round((t0 - dt) / 864e5);
+  if (diff === 0) return apI(hm); if (diff === 1) return '昨天'; if (diff > 1 && diff < 7) return '星期' + WK[dt.getDay()];
+  return dt.getFullYear() + '/' + mo + '/' + da;
+}
+const whenI = (d, hm) => { if (d === '今天' || !d.includes('/')) return apI(hm); const [mo, da] = d.split('（')[0].split('/').map(Number); return dayI(mo, da, hm); };
+const PERSON = '<svg viewBox="0 0 40 40" style="width:100%;height:100%"><defs><linearGradient id="pg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a5abb8"/><stop offset="1" stop-color="#858b98"/></linearGradient></defs><rect width="40" height="40" fill="url(#pg)"/><circle cx="20" cy="16" r="7" fill="#fff"/><path d="M6 36c2-8 8-11 14-11s12 3 14 11z" fill="#fff"/></svg>';
+const iniAv = n => `<span class="ini">${esc([...n][0])}</span>`;
+const IS = {
+  info:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M12 11v6" stroke-linecap="round"/><circle cx="12" cy="7.6" r=".9" fill="currentColor" stroke="none"/></svg>',
+  compose:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6"/><path d="M17.5 3.5a2.1 2.1 0 0 1 3 3L12 15l-4 1 1-4z"/></svg>',
+  more:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><circle cx="8" cy="12" r="1" fill="currentColor"/><circle cx="12" cy="12" r="1" fill="currentColor"/><circle cx="16" cy="12" r="1" fill="currentColor"/></svg>',
+  trash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4.5h6V7M6 7l1 13h10l1-13"/></svg>',
+  share:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4M6 11H5v9h14v-9h-1"/></svg>',
+  star:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>',
+  clock:'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="10"/><path d="M12 6.5V12l3.5 2.2" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg>',
+  user:'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="10" r="3.4" fill="#fff"/><path d="M5.8 18.4c1.4-2.5 3.6-3.6 6.2-3.6s4.8 1.1 6.2 3.6" fill="#fff"/></svg>',
+  pad:'<svg viewBox="0 0 24 24" fill="currentColor"><g>' + [5,12,19].map(x => [4,10,16].map(y => `<circle cx="${x}" cy="${y}" r="2.3"/>`).join('')).join('') + '<circle cx="12" cy="21.5" r="2.3"/></g></svg>',
+  vm:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="6.5" cy="12" r="4"/><circle cx="17.5" cy="12" r="4"/><path d="M6.5 16h11"/></svg>',
+  chev:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg>',
+  back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 4-8 8 8 8"/></svg>',
+  mic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v2.5"/></svg>',
+  up:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>',
+  plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 6v12M6 12h12"/></svg>',
+  list:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1" fill="currentColor"/><circle cx="4.5" cy="12" r="1" fill="currentColor"/><circle cx="4.5" cy="18" r="1" fill="currentColor"/></svg>',
+  flash:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 2 5 13.5h6L10 22l8-11.5h-6z"/></svg>',
+  flip:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9a8 8 0 0 1 14-3l2 2M20 15a8 8 0 0 1-14 3l-2-2M20 4v4h-4M4 20v-4h4"/></svg>'
+};
+const navI = (left, right, title) => `<div class="nav">${left || '<span></span>'}<b class="nt">${title || ''}</b><span class="nr">${right || ''}</span></div>`;
+const searchI = (ph = '搜尋') => `<div class="srch">${SV.search}<span>${ph}</span>${IS.mic}</div>`;
+
+/* ---------- 電話（照 iOS） ---------- */
+let ptabP = 'rec', recF = 'all';
+const CALLS = [['媽媽','行動電話',12,14,'21:15',1,5],['媽媽','行動電話',12,13,'10:20',1,3],['+886 9••• ••• 333','台灣',12,14,'03:33',1,1],['阿凱','行動電話',12,13,'09:02',1,2],['小芸','行動電話',12,12,'18:40',0,1],['阿嬤','住家',12,6,'19:30',0,1]];
+const CONTACTS = ['小芸','怡安','阿凱','阿嬤','媽媽','爸爸','宿舍櫃台','房東 林先生'];
 function renderPhone() {
   S.read.calls = 1; save();
-  const calls = [['媽媽','行動電話','12/14',1,5],['媽媽','行動電話','12/13',1,3],['未知號碼','','12/14 03:33',1,1],['阿凱','行動電話','12/13',1,2],['小芸','行動電話','12/12',0,1]];
-  $('phone').innerHTML = `<div class="hd">最近通話</div><div class="body list">${calls.map(c => `<div class="row ${c[3]?'miss':''}"><span class="t"><b>${c[0]}${c[4]>1?` (${c[4]})`:''}</b><span class="sub">${c[3]?'未接來電':'已撥電話'}${c[1]?'・'+c[1]:''}</span></span><span class="when">${c[2]}</span></div>`).join('')}</div>`;
-  $('phone').querySelectorAll('.row').forEach(r => r.onclick = () => banner(IC.phn, '無法撥打', '沒有 SIM 卡。', null));
+  const el = $('phone'); let body = '';
+  if (ptabP === 'rec') {
+    const rows = CALLS.filter(c => recF === 'all' || c[5]);
+    body = navI('<span class="lk">編輯</span>', '', `<span class="seg"><button data-f="all" class="${recF==='all'?'on':''}">全部</button><button data-f="miss" class="${recF==='miss'?'on':''}">未接來電</button></span>`) +
+      `<div class="hd">最近通話</div><div class="body ilist">${rows.map(c => `<div class="irow call"><span class="ph-i">${c[5] ? '' : '<svg viewBox="0 0 24 24" fill="#8a8a8e"><path d="M6 3.5h3l1.5 4-2 1.3a10 10 0 0 0 6.7 6.7l1.3-2 4 1.5v3a1.5 1.5 0 0 1-1.6 1.5C10.400 19 5 13.600 4.500 5.100A1.5 1.5 0 0 1 6 3.5z"/></svg>'}</span><span class="t"><b class="${c[5]?'red':''}">${esc(c[0])}${c[6]>1?` (${c[6]})`:''}</b><span class="sub">${c[1]}</span></span><span class="when">${dayI(c[2], c[3], c[4])}</span><span class="ib">${IS.info}</span></div>`).join('')}</div>`;
+  } else if (ptabP === 'fav') {
+    body = navI('<span class="lk">編輯</span>', `<span class="lk">${IS.plus}</span>`) + `<div class="hd">喜好項目</div><div class="body ilist">${[['媽媽','行動電話'],['阿嬤','住家']].map(c => `<div class="irow call"><span class="av">${PERSON}</span><span class="t"><b>${c[0]}</b><span class="sub">${IS.clock.replace('fill="currentColor"','fill="#8a8a8e" style="width:12px;height:12px;vertical-align:-1px"')} ${c[1]}</span></span><span class="ib">${IS.info}</span></div>`).join('')}</div>`;
+  } else if (ptabP === 'con') {
+    body = navI('<span class="lk">群組</span>', `<span class="lk">${IS.plus}</span>`) + `<div class="hd">聯絡資訊</div>${searchI()}<div class="body ilist"><div class="irow me"><span class="av big">${iniAv('語')}</span><span class="t"><b>陳語晴</b><span class="sub">我的名片</span></span></div>${CONTACTS.map(n => `<div class="irow con"><span class="t"><b>${esc(n)}</b></span></div>`).join('')}<div class="cnt-n">${CONTACTS.length} 位聯絡人</div></div>`;
+  } else if (ptabP === 'key') {
+    const K = [['1',''],['2','ABC'],['3','DEF'],['4','GHI'],['5','JKL'],['6','MNO'],['7','PQRS'],['8','TUV'],['9','WXYZ'],['*',''],['0','+'],['#','']];
+    body = `<div class="kp"><div class="kpn" id="kpn"></div><div class="kpg">${K.map(k => `<button data-k="${k[0]}"><b>${k[0]}</b><small>${k[1]}</small></button>`).join('')}</div><button class="kpc" id="kpc"><svg viewBox="0 0 24 24" fill="#fff"><path d="M6 3.5h3l1.5 4-2 1.3a10 10 0 0 0 6.7 6.7l1.3-2 4 1.5v3a1.5 1.5 0 0 1-1.6 1.5C10.4 19 5 13.6 4.5 5.1A1.5 1.5 0 0 1 6 3.5z"/></svg></button></div>`;
+  } else {
+    body = navI('<span class="lk">問候語</span>', '') + `<div class="hd">語音信箱</div><div class="body"><div class="iempty">沒有語音留言</div></div>`;
+  }
+  const tabs = [['fav','喜好項目',IS.star],['rec','最近通話',IS.clock],['con','聯絡資訊',IS.user],['key','鍵盤',IS.pad],['vm','語音信箱',IS.vm]];
+  el.innerHTML = body + `<nav class="itab">${tabs.map(t => `<button data-p="${t[0]}" class="${ptabP===t[0]?'on':''}">${t[2]}<span>${t[1]}</span></button>`).join('')}</nav>`;
+  el.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { ptabP = b.dataset.p; renderPhone(); });
+  el.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { recF = b.dataset.f; renderPhone(); });
+  const nosim = () => banner(IC.phn, '無法撥打電話', '沒有 SIM 卡。', null);
+  el.querySelectorAll('.irow.call').forEach(r => r.onclick = nosim);
+  if (ptabP === 'key') {
+    el.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { const n = $('kpn'); if (n.textContent.length < 14) n.textContent += b.dataset.k; });
+    $('kpc').onclick = () => { if ($('kpn').textContent) nosim(); };
+  }
 }
 
-/* ---------- 行事曆 ---------- */
+/* ---------- 行事曆（照 iOS） ---------- */
+const EVENTS = {12:[['幫阿凱點名','上午8:10','#34c759']], 18:[['期末報告繳交','下午11:59','#ff3b30']], 25:[['社團交換禮物','下午7:00','#ff9500']]};
+let calSel = 0;
 function renderCal() {
-  const first = new Date(2026, 11, 1).getDay(), today = new Date().getMonth() === 11 ? new Date().getDate() : 16, ev = {12:1,18:1,25:1};
-  let g = '日一二三四五六'.split('').map(w => `<span class="w">${w}</span>`).join('');
-  for (let i = 0; i < first; i++) g += '<span></span>';
-  for (let d = 1; d <= 31; d++) g += `<span class="${d===today?'today':''} ${ev[d]?'ev':''}">${d}</span>`;
-  $('cal').innerHTML = `<div class="hd">行事曆</div><div class="cal"><div class="mh">2026年12月</div><div class="g">${g}</div></div>
-    <div class="evs"><div>12/12（六）<small>幫阿凱點名</small></div><div>12/18（五）<small>期末報告繳交</small></div><div>12/25（五）<small>社團交換禮物</small></div></div>`;
+  const first = new Date(2026, 11, 1).getDay(), now = new Date(), today = now.getMonth() === 11 && now.getFullYear() === 2026 ? now.getDate() : 16;
+  if (!calSel) calSel = today;
+  let cells = [];
+  for (let i = 0; i < first; i++) cells.push('<span></span>');
+  for (let d = 1; d <= 31; d++) { const wk = (first + d - 1) % 7; cells.push(`<button data-d="${d}" class="${d===today?'td':''} ${d===calSel?'sel':''} ${wk===0||wk===6?'we':''}"><b>${d}</b>${EVENTS[d]?'<i></i>':''}</button>`); }
+  const ev = EVENTS[calSel] || [];
+  $('cal').innerHTML = navI(`<span class="lk red">${IS.back}2026年</span>`, `<span class="lk red">${IS.list}${SV.search}${IS.plus}</span>`) +
+    `<div class="calh">12月</div><div class="calw">${'日一二三四五六'.split('').map(w => `<span>${w}</span>`).join('')}</div><div class="calg">${cells.join('')}</div>
+    <div class="cald">${'12月' + calSel + '日 星期' + WK[new Date(2026, 11, calSel).getDay()]}</div>
+    <div class="body cale">${ev.length ? ev.map(e => `<div class="ev"><i style="background:${e[2]}"></i><b>${e[0]}</b><span>${e[1]}</span></div>`).join('') : '<div class="iempty sm">沒有活動</div>'}</div>
+    <nav class="ctool"><span>今天</span><span>行事曆</span><span>收件匣</span></nav>`;
+  $('cal').querySelectorAll('[data-d]').forEach(b => b.onclick = () => { calSel = +b.dataset.d; renderCal(); });
 }
 
-/* ---------- 相機 ---------- */
-function renderCam() { $('cam').innerHTML = `<div class="camv"><span style="position:relative">相機目前無法使用</span></div>`; }
+/* ---------- 相機（照 iOS） ---------- */
+function renderCam() {
+  $('cam').innerHTML = `<div class="camtop"><span>${IS.flash}</span><span class="live">◎</span></div>
+    <div class="camv"><div class="camz"><span>.5</span><span class="on">1×</span><span>2</span></div></div>
+    <div class="cammodes"><span>縮時攝影</span><span>慢動作</span><span>影片</span><span class="on">照片</span><span>人像</span><span>全景</span></div>
+    <div class="cambot"><span class="camth"><img src="img/tmp.jpg" alt=""></span><button class="shut" id="shut" aria-label="拍照"></button><span class="camfl">${IS.flip}</span></div>`;
+  $('shut').onclick = () => { const f = document.createElement('div'); f.className = 'camflash'; $('cam').appendChild(f); setTimeout(() => f.remove(), 300); setTimeout(() => banner(IC.cam, '無法儲存照片', '儲存空間已滿。', null), 500); };
+}
 
-/* ---------- 設定 ---------- */
+/* ---------- 天氣（照 iOS；停在她失聯那晚的資料） ---------- */
+function renderWea() {
+  const hrs = [['現在','☁︎',17],['0時','☁︎',17],['1時','☁︎',16],['2時','☂︎',16],['3時','☂︎',15],['4時','☂︎',15],['5時','☁︎',15],['6時','☁︎',16]];
+  const days = [['今天','☁︎',15,20],['星期四','☂︎',14,19],['星期五','☂︎',14,18],['星期六','☁︎',13,19],['星期日','☀︎',14,22],['星期一','☁︎',15,21]];
+  $('wea').innerHTML = `<div class="wx"><div class="wxw">⚠︎ 無法更新・上次更新 12/12 下午11:40</div>
+    <div class="wxc"><small>我的位置</small><b>溪洲</b><div class="wxt">17°</div><div>多雲</div><div>最高 20° 最低 15°</div></div>
+    <div class="wxcard"><div class="wxn">預計多雲天氣將持續至凌晨 2 時左右，隨後可能下雨。</div><div class="wxh">${hrs.map(h => `<span><small>${h[0]}</small><i>${h[1]}</i><b>${h[2]}°</b></span>`).join('')}</div></div>
+    <div class="wxcard"><div class="wxn">📅 10 日天氣預報</div>${days.map(d => `<div class="wxd"><span>${d[0]}</span><i>${d[1]}</i><small>${d[2]}°</small><span class="wbar"><em style="left:${(d[2]-12)*8}%;right:${(24-d[3])*8}%"></em></span><b>${d[3]}°</b></div>`).join('')}</div></div>`;
+}
+
+/* ---------- 設定（照 iOS） ---------- */
+const SETG = [
+  [['#ff9500','✈︎','飛航模式','tg'],['#007aff','ᯤ','Wi‑Fi','未連線'],['#007aff','ᛒ','藍牙','開啟'],['#34c759','▮','行動服務','無 SIM 卡'],['#34c759','⌁','電池','']],
+  [['#ff3b30','◉','通知',''],['#ff2d55','♪','聲音與觸覺回饋',''],['#5856d6','☾','專注模式',''],['#5856d6','⌛︎','螢幕使用時間','']],
+  [['#8e8e93','⚙︎','一般',''],['#8e8e93','◐','控制中心',''],['#007aff','☀︎','螢幕顯示與亮度',''],['#5856d6','▦','主畫面與 App 資料庫',''],['#32ade6','❀','背景圖片','']],
+  [['#34c759','☺︎','面容 ID 與密碼',''],['#007aff','✋︎','隱私權與安全性','']]
+];
 function renderSettings() {
-  $('settings').innerHTML = `<div class="hd">設定</div><div class="body set">
-    <div class="sect">試玩跳關</div>
-    <button class="row" data-j="1"><span>第 2 關：她最後去了哪</span><span>›</span></button>
-    <button class="row" data-j="2"><span>第 3 關：第一首籤詩</span><span>›</span></button>
-    <div class="sect">遊戲</div>
-    <button class="row" id="reset"><span style="color:#ff453a">重新開始</span><span></span></button>
-    <div class="sect">關於本機</div><div class="row"><span>名稱</span><span>語晴的手機</span></div><div class="row"><span>電池</span><span>${bat}%</span></div></div>`;
+  const row = r => `<div class="srow"><span class="sic" style="background:${r[0]}">${r[1]}</span><span class="st">${r[2]}</span>${r[3] === 'tg' ? '<span class="tg"></span>' : `<span class="sv">${r[2] === '電池' ? bat + '%' : r[3]}</span>${IS.chev}`}</div>`;
+  $('settings').innerHTML = `<div class="hd">設定</div>${searchI()}<div class="body grp">
+    <div class="card"><div class="srow prof"><span class="av big">${iniAv('語')}</span><span class="st"><b>陳語晴</b><small>帳號、雲端、媒體與購買項目</small></span>${IS.chev}</div></div>
+    ${SETG.map(g => `<div class="card">${g.map(row).join('')}</div>`).join('')}
+    <div class="gh">試玩（開發用）</div>
+    <div class="card"><button class="srow" data-j="1"><span class="st">跳到第 2 關：她最後去了哪</span>${IS.chev}</button><button class="srow" data-j="2"><span class="st">跳到第 3 關：第一首籤詩</span>${IS.chev}</button><button class="srow" id="reset"><span class="st" style="color:#ff3b30">重新開始</span></button></div>
+    <div class="gf">語晴的手機・iOS 風格模擬</div></div>`;
   $('settings').querySelectorAll('[data-j]').forEach(b => b.onclick = () => { S.stage = +b.dataset.j; save(); banner(IC.set, '試玩跳關', '已跳到第 ' + (S.stage + 1) + ' 關', null); renderHome(); go('home'); });
-  $('reset').onclick = () => { try { localStorage.removeItem(KEY); } catch(e) {} location.reload(); };
+  $('reset').onclick = () => { try { localStorage.removeItem(KEY); sessionStorage.clear(); } catch(e) {} location.reload(); };
+  const tg = $('settings').querySelector('.tg'); tg.onclick = () => tg.classList.toggle('on');
 }
 
 /* ---------- 通知橫幅 ---------- */
