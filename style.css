@@ -216,53 +216,66 @@ input.ntitle{margin:0 12px 8px;background:none;border:0;border-bottom:1px solid 
 .tim{width:100%;height:100%;object-fit:cover;display:block}
 .sim{width:100%;height:100%;object-fit:contain;display:block;user-select:none;-webkit-user-drag:none}
 
-/* ---------- LINE 介面 ---------- */
-#chatapp,#chatl{background:#111214}
-.lnh{display:flex;justify-content:space-between;align-items:center;padding:4px 16px 8px}
-.lnh b{font-size:22px;font-weight:800;display:flex;align-items:center;gap:6px}.lnh b i{font-style:normal;font-size:12px;color:#aaa}
-.lni{display:flex;gap:16px;color:#eee}.lni svg{width:23px;height:23px}
-.lns{margin:0 16px 10px;background:#24262a;border-radius:10px;padding:8px 10px;display:flex;align-items:center;gap:8px;color:#8b8f96;font-size:14px}.lns svg{width:16px;height:16px}
-.lnf{display:flex;gap:8px;padding:0 16px 8px;overflow-x:auto;scrollbar-width:none}
-.lnf button{flex:none;border:1px solid #3a3d42;background:none;color:#ddd;border-radius:16px;padding:5px 13px;font:inherit;font-size:13px;cursor:pointer}
-.lnf button.on{background:#fff;color:#111;border-color:#fff;font-weight:700}
-.list.s-chat>button{border-bottom:0;padding:9px 16px;gap:13px}
-.list.s-chat .av{width:52px;height:52px;border-radius:50%}
-.list.s-chat b{font-size:15.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.list.s-chat .sub{font-size:13px;color:#8b8f96;margin-top:2px}
-.list.s-chat .when{font-size:11px;color:#8b8f96;gap:7px}
-.list.s-chat .t{min-width:0}
-.list.s-chat .cnt{background:#06c755;font-size:11px;min-width:19px;height:19px;font-weight:700}
-.lne{color:#666;text-align:center;padding:60px 0;font-size:14px}
-.lnt{display:flex;justify-content:space-around;border-top:1px solid #222428;padding:7px 0 30px;background:#111214}
-.lnt span{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10px;color:#8b8f96;position:relative;width:56px}
-.lnt span.on{color:#fff}.lnt svg{width:25px;height:25px}
-.lnt i{position:absolute;top:-4px;left:32px;background:#ff3b30;color:#fff;font-style:normal;font-size:10.5px;font-weight:700;min-width:17px;height:17px;border-radius:9px;display:grid;place-items:center;padding:0 4px}
+/* ---------- LINE 介面（淺色，照真的） ---------- */
+.ph.lt .sb{color:#111}.ph.lt .bar{background:#111}
+#chatapp{background:#fff;color:#111}
+.lnh{display:flex;align-items:center;gap:14px;padding:4px 14px 8px}
+.lnp{background:#111;color:#fff;border-radius:18px;padding:5px 12px;font-weight:700;font-size:15px;display:flex;align-items:center;gap:5px}.lnp i{font-style:normal;font-size:10px}
+.lnf2{font-weight:700;font-size:16px;color:#111;flex:1}
+.lni{display:flex;gap:16px;color:#111}.lni svg{width:24px;height:24px}
+.lns{margin:0 14px 6px;background:#f2f3f5;border-radius:9px;padding:8px 10px;display:flex;align-items:center;gap:8px;color:#9a9ca1;font-size:14px}.lns svg{width:17px;height:17px}.lns span{flex:1}
+.list.s-chat{background:#fff}
+.list.s-chat>button,.lnbd{border-bottom:0;padding:9px 14px;gap:12px;color:#111;display:flex;align-items:center;width:100%;background:none;font-family:inherit;text-align:left;cursor:pointer}
+.avw{position:relative;flex:none}
+.list.s-chat .av{width:50px;height:50px;border-radius:50%}
+.oab{position:absolute;left:-1px;bottom:-1px;width:17px;height:17px;border-radius:50%;background:#2f7bf6;color:#fff;font-style:normal;font-size:9px;display:grid;place-items:center;border:2px solid #fff}
+.list.s-chat b{font-size:15px;font-weight:700;display:flex;align-items:center;gap:3px;white-space:nowrap;overflow:hidden}
+.list.s-chat .nm{overflow:hidden;text-overflow:ellipsis}
+.list.s-chat em{color:#999;font-weight:400;flex:none}
+.mut{color:#b5b7bb;display:inline-flex;flex:none}.mut svg{width:13px;height:13px}
+.list.s-chat .sub{font-size:12.5px;color:#8e9095;margin-top:2px;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.35}
+.list.s-chat .when{font-size:10.5px;color:#a5a7ab;gap:6px;white-space:nowrap}
+.list.s-chat .t{min-width:0;flex:1}
+.list.s-chat .cnt{background:#06c755;font-size:11px;min-width:19px;height:19px;font-weight:700}.list.s-chat .cnt.g{background:#c4c6ca}
+.lnad{display:flex;gap:10px;align-items:center;padding:8px 14px 12px;border-bottom:1px solid #f0f0f2}
+.lnad div{flex:1;min-width:0}.lnad b{display:block;font-size:13.5px}.lnad span{display:block;font-size:12.5px;color:#333}.lnad small{color:#a5a7ab;font-size:10.5px}
+.adimg{width:84px;height:52px;border-radius:4px;background:linear-gradient(135deg,#2b1055,#d53a9d 60%,#ffd56b);flex:none}
+.av.bd{background:#ffe3ec;font-size:24px;width:50px;height:50px}
+.lnbd .chev{width:24px;height:24px;border-radius:50%;border:1px solid #ddd;display:grid;place-items:center;color:#555;font-size:16px}
+.lnt{display:flex;justify-content:space-around;border-top:1px solid #eee;padding:7px 0 30px;background:#fff}
+.lnt span{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10px;color:#111;position:relative;width:60px}
+.lnt svg{width:25px;height:25px}
+.lnt i{position:absolute;top:-4px;left:34px;background:#ff3b30;color:#fff;font-style:normal;font-size:10.5px;font-weight:700;min-width:17px;height:17px;border-radius:9px;display:grid;place-items:center;padding:0 4px}
+.lnt i.d{min-width:0;width:7px;height:7px;padding:0;top:0;left:36px}
 #chatapp .body{padding-bottom:0}
-/* LINE 聊天室 */
-.lnc{display:flex;align-items:center;gap:8px;padding:6px 14px 10px;background:#1b1d21}
+/* LINE 聊天室（預設主題：淺藍底、白／綠泡泡） */
+#chatl{background:#fff}
+.lnc{display:flex;align-items:center;gap:8px;padding:6px 14px 10px;background:#fff;color:#111}
 .lnc b{flex:1;font-size:16.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.lnb{background:none;border:0;color:#fff;font:400 30px/1 inherit;display:flex;align-items:center;gap:2px;cursor:pointer;padding:0 4px 0 0}
+.lnb{background:none;border:0;color:#111;font:400 30px/1 inherit;display:flex;align-items:center;gap:2px;cursor:pointer;padding:0 4px 0 0}
 .lnb span{font-size:15px;font-weight:600}
-.lnc .lni{gap:14px}.lnc .lni svg{width:22px;height:22px}
-.chat.s-chat{background:#1b1d21;gap:3px;padding:8px 10px}
-.chat.s-chat .ts{background:rgba(255,255,255,.1);color:#d0d3d8;padding:3px 11px;border-radius:12px;font-size:11px;margin:10px 0 6px}
+.lnc .lni{gap:16px}.lnc .lni svg{width:22px;height:22px}
+.chat.s-chat{background:#fff;gap:3px;padding:8px 10px}
+.chat.s-chat .ts{background:#eef0f2;color:#777;padding:3px 11px;border-radius:12px;font-size:11px;margin:10px 0 6px}
 .chat.s-chat .m{border-radius:19px;padding:8px 12px;font-size:15px;position:relative;line-height:1.4}
-.chat.s-chat .m.l{background:#2e3136;color:#f2f2f2}
-.chat.s-chat .m.r{background:#06c755;color:#fff}
-.chat.s-chat .m.l.tail::before{content:"";position:absolute;left:-5px;top:0;border-top:12px solid #2e3136;border-left:10px solid transparent}
-.chat.s-chat .m.r.tail::before{content:"";position:absolute;right:-5px;top:0;border-top:12px solid #06c755;border-right:10px solid transparent}
+.chat.s-chat .m.l{background:#eff1f3;color:#111}
+.chat.s-chat .m.r{background:#85e249;color:#111}
+.chat.s-chat .m.l.tail::before{content:"";position:absolute;left:-5px;top:0;border-top:12px solid #eff1f3;border-left:10px solid transparent}
+.chat.s-chat .m.r.tail::before{content:"";position:absolute;right:-5px;top:0;border-top:12px solid #85e249;border-right:10px solid transparent}
 .chat.s-chat .row-l,.chat.s-chat .row-r{margin-top:7px}
 .chat.s-chat .row-l.cont,.chat.s-chat .row-r.cont{margin-top:0}
 .chat.s-chat .row-r{align-items:flex-end;padding-right:4px}
 .chat.s-chat .row-l .row-b{padding-left:4px}
 .chat.s-chat .av.sm{width:36px;height:36px}.chat.s-chat .av.sm.sp{visibility:hidden}
-.chat.s-chat .who{color:#b8bcc2;font-size:11.5px;margin:0 0 3px 4px}
-.chat.s-chat .mt{color:#8b8f96;font-size:10px}
-.lnin{display:flex;align-items:center;gap:4px;padding:7px 8px 30px;background:#1b1d21;border-top:1px solid #26292e}
-.lnin .ico{width:34px;height:34px;display:grid;place-items:center;color:#c9ccd1;background:none;border:0;padding:0;flex:none;cursor:pointer}
+.chat.s-chat .who{color:#777;font-size:11.5px;margin:0 0 3px 4px}
+.chat.s-chat .mt{color:#aaa;font-size:10px}
+.chat.s-chat .typ i{background:#999}
+.lnin{display:flex;align-items:center;gap:4px;padding:7px 8px 30px;background:#fff;border-top:1px solid #eee}
+.lnin .ico{width:34px;height:34px;display:grid;place-items:center;color:#333;background:none;border:0;padding:0;flex:none;cursor:pointer}
 .lnin .ico svg{width:24px;height:24px}
-.lnin .fld{flex:1;display:flex;align-items:center;background:#2a2d31;border-radius:19px;padding:0 4px 0 12px;min-width:0}
-.lnin input{flex:1;background:none;border:0;color:#fff;font:16px "Noto Sans TC";padding:8px 0;outline:none;min-width:0}
+.lnin .fld{flex:1;display:flex;align-items:center;background:#f2f3f5;border-radius:19px;padding:0 4px 0 12px;min-width:0}
+.lnin input{flex:1;background:none;border:0;color:#111;font:16px "Noto Sans TC";padding:8px 0;outline:none;min-width:0}
 .lnin .fld .ico{width:28px;height:28px}.lnin .fld .ico svg{width:22px;height:22px}
 .lnin button.go{color:#06c755}
-.lnno{justify-content:center;color:#8b8f96;font-size:13px;background:#1b1d21}
+.lnno{justify-content:center;color:#8e9095;font-size:13px;background:#fff;border-top:1px solid #eee}
+.avi{width:100%;height:100%;object-fit:cover;display:block}

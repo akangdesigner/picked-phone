@@ -33,9 +33,10 @@ voc:'<svg viewBox="0 0 60 60"><rect width="60" height="60" fill="#1c1c1e"/><path
 
 /* ---------- 頭像 ---------- */
 const AV = {
-yun:'<svg viewBox="0 0 48 48"><rect width="48" height="48" fill="#c98a9a"/><circle cx="24" cy="20" r="9" fill="#f1d3c2"/><path d="M15 18q9-12 18 0v-4q-9-8-18 0z" fill="#2a1d22"/><path d="M8 48q16-22 32 0" fill="#3a2a33"/><g transform="translate(35 35)"><circle r="6" fill="#d1102e"/><circle cx="-3" cy="-3" r="3" fill="#e8384f"/><circle r="2" fill="#f5c542"/></g><path d="M35 41v7" stroke="#2f7a3a" stroke-width="2"/></svg>',
-kai:'<svg viewBox="0 0 48 48"><rect width="48" height="48" fill="#4a6b8a"/><circle cx="24" cy="20" r="9" fill="#e8c9b0"/><path d="M15 17q9-10 18 0v-3q-9-6-18 0z" fill="#111"/><path d="M8 48q16-22 32 0" fill="#22313f"/></svg>',
-mom:'<span>媽</span>',
+yun:'<img class="avi" src="img/av_yun.jpg" alt="">',
+kai:'<img class="avi" src="img/av_kai.jpg" alt="">',
+mom:'<img class="avi" src="img/av_mom.jpg" alt="">',
+grp:'<img class="avi" src="img/av_g1.jpg" alt="">', cls:'<img class="avi" src="img/av_g2.jpg" alt="">', dorm:'<img class="avi" src="img/av_g3.jpg" alt="">', pin:'<img class="avi" src="img/av_g7.jpg" alt="">', bo:'<img class="avi" src="img/av_g5.jpg" alt="">',
 unk:'<span>?</span>'
 };
 
@@ -92,7 +93,7 @@ const CHATS = [
     ['ts','12/13（日）'],['l','怎麼不接電話','10:15'],['l','你室友說你昨天沒回宿舍','10:16'],['l','看到馬上回電話','10:16'],
     ['ts','12/14（一）'],['l','晴晴 媽媽很擔心','08:40'],['l','我們報警了','21:12']],
     reply:['你是誰？？','為什麼拿著我女兒的手機']},
-  {id:'grp', n:'期末報告🔥', group:4, av:'<span style="font-size:22px">📚</span>', c:'#3a4a5a', msgs:[
+  {id:'grp', n:'期末報告🔥', group:4, av:AV.grp, c:'#3a4a5a', msgs:[
     ['ts','12/11（五）'],['l','問卷我收完了 共 86 份','21:03','阿凱'],['l','簡報模板我週末弄','21:10','小芸'],['r','前言我明天寫完','21:15'],['st','👍','21:15','阿凱'],
     ['ts','12/12（六）'],['l','語晴 前言好了嗎？','22:40','小芸'],['l','@語晴','23:30','小芸'],
     ['ts','12/13（日）'],['l','她從昨天就沒讀訊息','11:02','阿凱'],['l','有人聯絡得到她嗎','11:05','小芸']],
@@ -104,7 +105,12 @@ const CHATS = [
   {id:'yun', n:'小芸', av:AV.yun, c:'#c98a9a', msgs:[
     ['ts','12/13（日）'],['l','語晴你到底在哪？？','14:20'],['l','我剛剛好像在學校後門看到你','14:21'],['l','你幹嘛不理我','14:30'],['st','😢','14:30']],
     reply:['你回我了！你在哪？','……你不是她']},
-  {id:'oa_dorm', n:'溪洲大學 學生宿舍', official:1, unread:0, av:'<span style="font-size:22px">🏫</span>', c:'#2d5a46', msgs:[
+  {id:'cls', n:'中文系 113級 🎓', group:186, muted:1, av:AV.cls, c:'#c9a227', msgs:[
+    ['ts','今天'],['l','有人知道期末考範圍嗎','16:48','陳品妤'],['l','@All 週五的課改線上，連結晚點貼記事本','16:52','班代 柏翰']]},
+  {id:'keep', n:'Keep筆記', self:1, unread:0, av:'KEEPAV', c:'#06c755', msgs:[
+    ['ts','12/10（四）'],['r','前言：本研究以問卷調查大學生的夜間通勤習慣…（草稿）','21:20'],
+    ['ts','12/14（一）'],['r','12/19 宿舍消毒 東西收好','10:05']]},
+  {id:'oa_dorm', n:'溪洲大學 學生宿舍', official:1, unread:0, av:AV.dorm, c:'#2d5a46', msgs:[
     ['ts','12/14（一）'],['l','【宿舍公告】12/19（六）上午 9:00–12:00 全棟消毒，請同學將私人物品收妥，門窗保持關閉。','10:00']]},
   {id:'oa_line', n:'LINE', official:1, unread:0, av:'LINEAV', c:'#06c755', msgs:[
     ['ts','12/1（二）'],['l','12 月限定！免費貼圖已上架，期限內下載就送。','12:00']]}
@@ -185,6 +191,7 @@ function go(id) {
   if (id === 'home') remember('home');
   if (id === cur) return;
   $(cur).classList.add('hide'); $(id).classList.remove('hide'); cur = id;
+  $('ph').classList.toggle('lt', id === 'chatapp' || id === 'chatl');
   $('bar').style.display = (id === 'lock' || id === 'pin') ? 'none' : 'block';
 }
 $('bar').style.display = 'none';
@@ -249,9 +256,9 @@ function pushLive(x) {
 /* ---------- 主畫面 ---------- */
 const APPS = [['chat','LINE','chat'],['pho','相簿','photos'],['map','地圖','map'],['not','備忘錄','notes'],['tem','求籤','temple'],['cal','行事曆','cal'],['wea','天氣',''],['set','設定','settings']];
 const DOCK = [['phn','電話','phone'],['msg','訊息','msgs'],['pho','相簿','photos'],['cam','相機','cam']];
-const UNREAD = {mom:3, grp:12, kai:3, yun:4};
+const UNREAD = {mom:3, grp:12, kai:3, yun:4, cls:37};
 function badgeOf(o) {
-  if (o === 'chat') return CHATS.filter(t => t.unread !== 0).reduce((n, t) => n + (UNREAD[t.id] || 1), 0);
+  if (o === 'chat') return CHATS.filter(t => t.unread !== 0 && !t.muted).reduce((n, t) => n + (UNREAD[t.id] || 1), 0);
   if (o === 'msgs') return SMS.filter(t => t.unread !== 0).length;
   if (o === 'phone') return S.read.calls ? 0 : 6;
   if (o === 'temple') return S.stage === 2 && !S.read.qian ? 1 : 0;
@@ -367,6 +374,12 @@ const SV = {
   emo:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 14.5c1.8 2 5.2 2 7 0"/><circle cx="9.3" cy="10" r=".6" fill="currentColor"/><circle cx="14.7" cy="10" r=".6" fill="currentColor"/></svg>',
   mic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v2.5"/></svg>',
   send:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3.5 20.5 21 12 3.5 3.5l1 6.8L14 12l-9.5 1.7z"/></svg>',
+  alb:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="m12 8.6 1 2.1 2.3.3-1.7 1.6.4 2.3-2-1.1-2 1.1.4-2.3-1.7-1.6 2.3-.3z"/></svg>',
+  sq:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M5 5h14v10.5L13.5 19H5z"/><path d="M13.5 19v-3.5H19"/></svg>',
+  add:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 4.5v15M4.5 12h15"/></svg>',
+  scan:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16M7 12h10"/></svg>',
+  mute:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="m15.5 9.5 5 5m0-5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>',
+  t_today:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 4a8 8 0 1 0 8 8"/><path d="M12 8a4 4 0 1 0 4 4"/><circle cx="12" cy="12" r=".8" fill="currentColor"/></svg>',
   t_home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5V20h-5.5v-5.5h-5V20H4z"/></svg>',
   t_chat:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 11.3c0 4.3-4 7.8-9 7.8-1.1 0-2.2-.2-3.2-.5L4.2 20.5l1.2-3.8C3.9 15.3 3 13.4 3 11.3 3 7 7 3.5 12 3.5s9 3.5 9 7.8z"/></svg>',
   t_voom:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="3.5"/><path d="m10 9 5 3-5 3z"/></svg>',
@@ -374,15 +387,26 @@ const SV = {
   t_wal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3.5" y="6" width="17" height="13" rx="2.5"/><path d="M15 12.5h5.5M6 6l9-2.5L16 6"/></svg>'
 };
 const LINEAV = '<svg viewBox="0 0 60 60" style="width:100%;height:100%"><rect width="60" height="60" fill="#06c755"/><path d="M30 13c-11 0-20 7.2-20 16.2 0 8 7 14.7 16.7 16 .7.1 1.5.5 1.7 1 .2.5.1 1.3.1 1.8l-.3 1.7c-.1.5-.4 2 1.8 1.1s11.8-7 16.1-11.9c3-3.3 3.9-6.6 3.9-9.7C50 20.2 41 13 30 13z" fill="#fff"/><text x="30" y="33" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="900" font-size="10" fill="#06c755">LINE</text></svg>';
-const avOf = t => t.av === 'LINEAV' ? LINEAV : t.av;
+const KEEPAV = '<svg viewBox="0 0 60 60" style="width:100%;height:100%"><rect width="60" height="60" fill="#06c755"/><path d="M21 16h18v28l-9-6-9 6z" fill="none" stroke="#fff" stroke-width="3.2" stroke-linejoin="round"/></svg>';
+const avOf = t => t.av === 'LINEAV' ? LINEAV : t.av === 'KEEPAV' ? KEEPAV : t.av;
+const WK = '日一二三四五六';
+function fmtWhen(d, hm) {
+  const ap = hm => { if (!hm) return ''; let [h, m] = hm.split(':').map(Number); return (h < 12 ? '上午 ' : '下午 ') + ((h % 12) || 12) + ':' + String(m).padStart(2, '0'); };
+  if (d === '今天' || !d.includes('/')) return ap(hm);
+  const [mo, da] = d.split('（')[0].split('/').map(Number), now = new Date();
+  const t0 = new Date(now.getFullYear(), now.getMonth(), now.getDate()), dt = new Date(now.getFullYear(), mo - 1, da);
+  const diff = Math.round((t0 - dt) / 864e5);
+  if (diff === 1) return '昨天';
+  if (diff > 1 && diff < 7) return '星期' + WK[dt.getDay()];
+  return mo + '/' + da;
+}
 const tsOf = t => { let d = ''; t.msgs.forEach(m => { if (m[0] === 'ts') d = m[1]; }); return d; };
 const lastMsg = t => { const m = t.msgs.filter(m => m[0] !== 'ts').slice(-1)[0] || ['','','']; const d = tsOf(t);
-  const when = d === '今天' || !d.includes('/') ? (m[2] || '') : d.split('（')[0];
-  return [m[0].includes('st') ? (m[0][0] === 'r' ? '你傳送了貼圖' : '傳送了貼圖') : m[1], when]; };
+  const txt = m[0].includes('st') ? (m[0][0] === 'r' ? '你傳送了貼圖' : '傳送了貼圖') : (t.group && m[3] && m[0][0] !== 'r' ? m[3] + '：' : '') + m[1];
+  return [txt, fmtWhen(d, m[2])]; };
 const sortKey = t => { const d = tsOf(t), m = (t.msgs.filter(m => m[0] !== 'ts').slice(-1)[0] || [])[2] || '00:00';
-  if (d === '今天') return 9e6 + +m.replace(':', ''); const [mo, da] = d.split('（')[0].split('/').map(Number); return (mo * 100 + da) * 1e4 + +m.replace(':', ''); };
+  if (d === '今天') return 2e7 + +m.replace(':', ''); const [mo, da] = d.split('（')[0].split('/').map(Number); return (mo * 100 + da) * 1e4 + +m.replace(':', ''); };
 const ensureToday = t => { if (tsOf(t) !== '今天') t.msgs.push(['ts', '今天']); };
-let chatFilter = 'all';
 function renderList(src) {
   const el = $(src === 'sms' ? 'msgs' : 'chatapp'), list = listOf(src);
   if (src === 'sms') {
@@ -390,29 +414,31 @@ function renderList(src) {
     el.querySelectorAll('[data-t]').forEach(b => b.onclick = () => openChat(src, b.dataset.t));
     return;
   }
-  const F = {all: () => true, fr: t => !t.group && !t.official, gr: t => t.group, oa: t => t.official, co: () => false};
-  const rows = list.filter(F[chatFilter]).sort((a, b) => sortKey(b) - sortKey(a));
+  const rows = list.slice().sort((a, b) => sortKey(b) - sortKey(a));
   const total = badgeOf('chat');
-  el.innerHTML = `<div class="lnh"><b>聊天<i>▾</i></b><span class="lni">${SV.sort}${SV.newc}</span></div>
-    <div class="lns">${SV.search}<span>搜尋</span></div>
-    <div class="lnf">${[['all','全部'],['fr','好友'],['gr','群組'],['oa','官方帳號'],['co','社群']].map(([k, n]) => `<button data-f="${k}" class="${chatFilter === k ? 'on' : ''}">${n}</button>`).join('')}</div>
-    <div class="body list s-chat">${rows.length ? rows.map(t => { const [lm, lt] = lastMsg(t); const un = t.unread !== 0 && !t.official;
-      return `<button data-t="${t.id}"><span class="av" style="background:${t.c}">${avOf(t)}</span><span class="t"><b>${esc(t.n)}${t.group ? ` <em>(${t.group})</em>` : ''}</b><span class="sub">${esc(lm)}</span></span><span class="when">${esc(lt)}${un ? `<i class="cnt">${UNREAD[t.id] || 1}</i>` : ''}</span></button>`; }).join('') : '<div class="lne">沒有聊天</div>'}</div>
-    <nav class="lnt">${[['t_home','主頁'],['t_chat','聊天'],['t_voom','VOOM'],['t_news','新聞'],['t_wal','錢包']].map(([k, n]) => `<span class="${k === 't_chat' ? 'on' : ''}">${SV[k]}${k === 't_chat' && total ? `<i>${total}</i>` : ''}${n}</span>`).join('')}</nav>`;
+  const row = t => { const [lm, lt] = lastMsg(t); const un = t.unread !== 0 && !t.official;
+    return `<button data-t="${t.id}"><span class="avw"><span class="av" style="background:${t.c}">${avOf(t)}</span>${t.official ? '<i class="oab">★</i>' : ''}</span><span class="t"><b><span class="nm">${esc(t.n)}</span>${t.group ? ` <em>(${t.group})</em>` : ''}${t.muted ? `<span class="mut">${SV.mute}</span>` : ''}</b><span class="sub">${esc(lm)}</span></span><span class="when">${esc(lt)}${un ? `<i class="cnt${t.muted ? ' g' : ''}">${UNREAD[t.id] || 1}</i>` : ''}</span></button>`; };
+  el.innerHTML = `<div class="lnh"><span class="lnp">聊天<i>▾</i></span><span class="lnf2">好友</span><span class="lni">${SV.alb}${SV.sq}${SV.add}</span></div>
+    <div class="lns">${SV.search}<span>搜尋</span>${SV.scan}</div>
+    <div class="body list s-chat">
+      <div class="lnad"><div><b>新角色「夜櫻」限時登場！</b><span>首抽保底 SSR，今晚 12 點前領取</span><small>AD・星海物語</small></div><span class="adimg"></span></div>
+      <div class="lnbd"><span class="av bd">🎂</span><span class="t"><b>查看今日壽星！</b><span class="sub">林柏翰、Amy Chen</span></span><span class="chev">›</span></div>
+      ${rows.map(row).join('')}</div>
+    <nav class="lnt">${[['t_home','主頁',1],['t_chat','聊天'],['t_today','TODAY',1],['t_wal','錢包',1]].map(([k, n, dot]) => `<span class="${k === 't_chat' ? 'on' : ''}">${SV[k]}${k === 't_chat' && total ? `<i>${total}</i>` : dot ? '<i class="d"></i>' : ''}${n}</span>`).join('')}</nav>`;
   el.querySelectorAll('[data-t]').forEach(b => b.onclick = () => openChat(src, b.dataset.t));
-  el.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { chatFilter = b.dataset.f; renderList(src); });
 }
 let ct = null, csrc = 'chat', lastK = '';
 const keyOf = (m, t) => m[0] === 'ts' ? '' : m[0][0] === 'r' ? 'r' : 'l:' + (m[3] || t.id);
 function bubble(m, t, cont) {
   if (m[0] === 'ts') return `<div class="ts">${esc(m[1])}</div>`;
   const right = m[0][0] === 'r', st = m[0].includes('st'), line = csrc === 'chat';
-  const rd = right && line ? (t.group ? `已讀 ${t.group - 1}<br>` : '已讀<br>') : '';
+  const rd = right && line && !t.self ? (t.group ? `已讀 ${t.group - 1}<br>` : '已讀<br>') : '';
   const time = m[2] ? `<span class="mt">${rd}${esc(m[2])}</span>` : '';
   const body = st ? `<div class="stk">${m[1]}</div>` : `<div class="m ${right ? 'r' : 'l'}${cont ? '' : ' tail'}">${esc(m[1])}</div>`;
   if (right) return `<div class="row-r${cont ? ' cont' : ''}">${time}${body}</div>`;
   if (!line) return `<div class="row-l"><div class="row-b">${body}${time}</div></div>`;
-  const mem = t.group && m[3] ? CHATS.find(x => x.n === m[3]) : null, who2 = mem || t;
+  const XAV = {'陳品妤':{av:AV.pin,c:'#ccc'}, '班代 柏翰':{av:AV.bo,c:'#ccc'}};
+  const mem = t.group && m[3] ? (CHATS.find(x => x.n === m[3]) || XAV[m[3]]) : null, who2 = mem || t;
   const av = cont ? '<span class="av sm sp"></span>' : `<span class="av sm" style="background:${who2.c}">${avOf(who2)}</span>`;
   const who = !cont ? `<div class="who">${esc(m[3] || t.n)}</div>` : '';
   return `<div class="row-l${cont ? ' cont' : ''}">${av}<div>${who}<div class="row-b">${body}${time}</div></div></div>`;
@@ -447,6 +473,7 @@ function send(t) {
   const d = new Date(), hm = pad2(d.getHours()) + ':' + pad2(d.getMinutes());
   if (tsOf(t) !== '今天') { t.msgs.push(['ts', '今天']); addMsg(['ts', '今天'], t); }
   const m = ['r', v, hm]; t.msgs.push(m); addMsg(m, t);
+  if (!t.reply) return;
   const key = csrc + ':' + t.id; if (S.sent[key]) return; S.sent[key] = 1; save();
   setTimeout(() => add('<div class="row-l" id="typing"><div class="m l"><span class="typ"><i></i><i></i><i></i></span></div></div>'), 1400);
   setTimeout(() => { const ty = $('typing'); if (ty) ty.remove();
