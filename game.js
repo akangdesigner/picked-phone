@@ -103,7 +103,11 @@ const CHATS = [
     reply:['……你不是語晴對吧','你是誰']},
   {id:'yun', n:'小芸', av:AV.yun, c:'#c98a9a', msgs:[
     ['ts','12/13（日）'],['l','語晴你到底在哪？？','14:20'],['l','我剛剛好像在學校後門看到你','14:21'],['l','你幹嘛不理我','14:30'],['st','😢','14:30']],
-    reply:['你回我了！你在哪？','……你不是她']}
+    reply:['你回我了！你在哪？','……你不是她']},
+  {id:'oa_dorm', n:'溪洲大學 學生宿舍', official:1, unread:0, av:'<span style="font-size:22px">🏫</span>', c:'#2d5a46', msgs:[
+    ['ts','12/14（一）'],['l','【宿舍公告】12/19（六）上午 9:00–12:00 全棟消毒，請同學將私人物品收妥，門窗保持關閉。','10:00']]},
+  {id:'oa_line', n:'LINE', official:1, unread:0, av:'LINEAV', c:'#06c755', msgs:[
+    ['ts','12/1（二）'],['l','12 月限定！免費貼圖已上架，期限內下載就送。','12:00']]}
 ];
 const SMS = [
   {id:'unk', n:'+886 9••• ••• 333', av:AV.unk, c:'#2a2a2e', msgs:[['ts','今天'],['l','你是撿到手機的人嗎？','03:33']], reply:['你終於回了。','手機你先別丟。']},
@@ -234,7 +238,7 @@ function pushLive(x) {
   const id = 'live:' + x.m; if (S.read[id]) return;
   const th = listOf(x.src).find(t => t.id === x.th);
   const d = new Date(), hm = pad2(d.getHours()) + ':' + pad2(d.getMinutes());
-  if (!th.msgs.some(m => m[1] === x.m)) { th.msgs.push(['ts','今天']); th.msgs.push(['l', x.m, hm]); }
+  if (!th.msgs.some(m => m[1] === x.m)) { ensureToday(th); th.msgs.push(['l', x.m, hm]); }
   th.unread = 1; S.read[id] = 1; save();
   banner(x.src === 'sms' ? IC.msg : IC.chat, x.src === 'sms' ? th.n : 'LINE・' + th.n, x.m, () => openChat(x.src, th.id));
   if (cur === 'home') renderHome(); if (cur === 'msgs' || cur === 'chatapp') renderList(cur === 'msgs' ? 'sms' : 'chat');
@@ -347,45 +351,102 @@ function bindZoom(el) {
     const now = Date.now(); if (!moved && now - last < 300) { zoom = zoom > 1 ? 1 : 2.5; tx = ty = 0; apply(); } last = now; };
 }
 
-/* ---------- 聊天畫面（聊聊、簡訊共用） ---------- */
-const lastMsg = t => { const m = t.msgs.filter(m => m[0] !== 'ts').slice(-1)[0] || ['','','']; return [m[0].includes('st') ? '傳送了貼圖' : m[1], m[2] || '']; };
+/* ---------- 聊天畫面（LINE、簡訊共用） ---------- */
+const SV = {
+  search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>',
+  phone:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M5 3.5h3.2l1.6 4.3-2.2 1.4a11 11 0 0 0 7.2 7.2l1.4-2.2 4.3 1.6V19a1.5 1.5 0 0 1-1.6 1.5C10.6 20 4 13.4 3.5 5.1A1.5 1.5 0 0 1 5 3.5z"/></svg>',
+  menu:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>',
+  newc:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11.5c0 4.1-3.6 7.5-8 7.5-1.2 0-2.3-.2-3.3-.6L4 20l1.3-3.6C4.5 15.1 4 13.4 4 11.5 4 7.4 7.6 4 12 4s8 3.4 8 7.5z"/><path d="M12 8.5v6M9 11.5h6"/></svg>',
+  sort:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M7 12h10M10 17h4"/></svg>',
+  plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+  cam:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 8h3l1.5-2.5h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>',
+  img:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="4" y="5" width="16" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m5 18 5-5 3 3 2-2 4 4"/></svg>',
+  emo:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 14.5c1.8 2 5.2 2 7 0"/><circle cx="9.3" cy="10" r=".6" fill="currentColor"/><circle cx="14.7" cy="10" r=".6" fill="currentColor"/></svg>',
+  mic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v2.5"/></svg>',
+  send:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3.5 20.5 21 12 3.5 3.5l1 6.8L14 12l-9.5 1.7z"/></svg>',
+  t_home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5V20h-5.5v-5.5h-5V20H4z"/></svg>',
+  t_chat:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 11.3c0 4.3-4 7.8-9 7.8-1.1 0-2.2-.2-3.2-.5L4.2 20.5l1.2-3.8C3.9 15.3 3 13.4 3 11.3 3 7 7 3.5 12 3.5s9 3.5 9 7.8z"/></svg>',
+  t_voom:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="3.5"/><path d="m10 9 5 3-5 3z"/></svg>',
+  t_news:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 8.5h8M8 12h8M8 15.5h5"/></svg>',
+  t_wal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3.5" y="6" width="17" height="13" rx="2.5"/><path d="M15 12.5h5.5M6 6l9-2.5L16 6"/></svg>'
+};
+const LINEAV = '<svg viewBox="0 0 60 60" style="width:100%;height:100%"><rect width="60" height="60" fill="#06c755"/><path d="M30 13c-11 0-20 7.2-20 16.2 0 8 7 14.7 16.7 16 .7.1 1.5.5 1.7 1 .2.5.1 1.3.1 1.8l-.3 1.7c-.1.5-.4 2 1.8 1.1s11.8-7 16.1-11.9c3-3.3 3.9-6.6 3.9-9.7C50 20.2 41 13 30 13z" fill="#fff"/><text x="30" y="33" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="900" font-size="10" fill="#06c755">LINE</text></svg>';
+const avOf = t => t.av === 'LINEAV' ? LINEAV : t.av;
+const tsOf = t => { let d = ''; t.msgs.forEach(m => { if (m[0] === 'ts') d = m[1]; }); return d; };
+const lastMsg = t => { const m = t.msgs.filter(m => m[0] !== 'ts').slice(-1)[0] || ['','','']; const d = tsOf(t);
+  const when = d === '今天' || !d.includes('/') ? (m[2] || '') : d.split('（')[0];
+  return [m[0].includes('st') ? (m[0][0] === 'r' ? '你傳送了貼圖' : '傳送了貼圖') : m[1], when]; };
+const sortKey = t => { const d = tsOf(t), m = (t.msgs.filter(m => m[0] !== 'ts').slice(-1)[0] || [])[2] || '00:00';
+  if (d === '今天') return 9e6 + +m.replace(':', ''); const [mo, da] = d.split('（')[0].split('/').map(Number); return (mo * 100 + da) * 1e4 + +m.replace(':', ''); };
+const ensureToday = t => { if (tsOf(t) !== '今天') t.msgs.push(['ts', '今天']); };
+let chatFilter = 'all';
 function renderList(src) {
   const el = $(src === 'sms' ? 'msgs' : 'chatapp'), list = listOf(src);
-  const head = src === 'sms' ? '<div class="hd">訊息</div>' : '<div class="hd chathd">聊天</div><div class="ctabs"><span class="on">聊天</span><span>好友</span><span>貼文串</span></div>';
-  el.innerHTML = head + `<div class="body list s-${src}">${list.map(t => { const [lm, lt] = lastMsg(t); const un = t.unread !== 0 && !t.official; return `<button data-t="${t.id}"><span class="av" style="background:${t.c}">${t.av}</span><span class="t"><b>${esc(t.n)}${t.group?` <em>(${t.group})</em>`:''}</b><span class="sub">${esc(lm)}</span></span><span class="when">${esc(lt)}${un ? (src==='chat' ? `<i class="cnt">${UNREAD[t.id]||1}</i>` : '<i class="dot"></i>') : ''}</span></button>`; }).join('')}</div>`;
+  if (src === 'sms') {
+    el.innerHTML = '<div class="hd">訊息</div>' + `<div class="body list s-sms">${list.map(t => { const [lm, lt] = lastMsg(t); const un = t.unread !== 0 && !t.official; return `<button data-t="${t.id}"><span class="av" style="background:${t.c}">${t.av}</span><span class="t"><b>${esc(t.n)}</b><span class="sub">${esc(lm)}</span></span><span class="when">${esc(lt)}${un ? '<i class="dot"></i>' : ''}</span></button>`; }).join('')}</div>`;
+    el.querySelectorAll('[data-t]').forEach(b => b.onclick = () => openChat(src, b.dataset.t));
+    return;
+  }
+  const F = {all: () => true, fr: t => !t.group && !t.official, gr: t => t.group, oa: t => t.official, co: () => false};
+  const rows = list.filter(F[chatFilter]).sort((a, b) => sortKey(b) - sortKey(a));
+  const total = badgeOf('chat');
+  el.innerHTML = `<div class="lnh"><b>聊天<i>▾</i></b><span class="lni">${SV.sort}${SV.newc}</span></div>
+    <div class="lns">${SV.search}<span>搜尋</span></div>
+    <div class="lnf">${[['all','全部'],['fr','好友'],['gr','群組'],['oa','官方帳號'],['co','社群']].map(([k, n]) => `<button data-f="${k}" class="${chatFilter === k ? 'on' : ''}">${n}</button>`).join('')}</div>
+    <div class="body list s-chat">${rows.length ? rows.map(t => { const [lm, lt] = lastMsg(t); const un = t.unread !== 0 && !t.official;
+      return `<button data-t="${t.id}"><span class="av" style="background:${t.c}">${avOf(t)}</span><span class="t"><b>${esc(t.n)}${t.group ? ` <em>(${t.group})</em>` : ''}</b><span class="sub">${esc(lm)}</span></span><span class="when">${esc(lt)}${un ? `<i class="cnt">${UNREAD[t.id] || 1}</i>` : ''}</span></button>`; }).join('') : '<div class="lne">沒有聊天</div>'}</div>
+    <nav class="lnt">${[['t_home','主頁'],['t_chat','聊天'],['t_voom','VOOM'],['t_news','新聞'],['t_wal','錢包']].map(([k, n]) => `<span class="${k === 't_chat' ? 'on' : ''}">${SV[k]}${k === 't_chat' && total ? `<i>${total}</i>` : ''}${n}</span>`).join('')}</nav>`;
   el.querySelectorAll('[data-t]').forEach(b => b.onclick = () => openChat(src, b.dataset.t));
+  el.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { chatFilter = b.dataset.f; renderList(src); });
 }
-let ct = null, csrc = 'chat';
-function bubble(m, t) {
+let ct = null, csrc = 'chat', lastK = '';
+const keyOf = (m, t) => m[0] === 'ts' ? '' : m[0][0] === 'r' ? 'r' : 'l:' + (m[3] || t.id);
+function bubble(m, t, cont) {
   if (m[0] === 'ts') return `<div class="ts">${esc(m[1])}</div>`;
-  const right = m[0][0] === 'r', st = m[0].includes('st'), time = m[2] ? `<span class="mt">${right && csrc === 'chat' ? '已讀<br>' : ''}${esc(m[2])}</span>` : '';
-  const body = st ? `<div class="stk">${m[1]}</div>` : `<div class="m ${right?'r':'l'}">${esc(m[1])}</div>`;
-  if (right) return `<div class="row-r">${time}${body}</div>`;
-  const who = t.group && m[3] ? `<div class="who">${esc(m[3])}</div>` : '';
+  const right = m[0][0] === 'r', st = m[0].includes('st'), line = csrc === 'chat';
+  const rd = right && line ? (t.group ? `已讀 ${t.group - 1}<br>` : '已讀<br>') : '';
+  const time = m[2] ? `<span class="mt">${rd}${esc(m[2])}</span>` : '';
+  const body = st ? `<div class="stk">${m[1]}</div>` : `<div class="m ${right ? 'r' : 'l'}${cont ? '' : ' tail'}">${esc(m[1])}</div>`;
+  if (right) return `<div class="row-r${cont ? ' cont' : ''}">${time}${body}</div>`;
+  if (!line) return `<div class="row-l"><div class="row-b">${body}${time}</div></div>`;
   const mem = t.group && m[3] ? CHATS.find(x => x.n === m[3]) : null, who2 = mem || t;
-  const av = csrc === 'chat' ? `<span class="av sm" style="background:${who2.c}">${who2.av}</span>` : '';
-  return `<div class="row-l">${av}<div>${who}<div class="row-b">${body}${time}</div></div></div>`;
+  const av = cont ? '<span class="av sm sp"></span>' : `<span class="av sm" style="background:${who2.c}">${avOf(who2)}</span>`;
+  const who = !cont ? `<div class="who">${esc(m[3] || t.n)}</div>` : '';
+  return `<div class="row-l${cont ? ' cont' : ''}">${av}<div>${who}<div class="row-b">${body}${time}</div></div></div>`;
 }
+function renderMsgs(t) { lastK = ''; return t.msgs.map(m => { const k = keyOf(m, t), h = bubble(m, t, k && k === lastK); lastK = k; return h; }).join(''); }
+function addMsg(m, t) { const k = keyOf(m, t); add(bubble(m, t, k && k === lastK)); lastK = k; }
 function openChat(src, id) {
   csrc = src; const t = listOf(src).find(x => x.id === id); ct = t; t.unread = 0;
   const screen = src === 'sms' ? 'chatv' : 'chatl';
   ['chatv','chatl'].forEach(x => { if (x !== screen) $(x).innerHTML = ''; });
-  $(screen).innerHTML = `<div class="hd sm s-${src}"><button class="back" id="cback">‹</button><span class="cn">${esc(t.n)}${t.group?` (${t.group})`:''}</span><span class="r">${src==='chat'?'☰':''}</span></div>
-    <div class="chat s-${src}" id="chat"></div>${t.official ? '<div class="inp" style="justify-content:center;color:#777;font-size:13px">此號碼不支援回覆</div>' : `<form class="inp s-${src}" id="form">${src==='chat'?'<span class="plus">＋</span>':''}<input id="txt" placeholder="${src==='chat'?'輸入訊息':'簡訊'}" autocomplete="off" enterkeyhint="send"><button aria-label="送出">${src==='chat'?'➤':'↑'}</button></form>`}`;
+  if (src === 'chat') {
+    const others = badgeOf('chat');
+    $(screen).innerHTML = `<div class="lnc"><button class="lnb" id="cback">‹${others ? `<span>${others}</span>` : ''}</button><b>${esc(t.n)}${t.group ? ` (${t.group})` : ''}</b><span class="lni">${SV.search}${t.official ? '' : SV.phone}${SV.menu}</span></div>
+      <div class="chat s-chat" id="chat"></div>${t.official ? '<div class="inp s-chat lnno">此官方帳號不提供一對一聊天</div>' :
+      `<form class="lnin" id="form"><span class="ico">${SV.plus}</span><span class="ico">${SV.cam}</span><span class="ico">${SV.img}</span><label class="fld"><input id="txt" placeholder="Aa" autocomplete="off" enterkeyhint="send"><span class="ico e">${SV.emo}</span></label><button aria-label="送出" id="sbtn" class="ico">${SV.mic}</button></form>`}`;
+  } else {
+    $(screen).innerHTML = `<div class="hd sm s-sms"><button class="back" id="cback">‹</button><span class="cn">${esc(t.n)}</span><span class="r"></span></div>
+      <div class="chat s-sms" id="chat"></div>${t.official ? '<div class="inp" style="justify-content:center;color:#777;font-size:13px">此號碼不支援回覆</div>' : `<form class="inp s-sms" id="form"><input id="txt" placeholder="簡訊" autocomplete="off" enterkeyhint="send"><button aria-label="送出">↑</button></form>`}`;
+  }
   $('cback').onclick = () => { renderList(src); go(src === 'sms' ? 'msgs' : 'chatapp'); };
-  $('chat').innerHTML = t.msgs.map(m => bubble(m, t)).join('');
+  $('chat').innerHTML = renderMsgs(t);
   $('chat').scrollTop = 1e6;
-  if (!t.official) $('form').onsubmit = e => { e.preventDefault(); send(t); };
+  if (!t.official) {
+    $('form').onsubmit = e => { e.preventDefault(); send(t); };
+    if (src === 'chat') { const sb = $('sbtn'); $('txt').oninput = () => { const on = !!$('txt').value.trim(); sb.innerHTML = on ? SV.send : SV.mic; sb.classList.toggle('go', on); }; }
+  }
   go(screen);
 }
 function send(t) {
-  const v = $('txt').value.trim(); if (!v) return; $('txt').value = '';
+  const v = $('txt').value.trim(); if (!v) return; $('txt').value = ''; if ($('txt').oninput) $('txt').oninput();
   const d = new Date(), hm = pad2(d.getHours()) + ':' + pad2(d.getMinutes());
-  const m = ['r', v, hm]; t.msgs.push(m); add(bubble(m, t));
+  if (tsOf(t) !== '今天') { t.msgs.push(['ts', '今天']); addMsg(['ts', '今天'], t); }
+  const m = ['r', v, hm]; t.msgs.push(m); addMsg(m, t);
   const key = csrc + ':' + t.id; if (S.sent[key]) return; S.sent[key] = 1; save();
   setTimeout(() => add('<div class="row-l" id="typing"><div class="m l"><span class="typ"><i></i><i></i><i></i></span></div></div>'), 1400);
   setTimeout(() => { const ty = $('typing'); if (ty) ty.remove();
-    t.reply.forEach((r, k) => setTimeout(() => { const rm = ['l', r, hm, t.group ? '小芸' : undefined]; t.msgs.push(rm); if (ct === t) add(bubble(rm, t)); }, k * 1300)); }, 3800);
+    t.reply.forEach((r, k) => setTimeout(() => { const rm = ['l', r, hm, t.group ? '小芸' : undefined]; t.msgs.push(rm); if (ct === t) addMsg(rm, t); }, k * 1300)); }, 3800);
 }
 function add(html) { const c = $('chat'); if (!c) return; c.insertAdjacentHTML('beforeend', html); c.scrollTop = 1e6; }
 
