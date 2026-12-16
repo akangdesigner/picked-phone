@@ -246,6 +246,7 @@ function pushLive(x) {
   if (!x.when(S.stage)) return;
   const id = 'live:' + x.m; if (S.read[id]) return;
   const th = listOf(x.src).find(t => t.id === x.th);
+  if (th.msgs.some(m => m[5]) || S.sent[x.src + ':' + x.th]) return; // 玩家已經跟他聊過，就不再推「你開機了嗎」這種訊息
   const d = new Date(), hm = pad2(d.getHours()) + ':' + pad2(d.getMinutes());
   if (!th.msgs.some(m => m[1] === x.m)) { ensureToday(th); th.msgs.push(['l', x.m, hm]); }
   th.unread = 1; S.read[id] = 1; save();
@@ -432,8 +433,7 @@ const keyOf = (m, t) => m[0] === 'ts' ? '' : m[0][0] === 'r' ? 'r' : 'l:' + (m[3
 function bubble(m, t, cont) {
   if (m[0] === 'ts') return `<div class="ts">${esc(m[1])}</div>`;
   const right = m[0][0] === 'r', st = m[0].includes('st'), line = csrc === 'chat';
-  const rd = right && line && !t.self ? (t.group ? `已讀 ${t.group - 1}<br>` : '已讀<br>') : '';
-  const time = m[2] ? `<span class="mt">${rd}${esc(m[2])}</span>` : '';
+  const time = m[2] ? `<span class="mt"${m[5] ? ` data-mid="${m[5]}"` : ''}>${readTxt(m, t)}${esc(m[2])}</span>` : '';
   const body = st ? `<div class="stk">${m[1]}</div>` : `<div class="m ${right ? 'r' : 'l'}${cont ? '' : ' tail'}">${esc(m[1])}</div>`;
   if (right) return `<div class="row-r${cont ? ' cont' : ''}">${time}${body}</div>`;
   if (!line) return `<div class="row-l"><div class="row-b">${body}${time}</div></div>`;
@@ -447,7 +447,7 @@ function renderMsgs(t) { lastK = ''; return t.msgs.map(m => { const k = keyOf(m,
 function addMsg(m, t) { const k = keyOf(m, t); add(bubble(m, t, k && k === lastK)); lastK = k; }
 function openChat(src, id) {
   remember('c:' + src + ':' + id);
-  csrc = src; const t = listOf(src).find(x => x.id === id); ct = t; t.unread = 0;
+  csrc = src; const t = listOf(src).find(x => x.id === id); ct = t; t.unread = 0; UNREAD[t.id] = 0;
   const screen = src === 'sms' ? 'chatv' : 'chatl';
   ['chatv','chatl'].forEach(x => { if (x !== screen) $(x).innerHTML = ''; });
   if (src === 'chat') {
@@ -468,16 +468,48 @@ function openChat(src, id) {
   }
   go(screen);
 }
+// 已讀與回覆照真人節奏：對方不會秒讀，讀了也要想一下才回；離開聊天室時回覆會跳通知
+const rnd = (a, b) => (a + Math.random() * (b - a)) * 1000;
+const READ = {mom:[12, 30], kai:[25, 60], yun:[8, 20], grp:[10, 25]};
+function readTxt(m, t) {
+  if (m[0][0] !== 'r' || csrc !== 'chat' || t.self) return '';
+  if (m.length > 4) return m[4] ? (t.group ? `已讀 ${m[4]}<br>` : '已讀<br>') : '';
+  return t.group ? `已讀 ${t.group - 1}<br>` : '已讀<br>';
+}
+function markRead(m, t, n) {
+  m[4] = n; if (ct !== t) return;
+  const el = document.querySelector(`[data-mid="${m[5]}"]`); if (el) el.innerHTML = readTxt(m, t) + esc(m[2]);
+}
 function send(t) {
   const v = $('txt').value.trim(); if (!v) return; $('txt').value = ''; if ($('txt').oninput) $('txt').oninput();
-  const d = new Date(), hm = pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+  const d = new Date(), hm = pad2(d.getHours()) + ':' + pad2(d.getMinutes()), src = csrc;
   if (tsOf(t) !== '今天') { t.msgs.push(['ts', '今天']); addMsg(['ts', '今天'], t); }
-  const m = ['r', v, hm]; t.msgs.push(m); addMsg(m, t);
-  if (!t.reply) return;
-  const key = csrc + ':' + t.id; if (S.sent[key]) return; S.sent[key] = 1; save();
-  setTimeout(() => add('<div class="row-l" id="typing"><div class="m l"><span class="typ"><i></i><i></i><i></i></span></div></div>'), 1400);
-  setTimeout(() => { const ty = $('typing'); if (ty) ty.remove();
-    t.reply.forEach((r, k) => setTimeout(() => { const rm = ['l', r, hm, t.group ? '小芸' : undefined]; t.msgs.push(rm); if (ct === t) addMsg(rm, t); }, k * 1300)); }, 3800);
+  const m = ['r', v, hm, undefined, 0, 'm' + Date.now()]; t.msgs.push(m); addMsg(m, t);
+  if (t.self) return;
+  const key = src + ':' + t.id, first = t.reply && !S.sent[key] && !t.pending;
+  const [lo, hi] = READ[t.id] || [15, 40];
+  // 先讀
+  let readAt = rnd(first ? lo : lo * 1.5, first ? hi : hi * 2);
+  if (src === 'chat') {
+    if (t.group) { let n = 0; const step = () => { n++; markRead(m, t, n); if (n < t.group - 1) setTimeout(step, rnd(6, 30)); }; setTimeout(step, readAt); }
+    else setTimeout(() => markRead(m, t, 1), readAt);
+  }
+  if (!first) return;
+  t.pending = 1;
+  // 再回：讀完想一下、打字要時間
+  let at = readAt + rnd(8, 22);
+  t.reply.forEach((r, k) => {
+    if (k) at += rnd(3, 6) + r.length * 250;
+    setTimeout(() => {
+      const now = new Date(), hm2 = pad2(now.getHours()) + ':' + pad2(now.getMinutes());
+      const rm = ['l', r, hm2, t.group ? '小芸' : undefined]; t.msgs.push(rm);
+      if (k === t.reply.length - 1) { S.sent[key] = 1; save(); t.pending = 0; }
+      if (ct === t && (cur === 'chatl' || cur === 'chatv')) { addMsg(rm, t); return; }
+      t.unread = 1; UNREAD[t.id] = (UNREAD[t.id] || 0) + 1;
+      banner(src === 'sms' ? IC.msg : IC.chat, src === 'sms' ? t.n : (t.group ? t.n : 'LINE'), (src === 'chat' && t.group ? '小芸：' : (src === 'chat' ? t.n + '：' : '')) + r, () => { renderList(src); openChat(src, t.id); });
+      if (cur === 'home') renderHome(); if (cur === 'msgs' || cur === 'chatapp') renderList(cur === 'msgs' ? 'sms' : 'chat');
+    }, at);
+  });
 }
 function add(html) { const c = $('chat'); if (!c) return; c.insertAdjacentHTML('beforeend', html); c.scrollTop = 1e6; }
 
