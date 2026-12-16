@@ -1,0 +1,509 @@
+/* 撿到的手機 — 第一段（第 1–3 關）
+   stage 0：還沒解鎖過
+   stage 1：已解鎖，找她最後去了哪（第 2 關）
+   stage 2：找到清溪宮，解籤詩密碼（第 3 關）
+   stage 3：打開隱藏資料夾，第一段完成 */
+(() => {
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad2 = n => String(n).padStart(2, '0');
+
+/* ---------- 存檔 ---------- */
+const KEY = 'picked-phone-v1';
+let S = {stage:0, notes:[], read:{}, sent:{}, tl:'12/12'};
+try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch(e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {} };
+
+/* ---------- 圖示 ---------- */
+const IC = {
+msg:'<svg viewBox="0 0 60 60"><rect width="60" height="60" fill="#34c759"/><path d="M30 15c-9.4 0-17 6.3-17 14 0 4.3 2.4 8.2 6.2 10.8L18 46l7-3.4c1.6.4 3.3.6 5 .6 9.4 0 17-6.3 17-14S39.4 15 30 15z" fill="#fff"/></svg>',
+pho:'<svg viewBox="0 0 60 60"><rect width="60" height="60" fill="#ffb340"/><rect x="11" y="15" width="38" height="30" rx="4" fill="#fff"/><path d="M14 42l10-12 7 8 5-5 10 9z" fill="#4a90d9"/><circle cx="39" cy="23" r="3.5" fill="#ffb340"/></svg>',
+map:'<svg viewBox="0 0 60 60"><rect width="60" height="60" fill="#e8f0e3"/><path d="M0 40L60 20M20 0l10 60" stroke="#fff" stroke-width="6"/><path d="M38 14c-5 0-9 4-9 9 0 7 9 15 9 15s9-8 9-15c0-5-4-9-9-9z" fill="#ff3b30"/><circle cx="38" cy="23" r="3.5" fill="#fff"/></svg>',
+not:'<svg viewBox="0 0 60 60"><rect width="60" height="60" fill="#fff"/><rect width="60" height="15" fill="#ffcc00"/><path d="M12 28h36M12 37h36M12 46h24" stroke="#c7c7cc" stroke-width="2.5"/></svg>',
+tem:'<svg viewBox="0 0 60 60"><rect width="60" height="60" fill="#8e1b1b"/><path d="M10 26l20-11 20 11z" fill="#f3d38a"/><rect x="16" y="27" width="28" height="18" fill="#f3d38a"/><rect x="26" y="33" width="8" height="12" fill="#8e1b1b"/><path d="M8 26h44" stroke="#f3d38a" stroke-width="2"/></svg>',
+cam:'<svg viewBox="0 0 60 60"><rect width="60" height="60" fill="#8e8e93"/><rect x="12" y="20" width="36" height="24" rx="5" fill="#2c2c2e"/><circle cx="30" cy="32" r="8" fill="#636366" stroke="#d1d1d6" stroke-width="2"/><rect x="24" y="16" width="12" height="6" rx="2" fill="#2c2c2e"/></svg>',
+set:'<svg viewBox="0 0 60 60"><rect width="60" height="60" fill="#8e8e93"/><circle cx="30" cy="30" r="13" fill="none" stroke="#d1d1d6" stroke-width="6" stroke-dasharray="5 3.2"/><circle cx="30" cy="30" r="6" fill="#d1d1d6"/></svg>',
+phn:'<svg viewBox="0 0 60 60"><rect width="60" height="60" fill="#34c759"/><path d="M22 15l5 9-3 3c2 4 5 7 9 9l3-3 9 5-2 6c-14 1-28-13-27-27z" fill="#fff"/></svg>',
+cal:'<svg viewBox="0 0 60 60"><rect width="60" height="60" fill="#fff"/><text x="30" y="21" font-size="10" text-anchor="middle" fill="#ff3b30" font-family="sans-serif">週三</text><text x="30" y="47" font-size="26" text-anchor="middle" fill="#111" font-family="sans-serif" font-weight="300">16</text></svg>',
+clk:'<svg viewBox="0 0 60 60"><rect width="60" height="60" fill="#1c1c1e"/><circle cx="30" cy="30" r="18" fill="#fff"/><path d="M30 18v12l8 5" stroke="#111" stroke-width="3" fill="none" stroke-linecap="round"/></svg>',
+wea:'<svg viewBox="0 0 60 60"><rect width="60" height="60" fill="#4a6fa5"/><circle cx="24" cy="24" r="9" fill="#ffd60a"/><path d="M20 42h22a7 7 0 0 0 0-14 9 9 0 0 0-17 3 6 6 0 0 0-5 11z" fill="#fff"/></svg>',
+voc:'<svg viewBox="0 0 60 60"><rect width="60" height="60" fill="#1c1c1e"/><path d="M14 30h4M20 22v16M26 16v28M32 24v12M38 18v24M44 27v6" stroke="#ff375f" stroke-width="3" stroke-linecap="round"/></svg>'
+};
+
+/* ---------- 頭像 ---------- */
+const AV = {
+yun:'<svg viewBox="0 0 48 48"><rect width="48" height="48" fill="#c98a9a"/><circle cx="24" cy="20" r="9" fill="#f1d3c2"/><path d="M15 18q9-12 18 0v-4q-9-8-18 0z" fill="#2a1d22"/><path d="M8 48q16-22 32 0" fill="#3a2a33"/><g transform="translate(35 35)"><circle r="6" fill="#d1102e"/><circle cx="-3" cy="-3" r="3" fill="#e8384f"/><circle r="2" fill="#f5c542"/></g><path d="M35 41v7" stroke="#2f7a3a" stroke-width="2"/></svg>',
+kai:'<svg viewBox="0 0 48 48"><rect width="48" height="48" fill="#4a6b8a"/><circle cx="24" cy="20" r="9" fill="#e8c9b0"/><path d="M15 17q9-10 18 0v-3q-9-6-18 0z" fill="#111"/><path d="M8 48q16-22 32 0" fill="#22313f"/></svg>',
+mom:'<span>媽</span>',
+unk:'<span>?</span>'
+};
+
+/* ---------- 照片 ---------- */
+const RULES = `<ol><li><span class="r">手上拿紅花</span>的人，說的話都是假的。</li><li>照片裡<span class="r">沒有影子</span>的人，不要回他訊息。</li><li>凌晨 <span class="r">3:33</span> 的語音留言，要倒著聽。</li><li>叫你<span class="r">全名</span>的人，不是你認識的人。</li><li>籤詩要擲到<span class="r">聖筊</span>，才算數。</li><li>路邊<span class="r">紅色</span>的東西，不要撿。</li></ol>`;
+
+function scene(kind, fig) {
+  const sky = {cat:'#2a2430', market:'#1d1626', school:'#3d5a78', temple:'#120a0c', dorm:'#1b1e2e', street:'#16141c'}[kind] || '#111';
+  let s = `<svg viewBox="0 0 300 300" preserveAspectRatio="xMidYMid slice"><rect width="300" height="300" fill="${sky}"/>`;
+  if (kind === 'cat') {
+    s += `<rect y="200" width="300" height="100" fill="#3b2f2a"/><rect x="30" y="40" width="110" height="80" fill="#4a3d4a"/><g transform="translate(90 120)"><ellipse cx="60" cy="118" rx="70" ry="12" fill="#000" opacity=".35"/><path d="M10 110q50-90 100 0z" fill="#efe4d0"/><circle cx="60" cy="60" r="38" fill="#efe4d0"/><path d="M28 40l6-30 20 22M92 40l-6-30-20 22" fill="#efe4d0"/><circle cx="46" cy="60" r="5" fill="#222"/><circle cx="74" cy="60" r="5" fill="#222"/><path d="M56 72q4 4 8 0" stroke="#c88" stroke-width="2" fill="none"/></g>`;
+  } else if (kind === 'school') {
+    s += `<rect y="210" width="300" height="90" fill="#6d6a63"/><rect x="40" y="90" width="220" height="120" fill="#c9b9a0"/>` + [0,1,2,3,4].map(i => `<rect x="${58+i*42}" y="110" width="24" height="30" fill="#5d7a96"/><rect x="${58+i*42}" y="160" width="24" height="30" fill="#5d7a96"/>`).join('') + `<rect x="130" y="70" width="40" height="22" fill="#a33"/><text x="150" y="86" font-size="11" text-anchor="middle" fill="#fff">文學院</text>`;
+  } else if (kind === 'market') {
+    s += `<rect y="200" width="300" height="100" fill="#0e0c12"/>` + [0,1,2,3].map(i => `<rect x="${i*78}" y="120" width="70" height="80" fill="#2a1d24"/><rect x="${i*78}" y="108" width="70" height="16" fill="${['#c0392b','#d68910','#1e8449','#a93226'][i]}"/><circle cx="${i*78+35}" cy="140" r="4" fill="#ffe08a"/>`).join('') + `<path d="M0 100h300" stroke="#ffe08a" stroke-width="1" stroke-dasharray="2 10"/>` + [40,110,200,250].map((x,i) => `<g transform="translate(${x} 205)" opacity=".85"><circle cy="-38" r="9" fill="#3a3040"/><path d="M-12 -28h24l4 40h-32z" fill="#3a3040"/></g>`).join('');
+  } else if (kind === 'temple') {
+    s += `<rect y="215" width="300" height="85" fill="#0a0607"/><path d="M40 130l110-50 110 50z" fill="#1e1012"/><path d="M30 132q120-20 240 0" stroke="#3a1a1a" stroke-width="6" fill="none"/><rect x="70" y="132" width="160" height="85" fill="#1a0d0f"/><rect x="128" y="160" width="44" height="57" fill="#2a0a0a"/><circle cx="95" cy="150" r="10" fill="#b3122c"/><circle cx="205" cy="150" r="10" fill="#b3122c"/><circle cx="95" cy="150" r="22" fill="#ff3b30" opacity=".12"/><circle cx="205" cy="150" r="22" fill="#ff3b30" opacity=".12"/><path d="M134 175h32" stroke="#c9a24a" stroke-width="2"/>`;
+  } else if (kind === 'dorm') {
+    s += `<rect y="200" width="300" height="100" fill="#0d0c10"/><rect x="60" y="60" width="180" height="140" fill="#1c1a22"/>` + [0,1,2].map(r => [0,1,2,3].map(c => `<rect x="${76+c*40}" y="${76+r*40}" width="22" height="24" fill="${(r+c)%3?'#2a2733':'#c9a24a'}" opacity=".8"/>`).join('')).join('');
+  } else {
+    s += `<rect y="190" width="300" height="110" fill="#0d0c10"/><rect x="20" y="70" width="70" height="120" fill="#1e1b24"/><rect x="200" y="90" width="90" height="100" fill="#1b1820"/><line x1="140" y1="60" x2="140" y2="200" stroke="#333" stroke-width="4"/><circle cx="140" cy="60" r="7" fill="#f6e6b0"/><path d="M140 64L100 200h80z" fill="#f6e6b0" opacity=".07"/>`;
+  }
+  if (fig) {
+    const fx = [0,262,232,205,180,160][fig], fs = [0,.3,.45,.65,.9,1.25][fig];
+    s += `<g transform="translate(${fx} ${205-150*fs}) scale(${fs})" opacity=".85"><ellipse rx="14" ry="16" fill="#060508"/><path d="M-22 18Q0 8 22 18L28 150H-28z" fill="#060508"/>${fig>=4?'<rect x="14" y="70" width="16" height="22" fill="#b3122c"/><rect x="17" y="78" width="10" height="2" fill="#c9a24a"/>':''}</g>`;
+  }
+  return s + '</svg>';
+}
+
+const PHOTOS = [
+  {id:'rules', paper:1, d:'11月18日 週三 23:47', loc:'未知地點', dev:'語晴的手機・相機'},
+  {id:'cat', k:'cat', d:'11月16日 週一 21:03', loc:'宿舍', dev:'小饅頭'},
+  {id:'sch', k:'school', d:'12月11日 週五 13:10', loc:'學校・文學院', dev:''},
+  {id:'mk1', k:'market', d:'12月10日 週四 20:31', loc:'東門夜市', dev:''},
+  {id:'mk2', k:'market', d:'12月12日 週六 21:44', loc:'東門夜市', dev:''},
+  {id:'tmp', k:'temple', d:'12月12日 週六 23:58', loc:'清溪宮', dev:'夜間模式・3 秒'}
+];
+const HIDDEN = [
+  {id:'h1', k:'street', fig:0, d:'11月19日 週四 22:10', loc:'溪洲路'},
+  {id:'h2', k:'dorm', fig:1, d:'11月20日 週五 23:02', loc:'宿舍'},
+  {id:'h3', k:'market', fig:2, d:'11月27日 週五 21:15', loc:'東門夜市'},
+  {id:'h4', k:'street', fig:3, d:'12月3日 週四 22:48', loc:'溪洲路'},
+  {id:'h5', k:'dorm', fig:4, d:'12月8日 週一 23:40', loc:'宿舍'},
+  {id:'h6', k:'street', fig:5, d:'12月11日 週五 00:31', loc:'宿舍附近'}
+];
+const thumb = p => p.paper ? `<div class="thumbp">${RULES}</div>` : scene(p.k, p.fig);
+
+/* ---------- 訊息 ---------- */
+const TH = [
+  {id:'mom', n:'媽媽', av:AV.mom, c:'#7a6a5a', msgs:[
+    ['ts','12月12日 週六'],['l','晴晴 週末有要回來嗎'],['r','不一定 要趕報告'],['l','阿嬤一直問你'],
+    ['ts','12月13日 週日'],['l','怎麼不接電話'],['l','你室友說你昨天沒回宿舍'],['l','看到馬上回電話'],
+    ['ts','12月14日 週一'],['l','晴晴 媽媽很擔心'],['l','我們報警了']],
+    reply:['你是誰？？','為什麼拿著我女兒的手機']},
+  {id:'kai', n:'阿凱', av:AV.kai, c:'#4a6b8a', msgs:[
+    ['ts','12月11日 週五'],['r','明天幫我點名'],['l','好啦 又要去哪'],['r','有點事'],['l','你最近怪怪的'],['l','上次說有人跟著你是真的假的'],['r','不要再問了'],
+    ['ts','12月12日 週六'],['l','欸 你還好嗎'],['l','你傳的那張照片是哪裡'],['l','回一下啦']],
+    reply:['……你不是語晴對吧','你是誰']},
+  {id:'yun', n:'小芸', av:AV.yun, c:'#c98a9a', msgs:[
+    ['ts','12月13日 週日'],['l','語晴你到底在哪？？'],['l','我剛剛好像在學校後門看到你'],['l','你幹嘛不理我']],
+    reply:['你回我了！你在哪？','……你不是她']},
+  {id:'unk', n:'未知號碼', av:AV.unk, c:'#2a2a2e', msgs:[
+    ['ts','今天'],['l','你是撿到手機的人嗎？']],
+    reply:['你終於回了。','手機你先別丟。']}
+];
+const LIVE = [ // 解鎖後陸續進來的訊息
+  {t:25, th:'yun', m:'語晴？？你開機了嗎', when:s=>s>=1},
+  {t:70, th:'unk', m:'相簿第一張，你看過了嗎', when:s=>s>=1},
+  {t:20, th:'unk', m:'她那天晚上求了一首籤。', when:s=>s>=2, key:'s2'}
+];
+
+/* ---------- 地圖 ---------- */
+const TL = {
+  '12/10':[['08:50','宿舍'],['10:05','學校・文學院'],['20:20','東門夜市'],['22:34','宿舍']],
+  '12/11':[['09:30','宿舍'],['13:02','學校・文學院'],['18:45','宿舍']],
+  '12/12':[['08:40','宿舍'],['18:20','學校・文學院'],['21:40','東門夜市'],['22:10','定位已關閉',1]]
+};
+const PLACES = {
+  '宿舍':{x:28,y:62,t:'宿舍',s:'學生宿舍・她常待的地方'},
+  '學校':{x:52,y:40,t:'學校・文學院',s:'她修課的大樓'},
+  '東門夜市':{x:66,y:68,t:'東門夜市',s:'夜市・最後的定位紀錄在這裡'},
+  '清溪宮':{x:80,y:20,t:'清溪宮',s:'寺廟・溪洲路底，溪邊'}
+};
+
+/* ---------- 求籤 ---------- */
+const HINTS = {
+  1:[
+    {q:'她最後的位置，地圖上查得到嗎？', r:'笑筊', a:'地圖只記到 12/12 22:10，之後她把定位關掉了。'},
+    {q:'她關掉定位之後，還有拍照嗎？', r:'聖筊', a:'有。相簿裡有一張比 22:10 更晚的照片。'},
+    {q:'照片看得出是在哪裡拍的嗎？', r:'聖筊', a:'打開照片，點下面的 ⓘ 看拍攝資訊。'},
+    {q:'知道地點之後，要做什麼？', r:'聖筊', a:'到地圖搜尋那個地點。'}
+  ],
+  2:[
+    {q:'隱藏資料夾的密碼，跟籤詩有關嗎？', r:'聖筊', a:'有關。去「我的籤」看她求到的那首。'},
+    {q:'要先讀懂籤詩的意思嗎？', r:'笑筊', a:'不用懂意思，答案就寫在字面上。'},
+    {q:'答案藏在每一句的開頭嗎？', r:'聖筊', a:'把四句的第一個字連起來。'}
+  ],
+  3:[{q:'她為什麼要把照片藏起來？', r:'陰筊', a:'神明不答。答案在第二段。'}]
+};
+const QIAN = {no:'第十二籤', d:'12月12日 23:52・清溪宮', lines:['溪水無聲夜正長','邊燈一盞照迷茫','舊人託物休輕取','事到三更莫回望'], note:'解曰：有人託付之物，切勿輕易收下。夜半有聲，不可回頭。'};
+
+/* ---------- 畫面骨架 ---------- */
+$('screens').innerHTML = `
+<section class="scr" id="lock">
+  <div class="tm" id="ltm"></div><div class="dt" id="ldt"></div>
+  <div class="nts" id="lnts"></div>
+  <div class="swipe">往上滑以解鎖</div>
+</section>
+<section class="scr hide" id="pin">
+  <div>輸入密碼</div><div class="dots" id="dots"><i></i><i></i><i></i><i></i></div>
+  <div class="pad" id="pad"></div><div class="lockhint" id="lockhint"></div>
+</section>
+<section class="scr hide" id="home"><div class="apps" id="apps"></div><div class="dock" id="dock"></div></section>
+<section class="scr hide appv" id="photos"></section>
+<section class="scr hide appv" id="msgs"></section>
+<section class="scr hide appv" id="chatv"></section>
+<section class="scr hide appv" id="map"></section>
+<section class="scr hide appv" id="notes"></section>
+<section class="scr hide appv" id="temple"></section>
+<section class="scr hide appv" id="phone"></section>
+<section class="scr hide appv" id="cal"></section>
+<section class="scr hide appv" id="cam"></section>
+<section class="scr hide appv" id="settings"></section>
+<section class="scr hide appv" id="blank"></section>`;
+
+let cur = 'lock';
+function go(id) {
+  if (id === cur) return;
+  $(cur).classList.add('hide'); $(id).classList.remove('hide'); cur = id;
+  $('bar').style.display = (id === 'lock' || id === 'pin') ? 'none' : 'block';
+}
+$('bar').style.display = 'none';
+$('bar').onclick = () => { if (cur !== 'home') { renderHome(); go('home'); } };
+
+/* ---------- 時間、電量 ---------- */
+function tick() {
+  const d = new Date(), t = pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+  $('clk').textContent = t; $('ltm').textContent = t;
+  $('ldt').textContent = (d.getMonth()+1) + '月' + d.getDate() + '日 星期' + '日一二三四五六'[d.getDay()];
+}
+tick(); setInterval(tick, 5000);
+let bat = 23;
+function drawBat() { $('pct').textContent = bat + '%'; $('bfill').style.width = bat + '%'; if (bat <= 10) { $('bfill').style.background = '#ff3b30'; $('dim').style.opacity = .22; } }
+drawBat(); setInterval(() => { if (bat > 5) { bat--; drawBat(); } }, 50000);
+
+/* ---------- 鎖定畫面 ---------- */
+$('lnts').innerHTML = `
+  <div class="nt"><small>3 天前</small><b>提醒事項</b>別忘了小饅頭生日 3/12 🎂</div>
+  <div class="nt"><small>12/14</small><b>未接來電</b>媽媽（5）</div>
+  <div class="nt"><small>現在</small><b>未知號碼</b>你是撿到手機的人嗎？</div>`;
+let sy = null;
+$('lock').addEventListener('pointerdown', e => { sy = e.clientY; });
+$('lock').addEventListener('pointerup', e => { if (sy !== null && sy - e.clientY > 40) go('pin'); sy = null; });
+$('lock').addEventListener('click', e => { if (e.target.closest('.swipe')) go('pin'); });
+
+let code = '', wrong = 0;
+const KEYS = ['1','2','3','4','5','6','7','8','9','','0','⌫'];
+$('pad').innerHTML = KEYS.map(k => k ? `<button type="button" class="${k==='⌫'?'x':''}" data-k="${k}">${k==='⌫'?'刪除':k}</button>` : '<span></span>').join('');
+const drawDots = () => [...$('dots').children].forEach((d,i) => d.classList.toggle('on', i < code.length));
+$('pad').onclick = e => {
+  const k = e.target.dataset && e.target.dataset.k; if (!k) return;
+  if (k === '⌫') { code = code.slice(0,-1); drawDots(); return; }
+  if (code.length >= 4) return;
+  code += k; drawDots();
+  if (code.length === 4) setTimeout(() => {
+    if (code === '0312') { if (S.stage < 1) { S.stage = 1; save(); } unlocked(); }
+    else { wrong++; $('dots').classList.add('shake'); setTimeout(() => $('dots').classList.remove('shake'), 400);
+      if (wrong >= 3) $('lockhint').textContent = '提示：鎖定畫面的通知，有一則提到日期。'; }
+    code = ''; drawDots();
+  }, 160);
+};
+
+let liveStarted = false;
+function unlocked() { renderHome(); go('home'); startLive(); }
+function startLive() {
+  if (liveStarted) return; liveStarted = true;
+  LIVE.filter(x => !x.key).forEach(x => setTimeout(() => pushLive(x), x.t * 1000));
+}
+function pushLive(x) {
+  if (!x.when(S.stage)) return;
+  const id = 'live:' + x.m; if (S.read[id]) return;
+  const th = TH.find(t => t.id === x.th);
+  if (!th.msgs.some(m => m[1] === x.m)) { th.msgs.push(['ts','現在']); th.msgs.push(['l', x.m]); }
+  th.unread = 1; S.read[id] = 1; save();
+  banner(IC.msg, th.n, x.m, () => openChat(th.id));
+  if (cur === 'home') renderHome(); if (cur === 'msgs') renderMsgs();
+}
+
+/* ---------- 主畫面 ---------- */
+const APPS = [['pho','相簿','photos'],['msg','訊息','msgs'],['map','地圖','map'],['not','備忘錄','notes'],['tem','求籤','temple'],['cal','行事曆','cal'],['wea','天氣',''],['clk','時鐘',''],['voc','語音備忘',''],['set','設定','settings']];
+const DOCK = [['phn','電話','phone'],['msg','訊息','msgs'],['pho','相簿','photos'],['cam','相機','cam']];
+function badgeOf(o) {
+  if (o === 'msgs') return TH.filter(t => t.unread !== 0).length;
+  if (o === 'phone') return S.read.calls ? 0 : 6;
+  if (o === 'temple') return S.stage === 2 && !S.read.qian ? 1 : 0;
+  return 0;
+}
+function appBtn(a) { const b = badgeOf(a[2]); return `<button class="app" data-o="${a[2]}" data-n="${a[1]}"><span class="ic">${IC[a[0]]}</span>${b?`<span class="badge">${b}</span>`:''}<span>${a[1]}</span></button>`; }
+function renderHome() {
+  $('apps').innerHTML = APPS.map(appBtn).join('');
+  $('dock').innerHTML = DOCK.map(appBtn).join('');
+  document.querySelectorAll('#home .app').forEach(b => b.onclick = () => open(b.dataset.o, b.dataset.n));
+}
+function open(o, name) {
+  if (!o) { blank(name); return; }
+  ({photos:renderPhotos, msgs:renderMsgs, map:renderMap, notes:renderNotes, temple:renderTemple, phone:renderPhone, cal:renderCal, cam:renderCam, settings:renderSettings})[o]();
+  go(o);
+}
+function blank(name) {
+  const t = {'天氣':'無法更新天氣：沒有網路連線。','時鐘':'鬧鐘・每天 07:30（已關閉）','語音備忘':'沒有錄音。'}[name] || '';
+  $('blank').innerHTML = `<div class="hd">${esc(name)}</div><div class="empty">${esc(t)}</div>`; go('blank');
+}
+
+/* ---------- 相簿 ---------- */
+let ptab = 'lib', plist = [], pidx = 0;
+function renderPhotos() {
+  const s = $('photos');
+  s.innerHTML = `<div class="hd">相簿</div><div class="tabs"><button data-t="lib" class="${ptab==='lib'?'on':''}">圖庫</button><button data-t="alb" class="${ptab==='alb'?'on':''}">相簿</button></div><div class="body" id="pbody"></div>`;
+  s.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { ptab = b.dataset.t; renderPhotos(); });
+  const body = $('pbody');
+  if (ptab === 'lib') { body.innerHTML = gridHTML(PHOTOS); bindGrid(body, PHOTOS); }
+  else {
+    body.innerHTML = `<div class="albums">
+      <button data-a="all"><div class="cv">${thumb(PHOTOS[5])}</div>最近項目<small>${PHOTOS.length}</small></button>
+      <button data-a="fav"><div class="cv">${thumb(PHOTOS[1])}</div>喜好項目<small>1</small></button>
+      <button data-a="shot"><div class="cv" style="color:#555">沒有項目</div>截圖<small>0</small></button>
+      <button data-a="hid"><div class="cv" style="font-size:34px">🔒</div>已隱藏<small>${S.stage>=3?HIDDEN.length:'已上鎖'}</small></button></div>`;
+    body.querySelectorAll('[data-a]').forEach(b => b.onclick = () => album(b.dataset.a));
+  }
+}
+const gridHTML = list => `<div class="grid">${list.map((p,i) => `<button data-i="${i}" aria-label="照片">${thumb(p)}</button>`).join('')}</div>`;
+function bindGrid(el, list) { el.querySelectorAll('.grid button').forEach(b => b.onclick = () => viewer(list, +b.dataset.i)); }
+function album(a) {
+  const back = `<div class="hd sm"><button class="back" id="pback">‹ 相簿</button><span>${{all:'最近項目',fav:'喜好項目',shot:'截圖',hid:'已隱藏'}[a]}</span><span class="r"></span></div>`;
+  const s = $('photos');
+  if (a === 'hid' && S.stage < 3) {
+    s.innerHTML = back + `<div class="lockbox"><div style="font-size:40px">🔒</div><div>「已隱藏」相簿已上鎖<br><small>她設了一組 4 個字的密碼</small></div>
+      <input class="field" id="hpw" maxlength="8" autocomplete="off" placeholder="輸入密碼"><button class="btn" id="hgo">解鎖</button><div id="hmsg" style="min-height:20px;color:#ff6b6b"></div></div>`;
+    $('pback').onclick = renderPhotos;
+    const tryIt = () => {
+      const v = $('hpw').value.replace(/\s/g, '');
+      if (v === '溪邊舊事') { S.stage = 3; save(); album('hid'); setTimeout(act1Done, 2600); }
+      else { $('hpw').classList.add('shake'); setTimeout(() => $('hpw').classList.remove('shake'), 400); $('hmsg').textContent = '密碼錯誤'; }
+    };
+    $('hgo').onclick = tryIt; $('hpw').onkeydown = e => { if (e.key === 'Enter') tryIt(); };
+    return;
+  }
+  const list = a === 'hid' ? HIDDEN : a === 'fav' ? [PHOTOS[1]] : a === 'shot' ? [] : PHOTOS;
+  s.innerHTML = back + `<div class="body">${list.length ? gridHTML(list) : '<div class="empty">沒有項目</div>'}</div>`;
+  $('pback').onclick = renderPhotos; bindGrid(s, list);
+}
+function viewer(list, i) {
+  plist = list; pidx = i;
+  const v = document.createElement('div'); v.className = 'view'; v.id = 'view';
+  v.innerHTML = `<div class="hd sm"><button class="back" id="vback">‹ 返回</button><span id="vtitle" style="font-size:14px;text-align:center"></span><span class="r"></span></div><div class="stage" id="stage"></div><div class="info" id="vinfo"></div><div class="vbar"><button id="vprev" aria-label="上一張">‹</button><button id="vinf" aria-label="資訊">ⓘ</button><button id="vnext" aria-label="下一張">›</button></div>`;
+  $('photos').appendChild(v);
+  $('vback').onclick = () => v.remove();
+  $('vprev').onclick = () => step(-1); $('vnext').onclick = () => step(1);
+  $('vinf').onclick = () => $('vinfo').classList.toggle('on');
+  bindZoom($('stage'));
+  drawView();
+}
+function step(d) { const n = pidx + d; if (n < 0 || n >= plist.length) return; pidx = n; drawView(); }
+function drawView() {
+  const p = plist[pidx];
+  $('stage').innerHTML = p.paper ? `<div class="paper">${RULES}</div>` : `<div style="width:100%;aspect-ratio:1">${scene(p.k, p.fig)}</div>`;
+  zoom = 1; tx = 0; ty = 0;
+  $('vtitle').innerHTML = esc(p.d.split(' ')[0]) + '<br><small style="color:#888">' + esc(p.d.split(' ').slice(1).join(' ')) + '</small>';
+  $('vinfo').innerHTML = `<b>${esc(p.d)}</b><span>📍 ${esc(p.loc)}</span>${p.dev?`<span>${esc(p.dev)}</span>`:''}`;
+  if (p.id === 'tmp') { S.read.sawTemple = 1; save(); }
+}
+let zoom = 1, tx = 0, ty = 0;
+function bindZoom(el) {
+  const pts = new Map(); let d0 = 0, z0 = 1, sx = 0, last = 0, moved = false;
+  const apply = () => { const c = el.firstChild; if (c) c.style.transform = `translate(${tx}px,${ty}px) scale(${zoom})`; };
+  el.onpointerdown = e => { el.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); sx = e.clientX; moved = false;
+    if (pts.size === 2) { const [a,b] = [...pts.values()]; d0 = Math.hypot(a[0]-b[0], a[1]-b[1]); z0 = zoom; } };
+  el.onpointermove = e => { if (!pts.has(e.pointerId)) return; const p = pts.get(e.pointerId); const dx = e.clientX - p[0], dy = e.clientY - p[1]; pts.set(e.pointerId, [e.clientX, e.clientY]);
+    if (Math.abs(e.clientX - sx) > 6) moved = true;
+    if (pts.size === 2) { const [a,b] = [...pts.values()]; zoom = Math.min(4, Math.max(1, z0 * Math.hypot(a[0]-b[0], a[1]-b[1]) / d0)); apply(); }
+    else if (zoom > 1) { tx += dx; ty += dy; apply(); } };
+  el.onpointerup = e => { pts.delete(e.pointerId);
+    if (zoom === 1 && pts.size === 0 && Math.abs(e.clientX - sx) > 50) { step(e.clientX < sx ? 1 : -1); return; }
+    const now = Date.now(); if (!moved && now - last < 300) { zoom = zoom > 1 ? 1 : 2.5; tx = ty = 0; apply(); } last = now; };
+}
+
+/* ---------- 訊息 ---------- */
+const lastMsg = t => (t.msgs.filter(m => m[0] !== 'ts').slice(-1)[0] || ['', ''])[1];
+function renderMsgs() {
+  $('msgs').innerHTML = `<div class="hd">訊息</div><div class="body list">${TH.map(t => `<button data-t="${t.id}"><span class="av" style="background:${t.c}">${t.av}</span><span class="t"><b>${t.n}</b><span class="sub">${esc(lastMsg(t))}</span></span>${t.unread!==0?'<span class="u"></span>':''}</button>`).join('')}</div>`;
+  $('msgs').querySelectorAll('[data-t]').forEach(b => b.onclick = () => openChat(b.dataset.t));
+}
+let ct = null;
+function openChat(id) {
+  const t = TH.find(x => x.id === id); ct = t; t.unread = 0;
+  $('chatv').innerHTML = `<div class="hd sm"><button class="back" id="cback">‹ 訊息</button><span style="display:flex;flex-direction:column;align-items:center;gap:2px"><span class="av" style="background:${t.c};width:34px;height:34px;font-size:14px">${t.av}</span><small style="font-size:12px;font-weight:400">${t.n}</small></span><span class="r"></span></div>
+    <div class="chat" id="chat"></div><form class="inp" id="form"><input id="txt" placeholder="訊息" autocomplete="off" enterkeyhint="send"><button aria-label="送出">↑</button></form>`;
+  $('cback').onclick = () => { renderMsgs(); go('msgs'); };
+  $('chat').innerHTML = t.msgs.map(m => m[0] === 'ts' ? `<div class="ts">${esc(m[1])}</div>` : `<div class="m ${m[0]}">${esc(m[1])}</div>`).join('');
+  $('chat').scrollTop = 1e6;
+  $('form').onsubmit = e => { e.preventDefault(); send(t); };
+  go('chatv');
+}
+function send(t) {
+  const v = $('txt').value.trim(); if (!v) return; $('txt').value = '';
+  t.msgs.push(['r', v]); add('r', v);
+  if (S.sent[t.id]) return; S.sent[t.id] = 1; save();
+  setTimeout(() => { $('chat').insertAdjacentHTML('beforeend', '<div class="m l" id="typing"><span class="typ"><i></i><i></i><i></i></span></div>'); $('chat').scrollTop = 1e6; }, 1000);
+  setTimeout(() => { const ty = $('typing'); if (ty) ty.remove();
+    t.reply.forEach((r, k) => setTimeout(() => { t.msgs.push(['l', r]); if (ct === t && cur === 'chatv') add('l', r); }, k * 1300)); }, 3400);
+}
+function add(side, text) { const c = $('chat'); if (!c) return; const d = document.createElement('div'); d.className = 'm ' + side; d.textContent = text; c.appendChild(d); c.scrollTop = 1e6; }
+
+/* ---------- 地圖 ---------- */
+let mapPin = null;
+function renderMap() {
+  const s = $('map');
+  const roads = `<path d="M0 70 Q40 60 100 75" stroke="#fff" stroke-width="3" fill="none"/><path d="M45 0 L55 100" stroke="#fff" stroke-width="3"/><path d="M0 30 L100 50" stroke="#fff" stroke-width="2"/><path d="M70 0 Q75 40 100 30" stroke="#fff" stroke-width="2" fill="none"/><path d="M60 100 Q80 50 100 10" stroke="#9cc3e6" stroke-width="5" fill="none" opacity=".9"/><text x="92" y="44" font-size="2.6" fill="#5a86b0">溪洲溪</text><rect x="20" y="56" width="14" height="10" fill="#d9e8cf"/><rect x="47" y="34" width="12" height="9" fill="#e8dcc9"/>`;
+  const pins = Object.entries(PLACES).filter(([k]) => k !== '清溪宮' || S.stage >= 2 || mapPin === '清溪宮')
+    .map(([k,p]) => `<g transform="translate(${p.x} ${p.y})"><path d="M0 0c-2.6 0-4.6-2-4.6-4.6C-4.6-8.2 0-12 0-12s4.6 3.8 4.6 7.4C4.6-2 2.6 0 0 0z" transform="scale(.7) translate(0 2)" fill="${k==='清溪宮'?'#b3122c':k===mapPin?'#ff3b30':'#4a90d9'}"/><text y="3.2" font-size="2.8" text-anchor="middle" fill="#333">${p.t.split('・')[0]}</text></g>`).join('');
+  s.innerHTML = `<div class="mapv"><svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMin meet"><rect x="-100" y="-100" width="300" height="300" fill="#ece6d8"/>${roads}${pins}</svg>
+    <form class="msearch" id="msf"><input id="mq" placeholder="搜尋地點" autocomplete="off" enterkeyhint="search"></form>
+    <div class="sheet" id="sheet"></div></div>`;
+  $('msf').onsubmit = e => { e.preventDefault(); search($('mq').value.trim()); };
+  mapPin ? showPlace(mapPin) : showTL();
+}
+function showTL() {
+  const days = Object.keys(TL);
+  $('sheet').innerHTML = `<div class="grab"></div><b style="font-size:18px">時間軸</b><div style="color:#999;font-size:13px;margin-bottom:8px">她的位置紀錄</div>
+    <div class="days">${days.map(d => `<button data-d="${d}" class="${d===S.tl?'on':''}">${d}</button>`).join('')}</div>
+    <ul class="tl">${TL[S.tl].map(r => `<li><time>${r[0]}</time><span class="${r[2]?'off':''}">${r[2]?'⚠︎ ':'📍 '}${r[1]}</span></li>`).join('')}</ul>`;
+  $('sheet').querySelectorAll('[data-d]').forEach(b => b.onclick = () => { S.tl = b.dataset.d; save(); showTL(); });
+}
+function search(q) {
+  if (!q) return;
+  const key = Object.keys(PLACES).find(k => q.includes(k) || k.includes(q) && q.length >= 2 || (k === '清溪宮' && /清溪/.test(q)));
+  if (!key) { $('sheet').innerHTML = `<div class="grab"></div><div class="empty" style="padding:24px">找不到「${esc(q)}」<br><small>試試其他地點名稱</small></div><button class="btn ghost" id="tlb" style="width:100%">回到時間軸</button>`; $('tlb').onclick = () => { mapPin = null; showTL(); }; return; }
+  mapPin = key;
+  if (key === '清溪宮' && S.stage === 1) { S.stage = 2; save(); setTimeout(() => pushLive(LIVE[2]), 2500); setTimeout(() => banner(IC.tem, '求籤', '已同步 1 則籤詩紀錄（清溪宮）', () => open('temple')), 9000); }
+  renderMap();
+}
+function showPlace(k) {
+  const p = PLACES[k];
+  const chk = k === '清溪宮' ? `<div class="chk">📍 語晴在這裡打過卡<br><span style="color:#ccc">12月12日 23:51・「求到了。」</span></div>` : k === '東門夜市' ? `<div class="chk">她在 12/10、12/12 都來過</div>` : '';
+  $('sheet').innerHTML = `<div class="grab"></div><div class="place"><b>${p.t}</b><span>${p.s}</span>${chk}</div><button class="btn ghost" id="tlb" style="width:100%;margin-top:14px">回到時間軸</button>`;
+  $('tlb').onclick = () => { mapPin = null; renderMap(); };
+}
+
+/* ---------- 備忘錄 ---------- */
+const HERNOTES = [
+  {t:'期末報告分工', d:'12/09', b:'我：前言＋第二章\n阿凱：問卷\n小芸：簡報\n\n12/18 交！！'},
+  {t:'這個月要還的', d:'12/02', b:'- 阿凱 夜市 120\n- 小芸 飲料 65\n- 圖書館的書 12/20'},
+  {t:'阿嬤說的', d:'11/19', b:'阿嬤說，有事情想不通，就去廟裡問神明。\n問之前要先講清楚自己是誰、住哪裡。\n\n籤要擲到聖筊才算數。'}
+];
+function renderNotes() {
+  const mine = S.notes;
+  $('notes').innerHTML = `<div class="hd">備忘錄</div><div class="body note-l">
+    <div class="sect">我的筆記</div>${mine.length ? mine.map((n,i) => `<button data-m="${i}"><b>${esc(n.t || '新筆記')}</b><span>${esc(n.d)}　${esc((n.b||'').split('\n')[0])}</span></button>`).join('') : '<div style="color:#666;padding:6px 16px 10px;font-size:14px">點右下角，把線索和想法記下來。</div>'}
+    <div class="sect">語晴的備忘錄</div>${HERNOTES.map((n,i) => `<button data-h="${i}"><b>${esc(n.t)}</b><span>${n.d}　${esc(n.b.split('\n')[0])}</span></button>`).join('')}
+  </div><button class="newn" id="newn" aria-label="新增筆記">＋</button>`;
+  $('notes').querySelectorAll('[data-h]').forEach(b => b.onclick = () => readNote(HERNOTES[+b.dataset.h]));
+  $('notes').querySelectorAll('[data-m]').forEach(b => b.onclick = () => editNote(+b.dataset.m));
+  $('newn').onclick = () => { const d = new Date(); S.notes.unshift({t:'', b:'', d:(d.getMonth()+1)+'/'+d.getDate()}); save(); editNote(0); };
+}
+function readNote(n) {
+  $('notes').innerHTML = `<div class="hd sm"><button class="back" id="nback">‹ 備忘錄</button><span></span><span class="r"></span></div><div class="ndoc"><h3>${esc(n.t)}</h3><div style="color:#888;font-size:13px;margin-bottom:10px">${n.d}</div>${esc(n.b)}</div>`;
+  $('nback').onclick = renderNotes;
+}
+function editNote(i) {
+  const n = S.notes[i];
+  $('notes').innerHTML = `<div class="hd sm"><button class="back" id="nback">‹ 備忘錄</button><span></span><button class="lnk r" id="ndel">刪除</button></div>
+    <input class="ntitle" id="nt" placeholder="標題" value="${esc(n.t)}"><textarea class="ned" id="nb" placeholder="記下線索、密碼、想法…">${esc(n.b)}</textarea>`;
+  const sync = () => { n.t = $('nt').value; n.b = $('nb').value; save(); };
+  $('nt').oninput = sync; $('nb').oninput = sync;
+  $('nback').onclick = () => { if (!n.t && !n.b) S.notes.splice(i, 1); save(); renderNotes(); };
+  $('ndel').onclick = () => { S.notes.splice(i, 1); save(); renderNotes(); };
+  setTimeout(() => { const el = n.t ? $('nb') : $('nt'); if (el) el.focus(); }, 50);
+}
+
+/* ---------- 求籤 ---------- */
+let ttab = 'toss', qsel = -1, streak = 0;
+const blk = flat => flat
+  ? '<path d="M30 4C12 4 4 30 6 50s11 42 24 42 22-22 24-42S48 4 30 4z" fill="#c4362c"/><path d="M30 12c-11 0-16 21-15 38s7 34 15 34" fill="none" stroke="#e8604f" stroke-width="3"/>'
+  : '<path d="M30 4C12 4 4 30 6 50s11 42 24 42 22-22 24-42S48 4 30 4z" fill="#7e1717"/><path d="M30 4C12 4 4 30 6 50s11 42 24 42" fill="#9c2620"/>';
+function renderTemple() {
+  if (S.stage === 2) { S.read.qian = 1; save(); }
+  $('temple').innerHTML = `<div class="hd">求籤</div><div class="tabs"><button data-t="toss" class="${ttab==='toss'?'on':''}">擲筊問事</button><button data-t="mine" class="${ttab==='mine'?'on':''}">我的籤</button></div><div class="tbody" id="tbody"></div>`;
+  $('temple').querySelectorAll('.tabs button').forEach(b => b.onclick = () => { ttab = b.dataset.t; renderTemple(); });
+  ttab === 'toss' ? tossView() : mineView();
+}
+function tossView() {
+  const qs = HINTS[Math.max(1, S.stage)] || HINTS[1];
+  $('tbody').innerHTML = `<div style="color:#d9c49a;font-size:14px;text-align:center;margin-bottom:6px">先選一件想問神明的事，再擲筊。</div>
+    <div class="qs">${qs.map((h,i) => `<button data-q="${i}" class="${i===qsel?'on':''}">${esc(h.q)}</button>`).join('')}</div>
+    <div class="blocks"><svg class="blk" id="b1" viewBox="0 0 60 96">${blk(1)}</svg><svg class="blk" id="b2" viewBox="0 0 60 96">${blk(0)}</svg></div>
+    <button class="toss" id="toss" ${qsel<0?'disabled':''}>擲筊</button><div class="res" id="res"></div>`;
+  $('tbody').querySelectorAll('[data-q]').forEach(b => b.onclick = () => { qsel = +b.dataset.q; tossView(); });
+  $('toss').onclick = () => toss(qs[qsel]);
+}
+function toss(h) {
+  $('toss').disabled = true; $('res').innerHTML = '';
+  $('b1').style.transform = `translateY(-90px) rotate(${380 + Math.random()*60}deg)`;
+  $('b2').style.transform = `translateY(-100px) rotate(${-380 - Math.random()*60}deg)`;
+  setTimeout(() => {
+    const f = {聖筊:[1,0], 笑筊:[1,1], 陰筊:[0,0]}[h.r];
+    $('b1').innerHTML = blk(f[0]); $('b2').innerHTML = blk(f[1]);
+    $('b1').style.transform = 'rotate(-10deg)'; $('b2').style.transform = 'rotate(12deg)';
+    const what = {聖筊:'一平一凸，神明同意', 笑筊:'兩面都平，神明笑而不答', 陰筊:'兩面都凸，神明不同意'}[h.r];
+    $('res').innerHTML = `${h.r}<small>${what}<br>${esc(h.a)}</small>`;
+    $('toss').disabled = false;
+  }, 750);
+}
+function mineView() {
+  if (S.stage < 2) { $('tbody').innerHTML = `<div class="empty">沒有紀錄<br><small>在廟宇打卡後，籤詩會自動同步到這裡。</small></div>`; return; }
+  $('tbody').innerHTML = `<div style="color:#d9c49a;font-size:13px;align-self:flex-start">${QIAN.d}</div>
+    <div class="qian"><h4>${QIAN.no}</h4>${QIAN.lines.join('<br>')}<small>${QIAN.note}</small></div>`;
+}
+
+/* ---------- 電話 ---------- */
+function renderPhone() {
+  S.read.calls = 1; save();
+  const calls = [['媽媽','行動電話','12/14',1,5],['媽媽','行動電話','12/13',1,3],['未知號碼','','12/14 03:33',1,1],['阿凱','行動電話','12/13',1,2],['小芸','行動電話','12/12',0,1]];
+  $('phone').innerHTML = `<div class="hd">最近通話</div><div class="body list">${calls.map(c => `<div class="row ${c[3]?'miss':''}"><span class="t"><b>${c[0]}${c[4]>1?` (${c[4]})`:''}</b><span class="sub">${c[3]?'未接來電':'已撥電話'}${c[1]?'・'+c[1]:''}</span></span><span class="when">${c[2]}</span></div>`).join('')}</div>`;
+  $('phone').querySelectorAll('.row').forEach(r => r.onclick = () => banner(IC.phn, '無法撥打', '沒有 SIM 卡。', null));
+}
+
+/* ---------- 行事曆 ---------- */
+function renderCal() {
+  const first = new Date(2026, 11, 1).getDay(), today = new Date().getMonth() === 11 ? new Date().getDate() : 16, ev = {12:1,18:1,25:1};
+  let g = '日一二三四五六'.split('').map(w => `<span class="w">${w}</span>`).join('');
+  for (let i = 0; i < first; i++) g += '<span></span>';
+  for (let d = 1; d <= 31; d++) g += `<span class="${d===today?'today':''} ${ev[d]?'ev':''}">${d}</span>`;
+  $('cal').innerHTML = `<div class="hd">行事曆</div><div class="cal"><div class="mh">2026年12月</div><div class="g">${g}</div></div>
+    <div class="evs"><div>12/12（六）<small>幫阿凱點名</small></div><div>12/18（五）<small>期末報告繳交</small></div><div>12/25（五）<small>社團交換禮物</small></div></div>`;
+}
+
+/* ---------- 相機 ---------- */
+function renderCam() { $('cam').innerHTML = `<div class="camv"><span style="position:relative">相機目前無法使用</span></div>`; }
+
+/* ---------- 設定 ---------- */
+function renderSettings() {
+  $('settings').innerHTML = `<div class="hd">設定</div><div class="body set">
+    <div class="sect">試玩跳關</div>
+    <button class="row" data-j="1"><span>第 2 關：她最後去了哪</span><span>›</span></button>
+    <button class="row" data-j="2"><span>第 3 關：第一首籤詩</span><span>›</span></button>
+    <div class="sect">遊戲</div>
+    <button class="row" id="reset"><span style="color:#ff453a">重新開始</span><span></span></button>
+    <div class="sect">關於本機</div><div class="row"><span>名稱</span><span>語晴的手機</span></div><div class="row"><span>電池</span><span>${bat}%</span></div></div>`;
+  $('settings').querySelectorAll('[data-j]').forEach(b => b.onclick = () => { S.stage = +b.dataset.j; save(); banner(IC.set, '試玩跳關', '已跳到第 ' + (S.stage + 1) + ' 關', null); renderHome(); go('home'); });
+  $('reset').onclick = () => { try { localStorage.removeItem(KEY); } catch(e) {} location.reload(); };
+}
+
+/* ---------- 通知橫幅 ---------- */
+let bt;
+function banner(icon, title, msg, fn) {
+  const b = $('ban');
+  b.innerHTML = `<span class="bi">${icon}</span><span class="bt"><small>現在</small><b>${esc(title)}</b>${esc(msg)}</span>`;
+  b.classList.add('on');
+  b.onclick = () => { b.classList.remove('on'); if (fn) { const v = $('view'); if (v) v.remove(); fn(); } };
+  clearTimeout(bt); bt = setTimeout(() => b.classList.remove('on'), 5000);
+}
+
+/* ---------- 第一段完成 ---------- */
+function act1Done() {
+  const d = document.createElement('div'); d.className = 'done';
+  d.innerHTML = `<h2>第一段完成</h2><p>你打開了她藏起來的照片。<br>每一張的背景裡，都有同一個人。<br>而且一張比一張近。</p><p style="color:#888;font-size:13px">第二段製作中</p><button class="btn" id="dok">繼續看照片</button>`;
+  $('ph').appendChild(d); $('dok').onclick = () => d.remove();
+}
+
+/* ---------- 開始 ---------- */
+if (S.stage >= 1) $('lnts').insertAdjacentHTML('beforeend', '');
+})();
