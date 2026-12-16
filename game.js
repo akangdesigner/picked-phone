@@ -180,7 +180,9 @@ $('screens').innerHTML = `
 <section class="scr hide appv" id="blank"></section>`;
 
 let cur = 'lock';
+const remember = v => { try { sessionStorage.setItem('pp-last', v); } catch(e) {} };
 function go(id) {
+  if (id === 'home') remember('home');
   if (id === cur) return;
   $(cur).classList.add('hide'); $(id).classList.remove('hide'); cur = id;
   $('bar').style.display = (id === 'lock' || id === 'pin') ? 'none' : 'block';
@@ -269,6 +271,7 @@ function renderHome() {
 }
 function open(o, name) {
   if (!o) { blank(name); return; }
+  remember(o);
   if (o === 'chat' || o === 'msgs') { renderList(o === 'msgs' ? 'sms' : 'chat'); go(o === 'msgs' ? 'msgs' : 'chatapp'); return; }
   ({photos:renderPhotos, map:renderMap, notes:renderNotes, temple:renderTemple, phone:renderPhone, cal:renderCal, cam:renderCam, settings:renderSettings})[o]();
   go(o);
@@ -417,6 +420,7 @@ function bubble(m, t, cont) {
 function renderMsgs(t) { lastK = ''; return t.msgs.map(m => { const k = keyOf(m, t), h = bubble(m, t, k && k === lastK); lastK = k; return h; }).join(''); }
 function addMsg(m, t) { const k = keyOf(m, t); add(bubble(m, t, k && k === lastK)); lastK = k; }
 function openChat(src, id) {
+  remember('c:' + src + ':' + id);
   csrc = src; const t = listOf(src).find(x => x.id === id); ct = t; t.unread = 0;
   const screen = src === 'sms' ? 'chatv' : 'chatl';
   ['chatv','chatl'].forEach(x => { if (x !== screen) $(x).innerHTML = ''; });
@@ -607,5 +611,11 @@ function act1Done() {
 }
 
 /* ---------- 開始 ---------- */
-if (S.stage >= 1) $('lnts').insertAdjacentHTML('beforeend', '');
+// 已解鎖過：重新整理直接回到上次的畫面，不用再滑一次、輸一次密碼
+if (S.stage >= 1) {
+  let last = 'home'; try { last = sessionStorage.getItem('pp-last') || 'home'; } catch(e) {}
+  unlocked();
+  if (last.startsWith('c:')) { const [, src, id] = last.split(':'); if (listOf(src).some(t => t.id === id)) { renderList(src); openChat(src, id); } }
+  else if (last !== 'home') { try { open(last); } catch(e) { go('home'); } }
+}
 })();
