@@ -707,7 +707,13 @@ function toss(h) {
 function mineView() {
   if (S.stage < 2) { $('tbody').innerHTML = `<div class="empty">沒有紀錄<br><small>在廟宇打卡後，籤詩會自動同步到這裡。</small></div>`; return; }
   $('tbody').innerHTML = `<div style="color:#d9c49a;font-size:13px;align-self:flex-start">${QIAN.d}</div>
-    <div class="qian"><h4>${QIAN.no}</h4>${QIAN.lines.join('<br>')}<small>${QIAN.note}</small></div>`;
+    <div class="qp"><img src="img/qian.jpg" alt="籤詩照片">
+      <div class="qp-in">
+        <div class="qp-h">清溪宮　<b>第十二籤</b>　<i>下下</i></div>
+        <div class="qp-l">${QIAN.lines.map(l => `<span>${l}</span>`).join('')}</div>
+        <div class="qp-n"><span>解曰</span><span>路邊紅物　莫收莫拾</span><span>夜半喚名　不可應聲</span><span>舊約未了　七夜為期</span><span class="qp-c">尋人在水邊　婚姻已許</span></div>
+        <div class="qp-seal">清溪<br>宮印</div>
+      </div></div>`;
 }
 
 
