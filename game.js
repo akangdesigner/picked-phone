@@ -436,9 +436,44 @@ function renderList(src) {
       <div class="lnbd"><span class="av bd">🎂</span><span class="t"><b>查看今日壽星！</b><span class="sub">林柏翰、Amy Chen</span></span><span class="chev">›</span></div>
       ${rows.map(row).join('')}</div>
     <nav class="lnt">${[['t_home','主頁',1],['t_chat','聊天'],['t_today','TODAY',1],['t_wal','錢包',1]].map(([k, n, dot]) => `<span class="${k === 't_chat' ? 'on' : ''}">${SV[k]}${k === 't_chat' && total ? `<i>${total}</i>` : dot ? '<i class="d"></i>' : ''}${n}</span>`).join('')}</nav>`;
-  el.querySelectorAll('[data-t]').forEach(b => b.onclick = () => openChat(src, b.dataset.t));
+  el.querySelectorAll('[data-t]').forEach(b => b.onclick = e => { const t = CHATS.find(x => x.id === b.dataset.t); if (e.target.closest('.avw')) { profile(t.n, t.group ? t : null); return; } openChat(src, b.dataset.t); });
 }
 let ct = null, csrc = 'chat', lastK = '';
+/* ---------- LINE 個人頁（點大頭貼） ---------- */
+const PROF = {
+  '媽媽': {av: AV.mom, cover: 'av_g9', st: '晴晴 看到回家 媽媽不罵你'},
+  '阿凱': {av: AV.kai, cover: 'av_g8', st: '12/12 之後就聯絡不到她了 有消息拜託告訴我'},
+  '小芸': {av: AV.yun, cover: 'av_g6', st: '今天也是收到花的一天 🌹'},
+  '怡安': {av: '<img class="avi" src="img/av_g4.jpg" alt="">', cover: 'av_g4', st: ''},
+  '陳品妤': {av: AV.pin, cover: 'av_g9', st: '期末 please 放過我'},
+  '班代 柏翰': {av: AV.bo, cover: 'av_g2', st: '有事找班代 沒事也可以'},
+  '溪洲大學 學生宿舍': {av: AV.dorm, cover: 'av_g3', st: '溪洲大學學生宿舍官方帳號・服務時間 08:00–22:00', oa: 1},
+  'LINE': {av: 'LINEAV', cover: '', st: 'LINE 官方帳號', oa: 1},
+  'Keep筆記': {av: 'KEEPAV', cover: '', st: '只有你看得到的聊天室'}
+};
+const MEMBERS = {grp: ['陳語晴', '阿凱', '小芸', '怡安'], cls: ['班代 柏翰', '陳品妤', '阿凱', '小芸', '怡安']};
+function profile(name, t) {
+  const pf = PROF[name] || {av: t ? t.av : PERSON, cover: '', st: ''}, isG = t && t.group;
+  const av = isG ? avOf(t) : (pf.av === 'LINEAV' ? LINEAV : pf.av === 'KEEPAV' ? KEEPAV : pf.av);
+  const cover = isG ? (t.id === 'grp' ? 'av_g1' : 'av_g2') : pf.cover;
+  const mem = isG ? (MEMBERS[t.id] || []) : [];
+  const o = document.createElement('div'); o.className = 'lpf';
+  o.innerHTML = `<div class="lpf-bg" style="${cover ? `background-image:url(img/${cover}.jpg)` : 'background:#5b6170'}"></div>
+    <div class="lpf-top"><button class="x" aria-label="關閉">✕</button><span>${SV.search}${SV.menu}</span></div>
+    <div class="lpf-main"><span class="lpf-av">${av}</span><b>${esc(isG ? t.n : name)}${isG ? ` (${t.group})` : ''}</b>${pf.st && !isG ? `<p>${esc(pf.st)}</p>` : ''}
+      ${isG ? `<div class="lpf-mem">${mem.slice(0, 5).map(n => { const q = PROF[n] || {}; return `<span><i>${n === '陳語晴' ? iniAv('語') : q.av || PERSON}</i>${esc(n.replace('班代 ', ''))}</span>`; }).join('')}${t.group > 5 ? `<span><i class="more">+${t.group - 5}</i>成員</span>` : ''}</div>` : ''}
+      <div class="lpf-btns"><button data-a="chat">${SV.t_chat}<span>聊天</span></button>${pf.oa ? `<button data-a="post">${SV.t_news}<span>貼文</span></button>` : `<button data-a="call">${SV.phone}<span>語音通話</span></button><button data-a="video">${SV.t_voom}<span>視訊通話</span></button>`}</div></div>`;
+  (cur === 'chatl' ? $('chatl') : $('chatapp')).appendChild(o);
+  const wasLt = $('ph').classList.contains('lt'); $('ph').classList.remove('lt');
+  const close = () => { o.remove(); if (wasLt) $('ph').classList.add('lt'); };
+  o.querySelector('.x').onclick = close;
+  o.querySelectorAll('[data-a]').forEach(b => b.onclick = () => {
+    const a = b.dataset.a;
+    if (a === 'chat') { close(); const th = t || CHATS.find(x => x.n === name); if (th) { if (cur !== 'chatl' || ct !== th) openChat('chat', th.id); } else banner(IC.chat, 'LINE', '你們還不是好友，無法傳送訊息。', null); }
+    else if (a === 'post') banner(IC.chat, 'LINE', '目前沒有貼文。', null);
+    else banner(IC.chat, 'LINE', '無法撥打：網路連線不穩定。', null);
+  });
+}
 const keyOf = (m, t) => m[0] === 'ts' || m[0] === 'sys' ? '' : m[0][0] === 'r' ? 'r' : 'l:' + (m[3] || t.id);
 function bubble(m, t, cont) {
   if (m[0] === 'sys') return `<div class="ts sys">${esc(m[1])}</div>`;
@@ -450,7 +485,7 @@ function bubble(m, t, cont) {
   if (!line) return `<div class="row-l"><div class="row-b">${body}${time}</div></div>`;
   const XAV = {'陳品妤':{av:AV.pin,c:'#ccc'}, '班代 柏翰':{av:AV.bo,c:'#ccc'}};
   const mem = t.group && m[3] ? (CHATS.find(x => x.n === m[3]) || XAV[m[3]]) : null, who2 = mem || t;
-  const av = cont ? '<span class="av sm sp"></span>' : `<span class="av sm" style="background:${who2.c}">${avOf(who2)}</span>`;
+  const av = cont ? '<span class="av sm sp"></span>' : `<span class="av sm" data-pf="${esc(m[3] || t.n)}" style="background:${who2.c}">${avOf(who2)}</span>`;
   const who = !cont ? `<div class="who">${esc(m[3] || t.n)}</div>` : '';
   return `<div class="row-l${cont ? ' cont' : ''}">${av}<div>${who}<div class="row-b">${body}${time}</div></div></div>`;
 }
@@ -473,6 +508,7 @@ function openChat(src, id) {
   }
   $('cback').onclick = () => { renderList(src); go(src === 'sms' ? 'msgs' : 'chatapp'); };
   $('chat').innerHTML = renderMsgs(t);
+  if (src === 'chat') $('chat').onclick = e => { const a = e.target.closest('[data-pf]'); if (a) profile(a.dataset.pf, null); };
   $('chat').scrollTop = 1e6;
   if ($('form')) {
     $('form').onsubmit = e => { e.preventDefault(); send(t); };

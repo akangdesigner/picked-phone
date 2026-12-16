@@ -453,3 +453,19 @@ input.ntitle{margin:0 12px 8px;background:none;border:0;border-bottom:1px solid 
 .ph.ring{animation:buzz .5s infinite}
 @keyframes buzz{0%,100%{transform:translateX(0)}10%,50%{transform:translateX(-2px)}30%,70%{transform:translateX(2px)}}
 #lnts{max-height:calc(100% - 330px);overflow-y:auto;scrollbar-width:none;-webkit-mask:linear-gradient(#000 88%,transparent)}
+
+/* LINE 個人頁 */
+.lpf{position:absolute;inset:0;z-index:40;color:#fff;display:flex;flex-direction:column;animation:drop .25s;background:#000}
+.lpf-bg{position:absolute;inset:0;background-size:cover;background-position:center}
+.lpf-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,.25),rgba(0,0,0,.15) 40%,rgba(0,0,0,.75))}
+.lpf-top{position:relative;display:flex;justify-content:space-between;align-items:center;padding:56px 16px 0}
+.lpf-top .x{background:none;border:0;color:#fff;font-size:22px;cursor:pointer}.lpf-top span{display:flex;gap:16px}.lpf-top svg{width:23px;height:23px}
+.lpf-main{position:relative;margin-top:auto;display:flex;flex-direction:column;align-items:center;padding:0 24px 48px;text-align:center}
+.lpf-av{width:96px;height:96px;border-radius:50%;overflow:hidden;display:grid;place-items:center;border:2px solid rgba(255,255,255,.25)}
+.lpf-av>*{width:100%;height:100%}.lpf-av span{font-size:40px}
+.lpf-main b{font-size:22px;margin-top:12px}.lpf-main p{margin:8px 0 0;font-size:14px;opacity:.9;line-height:1.45}
+.lpf-mem{display:flex;gap:14px;margin-top:16px;flex-wrap:wrap;justify-content:center}.lpf-mem span{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px}
+.lpf-mem i{width:42px;height:42px;border-radius:50%;overflow:hidden;display:grid;place-items:center}.lpf-mem i.more{background:rgba(255,255,255,.25);font-style:normal;font-size:12px}
+.lpf-btns{display:flex;gap:34px;margin-top:26px;padding-top:18px;border-top:1px solid rgba(255,255,255,.2);width:100%;justify-content:center}
+.lpf-btns button{background:none;border:0;color:#fff;font:inherit;font-size:12px;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer}.lpf-btns svg{width:26px;height:26px}
+.chat.s-chat [data-pf],.list.s-chat .avw{cursor:pointer}
