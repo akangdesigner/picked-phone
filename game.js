@@ -10,6 +10,8 @@ const pad2 = n => String(n).padStart(2, '0');
 
 /* ---------- 存檔 ---------- */
 const KEY = 'picked-phone-v1';
+const IN_ROOM = /[?&]room/.test(location.search); // 被放進密室當「手上的手機」
+const toRoom = m => { try { parent.postMessage(Object.assign({pp:1}, m), '*'); } catch(e) {} };
 let S = {stage:0, notes:[], read:{}, sent:{}, tl:'12/12', hist:{}, cnt:{}, conv:{}};
 try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch(e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {} };
@@ -284,6 +286,7 @@ function renderHome() {
   $('wgp').onclick = () => { ptab = 'lib'; renderPhotos(); go('photos'); viewer(PHOTOS, 1); };
 }
 function open(o, name) {
+  if (IN_ROOM && o === 'cam') { toRoom({a:'cam'}); return; }
   if (!o) { blank(name); return; }
   remember(o);
   if (o === 'chat' || o === 'msgs') { renderList(o === 'msgs' ? 'sms' : 'chat'); go(o === 'msgs' ? 'msgs' : 'chatapp'); return; }
@@ -918,7 +921,24 @@ setInterval(() => {
 /* ---------- 開始 ---------- */
 // 把存下來的聊天紀錄接回去
 Object.entries(S.hist).forEach(([k, arr]) => { const [src, id] = k.split(':'); const th = listOf(src).find(t => t.id === id); if (th) arr.forEach(m => th.msgs.push(m)); });
-if (S.stage === 0 && !S.read.intro) setTimeout(introCall, 1200);
+if (S.stage === 0 && !S.read.intro && !IN_ROOM) setTimeout(introCall, 1200);
+/* ---------- 密室模式：控制中心（點右上角狀態列）＋鎖屏手電筒、相機 ---------- */
+if (IN_ROOM) {
+  document.body.classList.add('inroom');
+  const cc = document.createElement('div'); cc.className = 'cc'; cc.id = 'cc';
+  cc.innerHTML = `<div class="ccg"><div class="cct" id="cct"><i>🔦</i><small>手電筒</small></div><div class="cct" id="ccc"><i>📷</i><small>相機</small></div><div class="cct off"><i>✈︎</i><small>飛航模式</small></div><div class="cct off"><i>ᯤ</i><small>Wi‑Fi</small></div></div><div class="ccx">點一下空白處關閉</div>`;
+  $('ph').appendChild(cc);
+  let torch = false;
+  const setT = on => { torch = on; $('cct').classList.toggle('on', on); document.querySelector('.lkbtn.l').classList.toggle('on', on); };
+  const tog = () => { setT(!torch); toRoom({a:'torch', on: torch}); };
+  document.addEventListener('click', e => { if (!cc.classList.contains('show') && e.clientY < 44 && e.clientX > $('ph').clientWidth * 0.55) { e.stopPropagation(); e.preventDefault(); cc.classList.add('show'); } }, true);
+  cc.onclick = e => { if (e.target === cc || e.target.classList.contains('ccx')) cc.classList.remove('show'); };
+  $('cct').onclick = () => { tog(); cc.classList.remove('show'); };
+  $('ccc').onclick = () => { cc.classList.remove('show'); toRoom({a:'cam'}); };
+  document.querySelector('.lkbtn.l').onclick = tog;
+  document.querySelector('.lkbtn.r').onclick = () => toRoom({a:'cam'});
+  addEventListener('message', e => { if (e.data && e.data.pp && e.data.a === 'torch') setT(e.data.on); });
+}
 // 已解鎖過：重新整理直接回到上次的畫面，不用再滑一次、輸一次密碼
 if (S.stage >= 1) {
   let last = 'home'; try { last = sessionStorage.getItem('pp-last') || 'home'; } catch(e) {}

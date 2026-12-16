@@ -505,3 +505,17 @@ input.ntitle{margin:0 12px 8px;background:none;border:0;border-bottom:1px solid 
 .qp-n{width:32%;flex:none;font-size:8px;letter-spacing:1px}.qp-n span{margin-left:4px}
 .qp-in::before{right:12%}.qp-in::after{left:32%}
 .qp-h{display:block;padding-top:6%;text-align:start}.qp-h b{display:inline;margin:0}.qp-h i{display:inline-block;margin-top:4px}
+
+/* 密室模式：整支手機就是 iframe，不要外框 */
+body.inroom{background:#000}
+body.inroom .wrap{display:block}body.inroom .case{padding:0;border-radius:0;background:none;box-shadow:none;height:100%}
+body.inroom .ph{width:100vw;height:100vh;border-radius:0;border:0}
+body.inroom #sb{cursor:pointer}
+.cc{position:absolute;inset:0;z-index:60;background:rgba(20,20,24,.55);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);padding:70px 22px 0;opacity:0;pointer-events:none;transition:opacity .25s}
+.cc.show{opacity:1;pointer-events:auto}
+.ccg{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.cct{aspect-ratio:1;border-radius:18px;background:rgba(80,80,90,.55);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#fff;cursor:pointer}
+.cct i{font-style:normal;font-size:22px}.cct small{font-size:9px;opacity:.8}
+.cct.on{background:#fff;color:#000}.cct.off{opacity:.45}
+.ccx{text-align:center;color:rgba(255,255,255,.5);font-size:12px;margin-top:24px}
+.lkbtn.on{background:#fff}

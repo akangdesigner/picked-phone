@@ -36,18 +36,22 @@ body.cam .turn{display:none}
 /* 內心獨白 */
 #say{position:fixed;left:16px;right:16px;bottom:calc(120px + env(safe-area-inset-bottom));padding:12px 14px;background:rgba(10,4,4,.78);border-left:2px solid #8e1b1b;font-size:15px;line-height:1.7;letter-spacing:.03em;opacity:0;transform:translateY(8px);transition:.35s;pointer-events:none;z-index:6}
 #say.on{opacity:1;transform:none}
-/* 手上的手機 */
-#ph{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));width:76px;height:96px;border-radius:14px;background:#b3121c;box-shadow:0 8px 24px rgba(0,0,0,.7),inset 0 0 0 2px #6d0a10;z-index:7;cursor:pointer;transition:all .4s cubic-bezier(.2,.8,.2,1);overflow:hidden}
-#ph .scr{position:absolute;inset:5px;border-radius:10px;background:#0b0b0d;display:flex;align-items:center;justify-content:center;font-size:11px;color:#888}
-#ph .scr b{font-size:20px;color:#ddd;font-weight:600}
-#ph.open{width:min(330px,calc(100vw - 32px));height:260px;border-radius:26px}
-#ph.open .mini{display:none}
-#ph .apps{display:none;position:absolute;inset:5px;border-radius:22px;background:linear-gradient(160deg,#2b1416,#0d0607);padding:16px 14px;flex-wrap:wrap;gap:14px 0;align-content:flex-start}
-#ph.open .apps{display:flex}
-.ap{width:25%;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:11px;color:#ddd;cursor:pointer}
-.ap i{width:52px;height:52px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:24px}
-.ap.on i{box-shadow:0 0 0 2px #fff}
-.sb{width:100%;display:flex;justify-content:space-between;font-size:11px;color:#bbb;padding:0 6px 4px}
+/* 口袋裡的手機（縮在角落） */
+#ph{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom));width:62px;height:118px;border-radius:14px;background:linear-gradient(145deg,#c4152f,#7a0a1d);box-shadow:0 8px 24px rgba(0,0,0,.7);z-index:7;cursor:pointer;transform:rotate(-8deg);transition:transform .3s,opacity .3s}
+#ph::after{content:"";position:absolute;inset:4px;border-radius:11px;background:#08080a}
+#ph:active{transform:rotate(-8deg) scale(.95)}
+body.hold #ph,body.cam #ph{opacity:0;pointer-events:none}
+/* 拿起來的手機：佔據主畫面 */
+#hold{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;pointer-events:none}
+#hold::before{content:"";position:absolute;inset:0;background:rgba(0,0,0,.55);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);opacity:0;transition:opacity .4s}
+body.hold #hold{pointer-events:auto}body.hold #hold::before{opacity:1}
+#case{position:relative;height:min(92vh,calc((100vw - 24px) * 2.16));aspect-ratio:390/844;padding:7px;border-radius:46px;background:linear-gradient(145deg,#c4152f,#7a0a1d);box-shadow:0 30px 80px rgba(0,0,0,.8);transform:translateY(115%) rotate(6deg);transition:transform .55s cubic-bezier(.2,.85,.25,1)}
+body.hold #case{transform:none}
+#case iframe{width:100%;height:100%;border:0;border-radius:40px;background:#000;display:block}
+#down{position:absolute;top:calc(10px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);font-size:12px;color:rgba(255,255,255,.55);letter-spacing:.1em;opacity:0;transition:opacity .4s;cursor:pointer}
+body.hold #down{opacity:1}
+#tind{position:fixed;left:16px;top:calc(16px + env(safe-area-inset-top));z-index:8;padding:6px 10px;border-radius:14px;background:rgba(255,255,255,.12);font-size:12px;display:none;cursor:pointer}
+body.torch #tind{display:block}
 /* 相機取景 */
 #cam{position:fixed;inset:0;pointer-events:none;display:none;z-index:4}
 body.cam #cam{display:block}
@@ -78,18 +82,9 @@ body.cam #ph{display:none}
 <div id="shut"></div>
 <div id="flash"></div>
 <div id="say"></div>
-<div id="ph">
-  <div class="scr mini"><div style="text-align:center"><b>3:21</b><br>12月19日</div></div>
-  <div class="apps">
-    <div class="sb"><span>3:21</span><span>無服務　23%</span></div>
-    <div class="ap" data-a="cam"><i style="background:#3a3a3c">📷</i>相機</div>
-    <div class="ap" data-a="torch"><i style="background:#3a3a3c">🔦</i>手電筒</div>
-    <div class="ap" data-a="line"><i style="background:#06c755;color:#fff;font-size:15px;font-weight:800">LINE</i>LINE</div>
-    <div class="ap" data-a="pho"><i style="background:#fff">🌼</i>照片</div>
-    <div class="ap" data-a="note"><i style="background:#ffd60a">📝</i>備忘錄</div>
-    <div class="ap" data-a="close"><i style="background:transparent;border:1px solid #555;font-size:18px">⌄</i>放下</div>
-  </div>
-</div>
+<div id="ph" aria-label="拿出手機"></div>
+<div id="tind">🔦 關閉手電筒</div>
+<div id="hold"><div id="down">點旁邊放下手機</div><div id="case"><iframe id="phf" src="index.html?room=1" title="手機"></iframe></div></div>
 <script>
 (() => {
 const $ = id => document.getElementById(id);
@@ -155,22 +150,21 @@ let sayT;
 function say(t) { const s = $('say'); s.innerHTML = t; s.classList.add('on'); clearTimeout(sayT); sayT = setTimeout(hideSay, 6000); }
 function hideSay() { $('say').classList.remove('on'); }
 
-// 手機
-const ph = $('ph');
-ph.addEventListener('click', e => {
-  const a = e.target.closest('.ap');
-  if (!ph.classList.contains('open')) { ph.classList.add('open'); return; }
-  if (!a) return;
-  const k = a.dataset.a;
-  if (k === 'close') { ph.classList.remove('open'); return; }
-  if (k === 'cam') { setMode('cam'); return; }
-  if (k === 'torch') { setMode(mode === 'torch' ? '' : 'torch'); a.classList.toggle('on', mode === 'torch'); ph.classList.remove('open'); say(mode === 'torch' ? '手電筒打開了。光照到的地方，牆壁好像比剛才更舊。' : '手電筒關了。'); return; }
-  if (k === 'line') { say('LINE 一直在轉圈。左上角寫著：無服務。<br>可是，剛才好像有一則通知跳出來又消失了。'); return; }
-  say('（試玩版還沒做這個 App）');
+// 手機：點角落 → 拿起來佔滿主畫面；點旁邊 → 放下
+const phf = $('phf');
+const raise = () => { document.body.classList.add('hold'); hideSay(); };
+const lower = () => document.body.classList.remove('hold');
+$('ph').onclick = raise;
+$('hold').addEventListener('click', e => { if (e.target.id === 'hold' || e.target.id === 'down') lower(); });
+addEventListener('message', e => {
+  const m = e.data; if (!m || !m.pp) return;
+  if (m.a === 'cam') { lower(); setTimeout(() => setMode('cam'), 350); }
+  if (m.a === 'torch') { lower(); setMode(m.on ? 'torch' : ''); if (m.on) setTimeout(() => say('手電筒打開了。光照到的地方，牆壁好像比剛才更舊。'), 400); }
 });
+$('tind').onclick = () => { setMode(''); phf.contentWindow.postMessage({pp:1, a:'torch', on:false}, '*'); };
 function setMode(m) {
   mode = m; document.body.classList.toggle('cam', m === 'cam'); document.body.classList.toggle('torch', m === 'torch');
-  if (m === 'cam') { ph.classList.remove('open'); hideSay(); document.querySelectorAll('.ap[data-a=torch]').forEach(x => x.classList.remove('on')); }
+  if (m === 'cam') { hideSay(); phf.contentWindow.postMessage({pp:1, a:'torch', on:false}, '*'); }
 }
 $('camx').onclick = () => { setMode(''); const g = WALLS[cur].ghost; if (g) say(g.inMirror ? '鏡頭裡，鏡子中坐著一個穿紅衣的人。<br>我放下手機，看向鏡子。鏡子裡什麼都沒有。' : '我放下手機。<br>那個位置是空的。被子上卻多了一個坐過的凹痕。'); };
 $('shut').onclick = () => {
