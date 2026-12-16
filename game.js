@@ -27,6 +27,7 @@ phn:'<svg viewBox="0 0 60 60"><rect width="60" height="60" fill="#34c759"/><path
 cal:'<svg viewBox="0 0 60 60"><rect width="60" height="60" fill="#fff"/><text x="30" y="21" font-size="10" text-anchor="middle" fill="#ff3b30" font-family="sans-serif">週三</text><text x="30" y="47" font-size="26" text-anchor="middle" fill="#111" font-family="sans-serif" font-weight="300">16</text></svg>',
 clk:'<svg viewBox="0 0 60 60"><rect width="60" height="60" fill="#1c1c1e"/><circle cx="30" cy="30" r="18" fill="#fff"/><path d="M30 18v12l8 5" stroke="#111" stroke-width="3" fill="none" stroke-linecap="round"/></svg>',
 wea:'<svg viewBox="0 0 60 60"><rect width="60" height="60" fill="#4a6fa5"/><circle cx="24" cy="24" r="9" fill="#ffd60a"/><path d="M20 42h22a7 7 0 0 0 0-14 9 9 0 0 0-17 3 6 6 0 0 0-5 11z" fill="#fff"/></svg>',
+chat:'<svg viewBox="0 0 60 60"><rect width="60" height="60" fill="#2f80ed"/><path d="M30 14c-10 0-18 6.6-18 14.6 0 7.2 6.2 13.2 14.7 14.4l-1.2 5.4 7.3-5.2C42 42.8 48 36.6 48 28.6 48 20.6 40 14 30 14z" fill="#fff"/><circle cx="22" cy="29" r="2.6" fill="#2f80ed"/><circle cx="30" cy="29" r="2.6" fill="#2f80ed"/><circle cx="38" cy="29" r="2.6" fill="#2f80ed"/></svg>',
 voc:'<svg viewBox="0 0 60 60"><rect width="60" height="60" fill="#1c1c1e"/><path d="M14 30h4M20 22v16M26 16v28M32 24v12M38 18v24M44 27v6" stroke="#ff375f" stroke-width="3" stroke-linecap="round"/></svg>'
 };
 
@@ -82,29 +83,39 @@ const HIDDEN = [
 ];
 const thumb = p => p.paper ? `<div class="thumbp">${RULES}</div>` : scene(p.k, p.fig);
 
-/* ---------- 訊息 ---------- */
-const TH = [
+/* ---------- 聊聊（聊天 App）與簡訊 ---------- */
+// 訊息格式：[邊, 內容, 時間, 發話人(群組用)]；邊＝l 左、r 右、st 貼圖(左)、rst 貼圖(右)、ts 日期
+const CHATS = [
   {id:'mom', n:'媽媽', av:AV.mom, c:'#7a6a5a', msgs:[
-    ['ts','12月12日 週六'],['l','晴晴 週末有要回來嗎'],['r','不一定 要趕報告'],['l','阿嬤一直問你'],
-    ['ts','12月13日 週日'],['l','怎麼不接電話'],['l','你室友說你昨天沒回宿舍'],['l','看到馬上回電話'],
-    ['ts','12月14日 週一'],['l','晴晴 媽媽很擔心'],['l','我們報警了']],
+    ['ts','12/12（六）'],['l','晴晴 週末有要回來嗎','19:02'],['r','不一定 要趕報告','19:30'],['l','阿嬤一直問你','19:31'],['st','🙏','19:31'],
+    ['ts','12/13（日）'],['l','怎麼不接電話','10:15'],['l','你室友說你昨天沒回宿舍','10:16'],['l','看到馬上回電話','10:16'],
+    ['ts','12/14（一）'],['l','晴晴 媽媽很擔心','08:40'],['l','我們報警了','21:12']],
     reply:['你是誰？？','為什麼拿著我女兒的手機']},
+  {id:'grp', n:'期末報告🔥', group:4, av:'<span style="font-size:22px">📚</span>', c:'#3a4a5a', msgs:[
+    ['ts','12/11（五）'],['l','問卷我收完了 共 86 份','21:03','阿凱'],['l','簡報模板我週末弄','21:10','小芸'],['r','前言我明天寫完','21:15'],['st','👍','21:15','阿凱'],
+    ['ts','12/12（六）'],['l','語晴 前言好了嗎？','22:40','小芸'],['l','@語晴','23:30','小芸'],
+    ['ts','12/13（日）'],['l','她從昨天就沒讀訊息','11:02','阿凱'],['l','有人聯絡得到她嗎','11:05','小芸']],
+    reply:['？？？','語晴你終於出現了']},
   {id:'kai', n:'阿凱', av:AV.kai, c:'#4a6b8a', msgs:[
-    ['ts','12月11日 週五'],['r','明天幫我點名'],['l','好啦 又要去哪'],['r','有點事'],['l','你最近怪怪的'],['l','上次說有人跟著你是真的假的'],['r','不要再問了'],
-    ['ts','12月12日 週六'],['l','欸 你還好嗎'],['l','你傳的那張照片是哪裡'],['l','回一下啦']],
+    ['ts','12/11（五）'],['r','明天幫我點名','17:20'],['l','好啦 又要去哪','17:22'],['r','有點事','17:25'],['l','你最近怪怪的','17:26'],['l','上次說有人跟著你是真的假的','17:26'],['r','不要再問了','17:40'],
+    ['ts','12/12（六）'],['l','欸 你還好嗎','23:10'],['l','你傳的那張照片是哪裡','23:11'],['l','回一下啦','23:59']],
     reply:['……你不是語晴對吧','你是誰']},
   {id:'yun', n:'小芸', av:AV.yun, c:'#c98a9a', msgs:[
-    ['ts','12月13日 週日'],['l','語晴你到底在哪？？'],['l','我剛剛好像在學校後門看到你'],['l','你幹嘛不理我']],
-    reply:['你回我了！你在哪？','……你不是她']},
-  {id:'unk', n:'未知號碼', av:AV.unk, c:'#2a2a2e', msgs:[
-    ['ts','今天'],['l','你是撿到手機的人嗎？']],
-    reply:['你終於回了。','手機你先別丟。']}
+    ['ts','12/13（日）'],['l','語晴你到底在哪？？','14:20'],['l','我剛剛好像在學校後門看到你','14:21'],['l','你幹嘛不理我','14:30'],['st','😢','14:30']],
+    reply:['你回我了！你在哪？','……你不是她']}
+];
+const SMS = [
+  {id:'unk', n:'+886 9••• ••• 333', av:AV.unk, c:'#2a2a2e', msgs:[['ts','今天'],['l','你是撿到手機的人嗎？','03:33']], reply:['你終於回了。','手機你先別丟。']},
+  {id:'pkg', n:'店到店取件', av:'<span>📦</span>', c:'#ee4d2d', official:1, msgs:[['ts','12/13（日）'],['l','【店到店】您的包裹已送達 宿舍旁門市，請於 12/20 前取件，取件驗證碼 7724。','09:12']]},
+  {id:'tel', n:'電信公司', av:'<span>📶</span>', c:'#0b5ea8', official:1, msgs:[['ts','12/05（六）'],['l','【電信】您 11 月帳單金額 $499，繳費期限 12/20。','10:00']]},
+  {id:'otp', n:'網路銀行', av:'<span>🏦</span>', c:'#555', official:1, msgs:[['ts','12/12（六）'],['l','【網銀】您的驗證碼為 482913，請勿告知他人。','22:47']]}
 ];
 const LIVE = [ // 解鎖後陸續進來的訊息
-  {t:25, th:'yun', m:'語晴？？你開機了嗎', when:s=>s>=1},
-  {t:70, th:'unk', m:'相簿第一張，你看過了嗎', when:s=>s>=1},
-  {t:20, th:'unk', m:'她那天晚上求了一首籤。', when:s=>s>=2, key:'s2'}
+  {t:25, src:'chat', th:'yun', m:'語晴？？你開機了嗎', when:s=>s>=1},
+  {t:70, src:'sms', th:'unk', m:'相簿第一張，你看過了嗎', when:s=>s>=1},
+  {t:20, src:'sms', th:'unk', m:'她那天晚上求了一首籤。', when:s=>s>=2, key:'s2'}
 ];
+const listOf = src => src === 'sms' ? SMS : CHATS;
 
 /* ---------- 地圖 ---------- */
 const TL = {
@@ -141,15 +152,18 @@ $('screens').innerHTML = `
 <section class="scr" id="lock">
   <div class="tm" id="ltm"></div><div class="dt" id="ldt"></div>
   <div class="nts" id="lnts"></div>
+  <div class="lkbtn l">🔦</div><div class="lkbtn r">📷</div>
   <div class="swipe">往上滑以解鎖</div>
 </section>
 <section class="scr hide" id="pin">
   <div>輸入密碼</div><div class="dots" id="dots"><i></i><i></i><i></i><i></i></div>
   <div class="pad" id="pad"></div><div class="lockhint" id="lockhint"></div>
 </section>
-<section class="scr hide" id="home"><div class="apps" id="apps"></div><div class="dock" id="dock"></div></section>
+<section class="scr hide" id="home"><div class="apps" id="apps"></div><div class="pgdots"><i></i><i></i></div><div class="dock" id="dock"></div></section>
 <section class="scr hide appv" id="photos"></section>
 <section class="scr hide appv" id="msgs"></section>
+<section class="scr hide appv" id="chatapp"></section>
+<section class="scr hide appv" id="chatl"></section>
 <section class="scr hide appv" id="chatv"></section>
 <section class="scr hide appv" id="map"></section>
 <section class="scr hide appv" id="notes"></section>
@@ -184,7 +198,8 @@ drawBat(); setInterval(() => { if (bat > 5) { bat--; drawBat(); } }, 50000);
 $('lnts').innerHTML = `
   <div class="nt"><small>3 天前</small><b>提醒事項</b>別忘了小饅頭生日 3/12 🎂</div>
   <div class="nt"><small>12/14</small><b>未接來電</b>媽媽（5）</div>
-  <div class="nt"><small>現在</small><b>未知號碼</b>你是撿到手機的人嗎？</div>`;
+  <div class="nt"><small>12/13</small><b>聊聊</b>期末報告🔥：有人聯絡得到她嗎（+12）</div>
+  <div class="nt"><small>03:33</small><b>+886 9••• ••• 333</b>你是撿到手機的人嗎？</div>`;
 let sy = null;
 $('lock').addEventListener('pointerdown', e => { sy = e.clientY; });
 $('lock').addEventListener('pointerup', e => { if (sy !== null && sy - e.clientY > 40) go('pin'); sy = null; });
@@ -216,31 +231,41 @@ function startLive() {
 function pushLive(x) {
   if (!x.when(S.stage)) return;
   const id = 'live:' + x.m; if (S.read[id]) return;
-  const th = TH.find(t => t.id === x.th);
-  if (!th.msgs.some(m => m[1] === x.m)) { th.msgs.push(['ts','現在']); th.msgs.push(['l', x.m]); }
+  const th = listOf(x.src).find(t => t.id === x.th);
+  const d = new Date(), hm = pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+  if (!th.msgs.some(m => m[1] === x.m)) { th.msgs.push(['ts','今天']); th.msgs.push(['l', x.m, hm]); }
   th.unread = 1; S.read[id] = 1; save();
-  banner(IC.msg, th.n, x.m, () => openChat(th.id));
-  if (cur === 'home') renderHome(); if (cur === 'msgs') renderMsgs();
+  banner(x.src === 'sms' ? IC.msg : IC.chat, x.src === 'sms' ? th.n : '聊聊・' + th.n, x.m, () => openChat(x.src, th.id));
+  if (cur === 'home') renderHome(); if (cur === 'msgs' || cur === 'chatapp') renderList(cur === 'msgs' ? 'sms' : 'chat');
 }
 
 /* ---------- 主畫面 ---------- */
-const APPS = [['pho','相簿','photos'],['msg','訊息','msgs'],['map','地圖','map'],['not','備忘錄','notes'],['tem','求籤','temple'],['cal','行事曆','cal'],['wea','天氣',''],['clk','時鐘',''],['voc','語音備忘',''],['set','設定','settings']];
+const APPS = [['chat','聊聊','chat'],['pho','相簿','photos'],['map','地圖','map'],['not','備忘錄','notes'],['tem','求籤','temple'],['cal','行事曆','cal'],['wea','天氣',''],['set','設定','settings']];
 const DOCK = [['phn','電話','phone'],['msg','訊息','msgs'],['pho','相簿','photos'],['cam','相機','cam']];
+const UNREAD = {mom:3, grp:12, kai:3, yun:4};
 function badgeOf(o) {
-  if (o === 'msgs') return TH.filter(t => t.unread !== 0).length;
+  if (o === 'chat') return CHATS.filter(t => t.unread !== 0).reduce((n, t) => n + (UNREAD[t.id] || 1), 0);
+  if (o === 'msgs') return SMS.filter(t => t.unread !== 0).length;
   if (o === 'phone') return S.read.calls ? 0 : 6;
   if (o === 'temple') return S.stage === 2 && !S.read.qian ? 1 : 0;
   return 0;
 }
 function appBtn(a) { const b = badgeOf(a[2]); return `<button class="app" data-o="${a[2]}" data-n="${a[1]}"><span class="ic">${IC[a[0]]}</span>${b?`<span class="badge">${b}</span>`:''}<span>${a[1]}</span></button>`; }
 function renderHome() {
-  $('apps').innerHTML = APPS.map(appBtn).join('');
+  const d = new Date();
+  $('apps').innerHTML = `
+    <div class="wg wg-w"><div><small>溪洲</small><b>17°</b></div><div class="wg-s">☁️ 多雲<br><small>最高 20° 最低 15°</small></div></div>
+    <div class="wg wg-c"><small>星期${'日一二三四五六'[d.getDay()]}</small><b>${d.getDate()}</b><span>12/18 期末報告繳交</span></div>
+    <button class="wg wg-p" id="wgp"><span class="wg-img">${scene('cat')}</span><span class="wg-t">回憶・一個月前</span></button>
+    ${APPS.map(appBtn).join('')}`;
   $('dock').innerHTML = DOCK.map(appBtn).join('');
   document.querySelectorAll('#home .app').forEach(b => b.onclick = () => open(b.dataset.o, b.dataset.n));
+  $('wgp').onclick = () => { ptab = 'lib'; renderPhotos(); go('photos'); viewer(PHOTOS, 1); };
 }
 function open(o, name) {
   if (!o) { blank(name); return; }
-  ({photos:renderPhotos, msgs:renderMsgs, map:renderMap, notes:renderNotes, temple:renderTemple, phone:renderPhone, cal:renderCal, cam:renderCam, settings:renderSettings})[o]();
+  if (o === 'chat' || o === 'msgs') { renderList(o === 'msgs' ? 'sms' : 'chat'); go(o === 'msgs' ? 'msgs' : 'chatapp'); return; }
+  ({photos:renderPhotos, map:renderMap, notes:renderNotes, temple:renderTemple, phone:renderPhone, cal:renderCal, cam:renderCam, settings:renderSettings})[o]();
   go(o);
 }
 function blank(name) {
@@ -321,32 +346,47 @@ function bindZoom(el) {
     const now = Date.now(); if (!moved && now - last < 300) { zoom = zoom > 1 ? 1 : 2.5; tx = ty = 0; apply(); } last = now; };
 }
 
-/* ---------- 訊息 ---------- */
-const lastMsg = t => (t.msgs.filter(m => m[0] !== 'ts').slice(-1)[0] || ['', ''])[1];
-function renderMsgs() {
-  $('msgs').innerHTML = `<div class="hd">訊息</div><div class="body list">${TH.map(t => `<button data-t="${t.id}"><span class="av" style="background:${t.c}">${t.av}</span><span class="t"><b>${t.n}</b><span class="sub">${esc(lastMsg(t))}</span></span>${t.unread!==0?'<span class="u"></span>':''}</button>`).join('')}</div>`;
-  $('msgs').querySelectorAll('[data-t]').forEach(b => b.onclick = () => openChat(b.dataset.t));
+/* ---------- 聊天畫面（聊聊、簡訊共用） ---------- */
+const lastMsg = t => { const m = t.msgs.filter(m => m[0] !== 'ts').slice(-1)[0] || ['','','']; return [m[0].includes('st') ? '傳送了貼圖' : m[1], m[2] || '']; };
+function renderList(src) {
+  const el = $(src === 'sms' ? 'msgs' : 'chatapp'), list = listOf(src);
+  const head = src === 'sms' ? '<div class="hd">訊息</div>' : '<div class="hd chathd">聊天</div><div class="ctabs"><span class="on">聊天</span><span>好友</span><span>貼文串</span></div>';
+  el.innerHTML = head + `<div class="body list s-${src}">${list.map(t => { const [lm, lt] = lastMsg(t); const un = t.unread !== 0 && !t.official; return `<button data-t="${t.id}"><span class="av" style="background:${t.c}">${t.av}</span><span class="t"><b>${esc(t.n)}${t.group?` <em>(${t.group})</em>`:''}</b><span class="sub">${esc(lm)}</span></span><span class="when">${esc(lt)}${un ? (src==='chat' ? `<i class="cnt">${UNREAD[t.id]||1}</i>` : '<i class="dot"></i>') : ''}</span></button>`; }).join('')}</div>`;
+  el.querySelectorAll('[data-t]').forEach(b => b.onclick = () => openChat(src, b.dataset.t));
 }
-let ct = null;
-function openChat(id) {
-  const t = TH.find(x => x.id === id); ct = t; t.unread = 0;
-  $('chatv').innerHTML = `<div class="hd sm"><button class="back" id="cback">‹ 訊息</button><span style="display:flex;flex-direction:column;align-items:center;gap:2px"><span class="av" style="background:${t.c};width:34px;height:34px;font-size:14px">${t.av}</span><small style="font-size:12px;font-weight:400">${t.n}</small></span><span class="r"></span></div>
-    <div class="chat" id="chat"></div><form class="inp" id="form"><input id="txt" placeholder="訊息" autocomplete="off" enterkeyhint="send"><button aria-label="送出">↑</button></form>`;
-  $('cback').onclick = () => { renderMsgs(); go('msgs'); };
-  $('chat').innerHTML = t.msgs.map(m => m[0] === 'ts' ? `<div class="ts">${esc(m[1])}</div>` : `<div class="m ${m[0]}">${esc(m[1])}</div>`).join('');
+let ct = null, csrc = 'chat';
+function bubble(m, t) {
+  if (m[0] === 'ts') return `<div class="ts">${esc(m[1])}</div>`;
+  const right = m[0][0] === 'r', st = m[0].includes('st'), time = m[2] ? `<span class="mt">${right && csrc === 'chat' ? '已讀<br>' : ''}${esc(m[2])}</span>` : '';
+  const body = st ? `<div class="stk">${m[1]}</div>` : `<div class="m ${right?'r':'l'}">${esc(m[1])}</div>`;
+  if (right) return `<div class="row-r">${time}${body}</div>`;
+  const who = t.group && m[3] ? `<div class="who">${esc(m[3])}</div>` : '';
+  const mem = t.group && m[3] ? CHATS.find(x => x.n === m[3]) : null, who2 = mem || t;
+  const av = csrc === 'chat' ? `<span class="av sm" style="background:${who2.c}">${who2.av}</span>` : '';
+  return `<div class="row-l">${av}<div>${who}<div class="row-b">${body}${time}</div></div></div>`;
+}
+function openChat(src, id) {
+  csrc = src; const t = listOf(src).find(x => x.id === id); ct = t; t.unread = 0;
+  const screen = src === 'sms' ? 'chatv' : 'chatl';
+  ['chatv','chatl'].forEach(x => { if (x !== screen) $(x).innerHTML = ''; });
+  $(screen).innerHTML = `<div class="hd sm s-${src}"><button class="back" id="cback">‹</button><span class="cn">${esc(t.n)}${t.group?` (${t.group})`:''}</span><span class="r">${src==='chat'?'☰':''}</span></div>
+    <div class="chat s-${src}" id="chat"></div>${t.official ? '<div class="inp" style="justify-content:center;color:#777;font-size:13px">此號碼不支援回覆</div>' : `<form class="inp s-${src}" id="form">${src==='chat'?'<span class="plus">＋</span>':''}<input id="txt" placeholder="${src==='chat'?'輸入訊息':'簡訊'}" autocomplete="off" enterkeyhint="send"><button aria-label="送出">${src==='chat'?'➤':'↑'}</button></form>`}`;
+  $('cback').onclick = () => { renderList(src); go(src === 'sms' ? 'msgs' : 'chatapp'); };
+  $('chat').innerHTML = t.msgs.map(m => bubble(m, t)).join('');
   $('chat').scrollTop = 1e6;
-  $('form').onsubmit = e => { e.preventDefault(); send(t); };
-  go('chatv');
+  if (!t.official) $('form').onsubmit = e => { e.preventDefault(); send(t); };
+  go(screen);
 }
 function send(t) {
   const v = $('txt').value.trim(); if (!v) return; $('txt').value = '';
-  t.msgs.push(['r', v]); add('r', v);
-  if (S.sent[t.id]) return; S.sent[t.id] = 1; save();
-  setTimeout(() => { $('chat').insertAdjacentHTML('beforeend', '<div class="m l" id="typing"><span class="typ"><i></i><i></i><i></i></span></div>'); $('chat').scrollTop = 1e6; }, 1000);
+  const d = new Date(), hm = pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+  const m = ['r', v, hm]; t.msgs.push(m); add(bubble(m, t));
+  const key = csrc + ':' + t.id; if (S.sent[key]) return; S.sent[key] = 1; save();
+  setTimeout(() => add('<div class="row-l" id="typing"><div class="m l"><span class="typ"><i></i><i></i><i></i></span></div></div>'), 1400);
   setTimeout(() => { const ty = $('typing'); if (ty) ty.remove();
-    t.reply.forEach((r, k) => setTimeout(() => { t.msgs.push(['l', r]); if (ct === t && cur === 'chatv') add('l', r); }, k * 1300)); }, 3400);
+    t.reply.forEach((r, k) => setTimeout(() => { const rm = ['l', r, hm, t.group ? '小芸' : undefined]; t.msgs.push(rm); if (ct === t) add(bubble(rm, t)); }, k * 1300)); }, 3800);
 }
-function add(side, text) { const c = $('chat'); if (!c) return; const d = document.createElement('div'); d.className = 'm ' + side; d.textContent = text; c.appendChild(d); c.scrollTop = 1e6; }
+function add(html) { const c = $('chat'); if (!c) return; c.insertAdjacentHTML('beforeend', html); c.scrollTop = 1e6; }
 
 /* ---------- 地圖 ---------- */
 let mapPin = null;
