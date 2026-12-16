@@ -211,11 +211,15 @@ function drawBat() { $('pct').textContent = bat + '%'; $('bfill').style.width = 
 drawBat(); setInterval(() => { if (bat > 5) { bat--; drawBat(); } }, 50000);
 
 /* ---------- 鎖定畫面 ---------- */
-$('lnts').innerHTML = `
+function renderLockNts() {
+  $('lnts').innerHTML = (S.read['nudge:0:0'] ? `<div class="nt"><small>剛剛</small><b>LINE</b>小芸：語晴～小饅頭生日那天的蛋糕照片傳我啦 🎂</div>` : '') +
+  (S.read.intro ? `<div class="nt"><small>剛剛</small><b>LINE</b>媽媽：晴晴 接電話 拜託</div><div class="nt"><small>剛剛</small><b>LINE</b>媽媽：未接來電</div>` : '') + `
   <div class="nt"><small>3 天前</small><b>提醒事項</b>別忘了小饅頭生日 3/12 🎂</div>
   <div class="nt"><small>12/14</small><b>未接來電</b>媽媽（5）</div>
   <div class="nt"><small>12/13</small><b>LINE</b>期末報告🔥：有人聯絡得到她嗎（+12）</div>
   <div class="nt"><small>03:33</small><b>+886 9••• ••• 333</b>你是撿到手機的人嗎？</div>`;
+}
+renderLockNts();
 let sy = null;
 $('lock').addEventListener('pointerdown', e => { sy = e.clientY; });
 $('lock').addEventListener('pointerup', e => { if (sy !== null && sy - e.clientY > 40) go('pin'); sy = null; });
@@ -807,9 +811,67 @@ function act1Done() {
   $('ph').appendChild(d); $('dok').onclick = () => d.remove();
 }
 
+/* ---------- 開場：手機自己響起來（不放說明文字） ---------- */
+function introCall() {
+  const c = document.createElement('div'); c.className = 'call'; c.id = 'call';
+  c.innerHTML = `<div class="cl-top"><small>LINE 語音通話</small><span class="cl-av"><img src="img/av_mom.jpg" alt=""></span><b>媽媽</b><small id="clst">來電中…</small></div>
+    <div class="cl-btns"><button id="cldec"><i class="r">✕</i>拒絕</button><button id="clacc"><i class="g">✆</i>接聽</button></div>`;
+  $('ph').appendChild(c); $('ph').classList.add('ring');
+  try { navigator.vibrate && navigator.vibrate([500, 400, 500, 400, 500, 400, 500]); } catch(e) {}
+  let ended = false;
+  const end = (txt) => {
+    if (ended) return; ended = true; $('ph').classList.remove('ring');
+    $('clst').textContent = txt; c.classList.add('end');
+    setTimeout(() => {
+      c.remove(); S.read.intro = 1;
+      const mom = CHATS.find(t => t.id === 'mom'), d = new Date(), hm = pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+      ensureToday(mom); pushMsg('chat', mom, ['l', '晴晴 接電話 拜託', hm]); mom.unread = 1; UNREAD.mom = (UNREAD.mom || 0) + 1;
+      save(); renderLockNts();
+      setTimeout(() => banner(IC.chat, 'LINE', '媽媽：晴晴 接電話 拜託', null), 900);
+    }, 1200);
+  };
+  const tmo = setTimeout(() => end('未接來電'), 9000);
+  $('cldec').onclick = () => { clearTimeout(tmo); end('通話已結束'); };
+  $('clacc').onclick = () => { clearTimeout(tmo); $('clst').textContent = '連線中…'; setTimeout(() => end('無法連線'), 1800); };
+}
+
+/* ---------- 卡關提示：卡太久，手機自然收到一則訊息推一下 ---------- */
+// ask＝對方還以為是語晴本人；known＝對方已經知道是陌生人撿到；對方不跟你聊了就改用系統通知
+const NUDGE = {
+  0: [{at: 120, who: 'yun', ask: '語晴～小饅頭生日那天的蛋糕照片傳我啦 🎂'}],
+  1: [{at: 180, who: 'kai', ask: '語晴 你那天傳給我的那張廟的照片是哪裡？', known: '欸 撿到手機的 你看過她相簿最後一張了嗎？那是她傳給我的最後一張照片', sys: ['pho', '相簿', '回憶：12月12日 深夜', 'photos']},
+      {at: 360, who: 'mom', ask: '晴晴 你那天打給我說在廟裡 是哪一間廟？', known: '你還在嗎 她最後一次打給我 說她在一間廟裡 照片上應該看得到地點', sys: ['map', '地圖', '12月12日的時間軸，有 1 個地點沒有顯示', 'map']}],
+  2: [{at: 180, who: 'kai', ask: '語晴 你上次說抽到的籤很怪 是寫什麼', known: '她那晚有去求籤 求籤 App 裡應該還有紀錄', sys: ['tem', '求籤', '你有 1 則籤詩尚未解籤', 'temple']},
+      {at: 360, who: 'mom', ask: '晴晴 阿嬤說你上次求的籤 要從每一句的頭開始看', known: '她阿嬤以前常說 籤詩要從每一句的頭開始看', sys: ['tem', '求籤', '解籤小提示：先看每一句的第一個字', 'temple']}]
+};
+function knows(p) {
+  const c = S.conv['chat:' + p], th = CHATS.find(t => t.id === p);
+  if (c && c.done) return 'done';
+  return (c && c.n > 0) || th.msgs.some(m => m[5]) ? 'known' : 'ask';
+}
+function nudge(h) {
+  const k = knows(h.who);
+  if (k === 'done') { banner(IC[h.sys[0]], h.sys[1], h.sys[2], () => open(h.sys[3])); return; }
+  const th = CHATS.find(t => t.id === h.who), text = k === 'known' ? h.known : h.ask;
+  const d = new Date(), hm = pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+  ensureToday(th); const m = ['l', text, hm]; pushMsg('chat', th, m);
+  if (ct === th && cur === 'chatl') { addMsg(m, th); return; }
+  th.unread = 1; UNREAD[th.id] = (UNREAD[th.id] || 0) + 1;
+  banner(IC.chat, 'LINE', th.n + '：' + text, S.stage >= 1 ? () => { renderList('chat'); openChat('chat', th.id); } : null);
+  if (cur === 'home') renderHome(); if (cur === 'chatapp') renderList('chat'); if (cur === 'lock') renderLockNts();
+}
+setInterval(() => {
+  if (document.hidden || !S.read.intro || $('view') && false) return;
+  const st = S.stage, list = NUDGE[st]; if (!list) return;
+  S.idle = S.idle || {}; S.idle[st] = (S.idle[st] || 0) + 5;
+  list.forEach((h, i) => { const id = 'nudge:' + st + ':' + i; if (!S.read[id] && S.idle[st] >= h.at) { S.read[id] = 1; nudge(h); } });
+  save();
+}, 5000);
+
 /* ---------- 開始 ---------- */
 // 把存下來的聊天紀錄接回去
 Object.entries(S.hist).forEach(([k, arr]) => { const [src, id] = k.split(':'); const th = listOf(src).find(t => t.id === id); if (th) arr.forEach(m => th.msgs.push(m)); });
+if (S.stage === 0 && !S.read.intro) setTimeout(introCall, 1200);
 // 已解鎖過：重新整理直接回到上次的畫面，不用再滑一次、輸一次密碼
 if (S.stage >= 1) {
   let last = 'home'; try { last = sessionStorage.getItem('pp-last') || 'home'; } catch(e) {}

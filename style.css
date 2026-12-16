@@ -440,3 +440,16 @@ input.ntitle{margin:0 12px 8px;background:none;border:0;border-bottom:1px solid 
 .view .back,.view .vbar button{color:#fff}
 .chat.s-chat .ts.sys{background:none;color:#8e9095;font-size:11.5px}
 .inp.s-chat.lnno{background:#fff;color:#8e9095;border-top:1px solid #eee;padding:14px 0 30px}
+
+/* 開場來電 */
+.call{position:absolute;inset:0;z-index:80;background:linear-gradient(rgba(20,20,24,.55),rgba(10,10,12,.8)),url(img/wall.jpg) center/cover;backdrop-filter:blur(2px);display:flex;flex-direction:column;justify-content:space-between;padding:90px 0 70px;color:#fff;animation:drop .4s}
+.call::before{content:"";position:absolute;inset:0;backdrop-filter:blur(24px);z-index:-1}
+.cl-top{display:flex;flex-direction:column;align-items:center;gap:8px}.cl-top small{font-size:14px;opacity:.75}.cl-top b{font-size:32px;font-weight:500}
+.cl-av{width:92px;height:92px;border-radius:50%;overflow:hidden;margin:12px 0 4px}.cl-av img{width:100%;height:100%;object-fit:cover}
+.cl-btns{display:flex;justify-content:space-around}
+.cl-btns button{background:none;border:0;color:#fff;font:inherit;font-size:14px;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer}
+.cl-btns i{width:74px;height:74px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:30px}.cl-btns .r{background:#ff3b30}.cl-btns .g{background:#34c759}
+.call.end .cl-btns{opacity:0;transition:opacity .3s}
+.ph.ring{animation:buzz .5s infinite}
+@keyframes buzz{0%,100%{transform:translateX(0)}10%,50%{transform:translateX(-2px)}30%,70%{transform:translateX(2px)}}
+#lnts{max-height:calc(100% - 330px);overflow-y:auto;scrollbar-width:none;-webkit-mask:linear-gradient(#000 88%,transparent)}
