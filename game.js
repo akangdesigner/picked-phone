@@ -10,7 +10,7 @@ const pad2 = n => String(n).padStart(2, '0');
 
 /* ---------- 存檔 ---------- */
 const KEY = 'picked-phone-v1';
-let S = {stage:0, notes:[], read:{}, sent:{}, tl:'12/12', hist:{}, cnt:{}};
+let S = {stage:0, notes:[], read:{}, sent:{}, tl:'12/12', hist:{}, cnt:{}, conv:{}};
 try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch(e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {} };
 
@@ -406,7 +406,7 @@ function fmtWhen(d, hm) {
 }
 const tsOf = t => { let d = ''; t.msgs.forEach(m => { if (m[0] === 'ts') d = m[1]; }); return d; };
 const lastMsg = t => { const m = t.msgs.filter(m => m[0] !== 'ts').slice(-1)[0] || ['','','']; const d = tsOf(t);
-  const txt = m[0].includes('st') ? (m[0][0] === 'r' ? '你傳送了貼圖' : '傳送了貼圖') : (t.group && m[3] && m[0][0] !== 'r' ? m[3] + '：' : '') + m[1];
+  const txt = m[0] === 'sys' ? m[1] : m[0].includes('st') ? (m[0][0] === 'r' ? '你傳送了貼圖' : '傳送了貼圖') : (t.group && m[3] && m[0][0] !== 'r' ? m[3] + '：' : '') + m[1];
   return [txt, fmtWhen(d, m[2])]; };
 const sortKey = t => { const d = tsOf(t), m = (t.msgs.filter(m => m[0] !== 'ts').slice(-1)[0] || [])[2] || '00:00';
   if (d === '今天') return 2e7 + +m.replace(':', ''); const [mo, da] = d.split('（')[0].split('/').map(Number); return (mo * 100 + da) * 1e4 + +m.replace(':', ''); };
@@ -435,8 +435,9 @@ function renderList(src) {
   el.querySelectorAll('[data-t]').forEach(b => b.onclick = () => openChat(src, b.dataset.t));
 }
 let ct = null, csrc = 'chat', lastK = '';
-const keyOf = (m, t) => m[0] === 'ts' ? '' : m[0][0] === 'r' ? 'r' : 'l:' + (m[3] || t.id);
+const keyOf = (m, t) => m[0] === 'ts' || m[0] === 'sys' ? '' : m[0][0] === 'r' ? 'r' : 'l:' + (m[3] || t.id);
 function bubble(m, t, cont) {
+  if (m[0] === 'sys') return `<div class="ts sys">${esc(m[1])}</div>`;
   if (m[0] === 'ts') return `<div class="ts">${csrc === 'sms' ? '<b>簡訊</b><br>' + esc(m[1] === '今天' ? '今天' : whenI(m[1], '')) : esc(m[1])}</div>`;
   const right = m[0][0] === 'r', st = m[0].includes('st'), line = csrc === 'chat';
   const time = m[2] ? `<span class="mt"${m[5] ? ` data-mid="${m[5]}"` : ''}>${readTxt(m, t)}${esc(m[2])}</span>` : '';
@@ -459,7 +460,7 @@ function openChat(src, id) {
   if (src === 'chat') {
     const others = badgeOf('chat');
     $(screen).innerHTML = `<div class="lnc"><button class="lnb" id="cback">‹${others ? `<span>${others}</span>` : ''}</button><b>${esc(t.n)}${t.group ? ` (${t.group})` : ''}</b><span class="lni">${SV.search}${t.official ? '' : SV.phone}${SV.menu}</span></div>
-      <div class="chat s-chat" id="chat"></div>${t.official ? '<div class="inp s-chat lnno">此官方帳號不提供一對一聊天</div>' :
+      <div class="chat s-chat" id="chat"></div>${kicked(t) ? '<div class="inp s-chat lnno">你已不是此群組的成員</div>' : t.official ? '<div class="inp s-chat lnno">此官方帳號不提供一對一聊天</div>' :
       `<form class="lnin" id="form"><span class="ico">${SV.plus}</span><span class="ico">${SV.cam}</span><span class="ico">${SV.img}</span><label class="fld"><input id="txt" placeholder="Aa" autocomplete="off" enterkeyhint="send"><span class="ico e">${SV.emo}</span></label><button aria-label="送出" id="sbtn" class="ico">${SV.mic}</button></form>`}`;
   } else {
     const un = SMS.filter(x => x !== t && x.unread !== 0 && !x.official).length;
@@ -469,7 +470,7 @@ function openChat(src, id) {
   $('cback').onclick = () => { renderList(src); go(src === 'sms' ? 'msgs' : 'chatapp'); };
   $('chat').innerHTML = renderMsgs(t);
   $('chat').scrollTop = 1e6;
-  if (!t.official) {
+  if ($('form')) {
     $('form').onsubmit = e => { e.preventDefault(); send(t); };
     { const sb = $('sbtn'), on2 = src === 'chat' ? SV.send : IS.up, off2 = src === 'chat' ? SV.mic : IS.mic; $('txt').oninput = () => { const on = !!$('txt').value.trim(); sb.innerHTML = on ? on2 : off2; sb.classList.toggle('go', on); }; }
   }
@@ -487,28 +488,34 @@ function markRead(m, t, n) {
   m[4] = n; save(); if (ct !== t) return;
   const el = document.querySelector(`[data-mid="${m[5]}"]`); if (el) el.innerHTML = readTxt(m, t) + esc(m[2]);
 }
-// 對方怎麼回：先看有沒有關鍵字，第一次用劇本，之後輪流用各自的回話（字串或 [內容, 群組發話人]）
-const MORE = {
-  mom: [['你到底是誰','為什麼不說話'], ['我女兒在哪裡','求求你告訴我'], ['請你把手機送到派出所','我們會去拿'], ['……','你還在嗎']],
-  kai: [['所以你是誰'], ['語晴最近怪怪的','她說有人一直跟著她'], ['你撿到手機的地方在哪？'], ['……我先去問她室友']],
-  yun: [['欸你先別慌','語晴應該只是回阿嬤家'], ['我剛剛有看到她啦','她說她沒事'], ['你把手機放回原處就好了']],
-  grp: [[['你是誰？？','阿凱'], ['這是語晴的手機吧','小芸']], [['有人跟她家人聯絡了嗎','阿凱']], [['報告她的部分我先幫她寫','小芸'], ['……','阿凱']]],
-  unk: [['相簿你看完了嗎'], ['不要再問我是誰'], ['她在等你'], ['3:33 再聯絡']]
+// 對方怎麼回：每個人聊三段（反應 → 線索 → 收尾），收尾後已讀不回
+// 亂講話：第一次對方覺得怪但照樣給線索；連續亂講兩次就直接收尾
+// 一句話＝字串，或 [內容, 群組發話人]；'ST:😤' 是貼圖；SYS 是系統訊息（被移出群組）
+const REL = /語晴|雨晴|手機|撿|路邊|地上|在哪|哪裡|誰|廟|照片|相簿|失蹤|找|警察|報警|阿嬤|媽|她|幫|知道|發生|怎麼|為什麼|嗎|？|\?|你好|哈囉|嗨|hi|hello|我是|不好意思|抱歉|擔心|沒事|回家|聯絡/i;
+const TALK = {
+  mom: {steps: [['你是誰？？','為什麼拿著我女兒的手機'], ['她 12/12 晚上最後一次打給我','說她在一間廟裡','後來就再也打不通了'], ['我要去派出所了','不要再傳了']],
+        off1: ['你在說什麼？？','我女兒失蹤了'], off2: ['我要報警了','不要再傳了']},
+  kai: {steps: [['……你不是語晴對吧','你是誰'], ['她那天晚上傳了一張廟的照片給我','你去看她相簿 應該還在'], ['我要去找她室友了','先這樣']],
+        off1: ['？？','你在鬧嗎'], off2: ['神經病']},
+  yun: {steps: [['你回我了！你在哪？','……等等 你不是她'], ['語晴回阿嬤家了啦 她跟我說的','你把手機放回原處就好 不要亂翻'], ['ST:😤','你這個怪人！我不跟你說了']],
+        off1: ['哈哈你好好笑喔'], off2: ['ST:😤','你這個怪人！我不跟你說了']},
+  grp: {steps: [[['？？？','小芸'],['語晴你終於出現了','小芸'],['……等等 這不是語晴吧','阿凱']], [['你是誰','阿凱'],['語晴 12/12 晚上說她要去「問神明」','阿凱'],['之後就沒消息了','阿凱']], [['好了 不要再亂傳','阿凱'],'SYS:阿凱已將你移出群組']],
+        off1: [['這誰啊','阿凱']], off2: [['不要亂','阿凱'],'SYS:阿凱已將你移出群組']},
+  unk: {steps: [['你終於回了。','手機你先別丟。'], ['相簿第一張，你看過了嗎'], ['3:33 再說。']], silentOff: 1}
 };
-const KW = {
-  mom: [[/語晴|雨晴|我是/, ['你不是語晴','她都叫我媽 不會這樣講話']], [/撿|路邊|地上/, ['你在哪裡撿到的？？','拜託告訴我地址']], [/警察|報警/, ['我們已經報警了','你可以直接拿去派出所']]],
-  kai: [[/撿|路邊|地上/, ['在哪撿的？','她的手機從來不離身的']], [/語晴|雨晴|我是/, ['不要鬧了','語晴打字不會這樣']]],
-  yun: [[/語晴|雨晴|我是/, ['語晴！！你終於出現了','我就知道你沒事']]],
-  unk: [[/誰/, ['你很快就會知道']]]
-};
+const convOf = (src, t) => S.conv[src + ':' + t.id] = S.conv[src + ':' + t.id] || {n: 0, off: 0, done: 0};
 function pickReply(src, t, v) {
-  const key = src + ':' + t.id;
-  for (const [re, arr] of (KW[t.id] || [])) if (re.test(v)) return arr;
-  if (!S.sent[key] && t.reply) return t.reply;
-  const pool = MORE[t.id]; if (!pool) return null;
-  const i = S.cnt[key] || 0; S.cnt[key] = i + 1; save();
-  return pool[i % pool.length];
+  const T = TALK[t.id], c = convOf(src, t); if (!T || c.done) return null;
+  let out;
+  if (!REL.test(v)) {
+    if (T.silentOff) return null;
+    if (c.off) { out = T.off2; c.done = 1; }
+    else { c.off = 1; out = T.off1.concat(T.steps[c.n++]); }
+  } else { c.off = 0; out = T.steps[c.n++]; }
+  if (c.n >= T.steps.length) c.done = 1;
+  save(); return out;
 }
+const kicked = t => t.group && (S.conv['chat:' + t.id] || {}).done;
 function send(t) {
   const v = $('txt').value.trim(); if (!v) return; $('txt').value = ''; if ($('txt').oninput) $('txt').oninput();
   const d = new Date(), hm = pad2(d.getHours()) + ':' + pad2(d.getMinutes()), src = csrc;
@@ -523,21 +530,25 @@ function send(t) {
     if (t.group) { let n = 0; const step = () => { n++; markRead(m, t, n); if (n < t.group - 1) setTimeout(step, rnd(1, 4)); }; setTimeout(step, readAt); }
     else setTimeout(() => markRead(m, t, 1), readAt);
   }
-  if (t.pending) return; // 對方還在回上一則
+  if (t.pending) { t.queued = v; return; } // 對方還在回上一則：回完再處理你最後傳的那句
+  respond(src, t, v, readAt + rnd(2, 5));
+}
+function respond(src, t, v, at) {
+  const key = src + ':' + t.id;
   const reply = pickReply(src, t, v); if (!reply) return;
   t.pending = 1;
-  // 再回：讀完想一下、打字要時間
-  let at = readAt + rnd(2, 5);
   reply.forEach((r0, k) => {
     const [r, who] = Array.isArray(r0) ? r0 : [r0, t.group ? '小芸' : undefined];
-    if (k) at += rnd(1, 2.5) + r.length * 120;
+    if (k) at += rnd(0.8, 1.8) + r.length * 80;
     setTimeout(() => {
       const now = new Date(), hm2 = pad2(now.getHours()) + ':' + pad2(now.getMinutes());
-      const rm = ['l', r, hm2, who]; pushMsg(src, t, rm);
-      if (k === reply.length - 1) { S.sent[key] = 1; save(); t.pending = 0; }
+      const rm = r.startsWith('SYS:') ? ['sys', r.slice(4)] : r.startsWith('ST:') ? ['st', r.slice(3), hm2, who] : ['l', r, hm2, who];
+      pushMsg(src, t, rm);
+      if (rm[0] === 'sys' && ct === t && cur === 'chatl') { const f = $('form'); if (f) f.outerHTML = '<div class="inp s-chat lnno">你已不是此群組的成員</div>'; }
+      if (k === reply.length - 1) { S.sent[key] = 1; save(); t.pending = 0; if (t.queued) { const q = t.queued; t.queued = null; respond(src, t, q, rnd(2, 4)); } }
       if (ct === t && (cur === 'chatl' || cur === 'chatv')) { addMsg(rm, t); return; }
       t.unread = 1; UNREAD[t.id] = (UNREAD[t.id] || 0) + 1;
-      banner(src === 'sms' ? IC.msg : IC.chat, src === 'sms' ? t.n : (t.group ? t.n : 'LINE'), (src === 'chat' ? (who || t.n) + '：' : '') + r, () => { renderList(src); openChat(src, t.id); });
+      banner(src === 'sms' ? IC.msg : IC.chat, src === 'sms' ? t.n : (t.group ? t.n : 'LINE'), (rm[0] === 'sys' ? '' : src === 'chat' ? (who || t.n) + '：' : '') + (rm[0] === 'st' ? '傳送了貼圖' : rm[0] === 'sys' ? rm[1] : r), () => { renderList(src); openChat(src, t.id); });
       if (cur === 'home') renderHome(); if (cur === 'msgs' || cur === 'chatapp') renderList(cur === 'msgs' ? 'sms' : 'chat');
     }, at);
   });
