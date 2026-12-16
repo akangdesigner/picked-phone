@@ -189,13 +189,13 @@ input.ntitle{margin:0 12px 8px;background:none;border:0;border-bottom:1px solid 
 /* ---------- 聊聊 ---------- */
 .chathd{font-size:24px;padding-bottom:4px}
 .ctabs{display:flex;gap:22px;padding:0 16px 10px;border-bottom:1px solid #1d1d1d;color:#777;font-size:15px}
-.ctabs .on{color:#fff;font-weight:700;border-bottom:2px solid #2f80ed;padding-bottom:6px}
+.ctabs .on{color:#fff;font-weight:700;border-bottom:2px solid #06c755;padding-bottom:6px}
 .list em{font-style:normal;color:#8e8e93;font-weight:400}
 .list .when{display:flex;flex-direction:column;align-items:flex-end;gap:6px;font-size:12px}
-.cnt{font-style:normal;background:#2f80ed;color:#fff;font-size:11.5px;min-width:20px;height:20px;border-radius:10px;display:grid;place-items:center;padding:0 6px}
+.cnt{font-style:normal;background:#06c755;color:#fff;font-size:11.5px;min-width:20px;height:20px;border-radius:10px;display:grid;place-items:center;padding:0 6px}
 .dot{width:10px;height:10px;border-radius:50%;background:#0a84ff}
-.chat.s-chat{background:#16202c}
-.hd.sm.s-chat{background:#16202c;border-color:#22303f}
+.chat.s-chat{background:#1e2227}
+.hd.sm.s-chat{background:#1e2227;border-color:#2c3036}
 .hd.sm .cn{font-size:16px;text-align:center;flex:1}
 .row-l{display:flex;gap:8px;align-items:flex-start;max-width:86%}
 .row-r{display:flex;gap:6px;align-items:flex-end;align-self:flex-end;max-width:86%}
@@ -205,11 +205,11 @@ input.ntitle{margin:0 12px 8px;background:none;border:0;border-bottom:1px solid 
 .who{font-size:12px;color:#9aa6b2;margin:0 0 3px 2px}
 .mt{font-size:10.5px;color:#8e98a3;line-height:1.25;white-space:nowrap;text-align:right}
 .row-b .mt{text-align:left}
-.chat.s-chat .m.r{background:#2f80ed}
-.chat.s-chat .m.l{background:#2c3440}
+.chat.s-chat .m.r{background:#06c755;color:#fff}
+.chat.s-chat .m.l{background:#33373d}
 .stk{font-size:64px;line-height:1;padding:2px 4px}
-.inp.s-chat{background:#121a24;border-color:#22303f;align-items:center}
-.inp.s-chat button{background:none;color:#2f80ed;font-size:22px}
+.inp.s-chat{background:#17191c;border-color:#2c3036;align-items:center}
+.inp.s-chat button{background:none;color:#06c755;font-size:22px}
 .plus{color:#8e98a3;font-size:24px;padding:0 4px}
 .chat.s-sms .m.r{background:#0a84ff}
 .inp.s-sms button{background:#0a84ff}

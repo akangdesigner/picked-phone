@@ -27,7 +27,7 @@ phn:'<svg viewBox="0 0 60 60"><rect width="60" height="60" fill="#34c759"/><path
 cal:'<svg viewBox="0 0 60 60"><rect width="60" height="60" fill="#fff"/><text x="30" y="21" font-size="10" text-anchor="middle" fill="#ff3b30" font-family="sans-serif">週三</text><text x="30" y="47" font-size="26" text-anchor="middle" fill="#111" font-family="sans-serif" font-weight="300">16</text></svg>',
 clk:'<svg viewBox="0 0 60 60"><rect width="60" height="60" fill="#1c1c1e"/><circle cx="30" cy="30" r="18" fill="#fff"/><path d="M30 18v12l8 5" stroke="#111" stroke-width="3" fill="none" stroke-linecap="round"/></svg>',
 wea:'<svg viewBox="0 0 60 60"><rect width="60" height="60" fill="#4a6fa5"/><circle cx="24" cy="24" r="9" fill="#ffd60a"/><path d="M20 42h22a7 7 0 0 0 0-14 9 9 0 0 0-17 3 6 6 0 0 0-5 11z" fill="#fff"/></svg>',
-chat:'<svg viewBox="0 0 60 60"><rect width="60" height="60" fill="#2f80ed"/><path d="M30 14c-10 0-18 6.6-18 14.6 0 7.2 6.2 13.2 14.7 14.4l-1.2 5.4 7.3-5.2C42 42.8 48 36.6 48 28.6 48 20.6 40 14 30 14z" fill="#fff"/><circle cx="22" cy="29" r="2.6" fill="#2f80ed"/><circle cx="30" cy="29" r="2.6" fill="#2f80ed"/><circle cx="38" cy="29" r="2.6" fill="#2f80ed"/></svg>',
+chat:'<svg viewBox="0 0 60 60"><rect width="60" height="60" fill="#06c755"/><path d="M30 12c-11.6 0-21 7.6-21 17 0 8.4 7.4 15.4 17.5 16.8.7.1 1.6.5 1.8 1.1.2.5.1 1.4.1 1.9l-.3 1.8c-.1.5-.4 2.1 1.9 1.1 2.3-1 12.4-7.3 16.9-12.5 3.1-3.4 4.1-6.9 4.1-10.2 0-9.4-9.4-17-21-17z" fill="#fff"/><text x="30" y="33.5" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="900" font-size="10.5" fill="#06c755">LINE</text></svg>',
 voc:'<svg viewBox="0 0 60 60"><rect width="60" height="60" fill="#1c1c1e"/><path d="M14 30h4M20 22v16M26 16v28M32 24v12M38 18v24M44 27v6" stroke="#ff375f" stroke-width="3" stroke-linecap="round"/></svg>'
 };
 
@@ -199,7 +199,7 @@ drawBat(); setInterval(() => { if (bat > 5) { bat--; drawBat(); } }, 50000);
 $('lnts').innerHTML = `
   <div class="nt"><small>3 天前</small><b>提醒事項</b>別忘了小饅頭生日 3/12 🎂</div>
   <div class="nt"><small>12/14</small><b>未接來電</b>媽媽（5）</div>
-  <div class="nt"><small>12/13</small><b>聊聊</b>期末報告🔥：有人聯絡得到她嗎（+12）</div>
+  <div class="nt"><small>12/13</small><b>LINE</b>期末報告🔥：有人聯絡得到她嗎（+12）</div>
   <div class="nt"><small>03:33</small><b>+886 9••• ••• 333</b>你是撿到手機的人嗎？</div>`;
 let sy = null;
 $('lock').addEventListener('pointerdown', e => { sy = e.clientY; });
@@ -236,12 +236,12 @@ function pushLive(x) {
   const d = new Date(), hm = pad2(d.getHours()) + ':' + pad2(d.getMinutes());
   if (!th.msgs.some(m => m[1] === x.m)) { th.msgs.push(['ts','今天']); th.msgs.push(['l', x.m, hm]); }
   th.unread = 1; S.read[id] = 1; save();
-  banner(x.src === 'sms' ? IC.msg : IC.chat, x.src === 'sms' ? th.n : '聊聊・' + th.n, x.m, () => openChat(x.src, th.id));
+  banner(x.src === 'sms' ? IC.msg : IC.chat, x.src === 'sms' ? th.n : 'LINE・' + th.n, x.m, () => openChat(x.src, th.id));
   if (cur === 'home') renderHome(); if (cur === 'msgs' || cur === 'chatapp') renderList(cur === 'msgs' ? 'sms' : 'chat');
 }
 
 /* ---------- 主畫面 ---------- */
-const APPS = [['chat','聊聊','chat'],['pho','相簿','photos'],['map','地圖','map'],['not','備忘錄','notes'],['tem','求籤','temple'],['cal','行事曆','cal'],['wea','天氣',''],['set','設定','settings']];
+const APPS = [['chat','LINE','chat'],['pho','相簿','photos'],['map','地圖','map'],['not','備忘錄','notes'],['tem','求籤','temple'],['cal','行事曆','cal'],['wea','天氣',''],['set','設定','settings']];
 const DOCK = [['phn','電話','phone'],['msg','訊息','msgs'],['pho','相簿','photos'],['cam','相機','cam']];
 const UNREAD = {mom:3, grp:12, kai:3, yun:4};
 function badgeOf(o) {
