@@ -151,12 +151,12 @@ const HINTS = {
   ],
   2:[
     {q:'隱藏資料夾的密碼，跟籤詩有關嗎？', r:'聖筊', a:'有關。去「我的籤」看她求到的那首。'},
-    {q:'要先讀懂籤詩的意思嗎？', r:'笑筊', a:'不用懂意思，答案就寫在字面上。'},
-    {q:'答案藏在每一句的開頭嗎？', r:'聖筊', a:'把四句的第一個字連起來。'}
+    {q:'要先讀懂籤詩的意思嗎？', r:'笑筊', a:'不用懂意思，數一數字面就好。'},
+    {q:'答案藏在每一句的開頭嗎？', r:'聖筊', a:'每一句開頭都是一個數字，照順序連起來。'}
   ],
   3:[{q:'她為什麼要把照片藏起來？', r:'陰筊', a:'神明不答。答案在第二段。'}]
 };
-const QIAN = {no:'第十二籤', d:'12月12日 23:52・清溪宮', lines:['溪水無聲夜正長','邊燈一盞照迷茫','舊人託物休輕取','事到三更莫回望'], note:'解曰：有人託付之物，切勿輕易收下。夜半有聲，不可回頭。'};
+const QIAN = {no:'第十二籤', d:'12月12日 23:52・清溪宮', lines:['一盞孤燈照水濱','七夜紅花莫近身','三更有聲休應答','九泉舊約待歸人'], note:'解曰：路邊紅物，莫收莫拾。夜半喚名，不可應聲。舊約未了，七夜為期。'};
 
 /* ---------- 畫面骨架 ---------- */
 $('screens').innerHTML = `
@@ -318,15 +318,20 @@ function album(a) {
   const back = `<div class="hd sm"><button class="back" id="pback">‹ 相簿</button><span>${{all:'最近項目',fav:'喜好項目',shot:'截圖',hid:'已隱藏'}[a]}</span><span class="r"></span></div>`;
   const s = $('photos');
   if (a === 'hid' && S.stage < 3) {
-    s.innerHTML = back + `<div class="lockbox"><div style="font-size:40px">🔒</div><div>「已隱藏」相簿已上鎖<br><small>她設了一組 4 個字的密碼</small></div>
-      <input class="field" id="hpw" maxlength="8" autocomplete="off" placeholder="輸入密碼"><button class="btn" id="hgo">解鎖</button><div id="hmsg" style="min-height:20px;color:#ff6b6b"></div></div>`;
+    s.innerHTML = back + `<div class="hlock"><div class="hl-ic">🔒</div><b>輸入密碼</b><small>檢視「已隱藏」相簿需要輸入 4 位數密碼</small>
+      <div class="hl-dots" id="hdots"><i></i><i></i><i></i><i></i></div><div class="hl-tip">密碼提示：那晚的籤</div><div class="hl-msg" id="hmsg"></div>
+      <div class="hl-pad">${['1','2','3','4','5','6','7','8','9','','0','⌫'].map(k => k ? `<button data-k="${k}">${k === '⌫' ? '刪除' : k}</button>` : '<span></span>').join('')}</div></div>`;
     $('pback').onclick = renderPhotos;
-    const tryIt = () => {
-      const v = $('hpw').value.replace(/\s/g, '');
-      if (v === '溪邊舊事') { S.stage = 3; save(); album('hid'); setTimeout(act1Done, 2600); }
-      else { $('hpw').classList.add('shake'); setTimeout(() => $('hpw').classList.remove('shake'), 400); $('hmsg').textContent = '密碼錯誤'; }
-    };
-    $('hgo').onclick = tryIt; $('hpw').onkeydown = e => { if (e.key === 'Enter') tryIt(); };
+    let hc = '';
+    const dots = () => [...$('hdots').children].forEach((d, i) => d.classList.toggle('on', i < hc.length));
+    s.querySelectorAll('.hl-pad [data-k]').forEach(b => b.onclick = () => {
+      const k = b.dataset.k; if (k === '⌫') { hc = hc.slice(0, -1); dots(); return; }
+      if (hc.length >= 4) return; hc += k; dots(); $('hmsg').textContent = '';
+      if (hc.length === 4) setTimeout(() => {
+        if (hc === '1739') { S.stage = 3; save(); album('hid'); setTimeout(act1Done, 2600); }
+        else { $('hdots').classList.add('shake'); setTimeout(() => $('hdots').classList.remove('shake'), 400); $('hmsg').textContent = '密碼錯誤'; hc = ''; dots(); }
+      }, 150);
+    });
     return;
   }
   const list = a === 'hid' ? HIDDEN : a === 'fav' ? [PHOTOS[1]] : a === 'shot' ? [] : PHOTOS;
@@ -878,7 +883,7 @@ const NUDGE = {
   1: [{at: 180, who: 'kai', ask: '語晴 你那天傳給我的那張廟的照片是哪裡？', known: '欸 撿到手機的 你看過她相簿最後一張了嗎？那是她傳給我的最後一張照片', sys: ['pho', '相簿', '回憶：12月12日 深夜', 'photos']},
       {at: 360, who: 'mom', ask: '晴晴 你那天打給我說在廟裡 是哪一間廟？', known: '你還在嗎 她最後一次打給我 說她在一間廟裡 照片上應該看得到地點', sys: ['map', '地圖', '12月12日的時間軸，有 1 個地點沒有顯示', 'map']}],
   2: [{at: 180, who: 'kai', ask: '語晴 你上次說抽到的籤很怪 是寫什麼', known: '她那晚有去求籤 求籤 App 裡應該還有紀錄', sys: ['tem', '求籤', '你有 1 則籤詩尚未解籤', 'temple']},
-      {at: 360, who: 'mom', ask: '晴晴 阿嬤說你上次求的籤 要從每一句的頭開始看', known: '她阿嬤以前常說 籤詩要從每一句的頭開始看', sys: ['tem', '求籤', '解籤小提示：先看每一句的第一個字', 'temple']}]
+      {at: 360, who: 'mom', ask: '晴晴 阿嬤說你上次求的籤 每一句開頭都是數字 很少見', known: '她阿嬤說 她求的那支籤每一句開頭都是數字 很少見', sys: ['tem', '求籤', '解籤小提示：留意每一句的第一個字', 'temple']}]
 };
 function knows(p) {
   const c = S.conv['chat:' + p], th = CHATS.find(t => t.id === p);
