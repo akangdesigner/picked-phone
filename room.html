@@ -8,7 +8,7 @@
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;background:#000;overflow:hidden;font-family:-apple-system,"PingFang TC","Noto Sans TC",sans-serif;color:#eee;user-select:none;-webkit-user-select:none}
 #view{position:fixed;inset:0;overflow:hidden;touch-action:none}
-.wall{position:absolute;top:0;height:100%;aspect-ratio:1/1;left:0;will-change:transform;transition:opacity .45s}
+.wall{position:absolute;top:0;left:0;will-change:transform;transition:opacity .45s}
 .wall.hide{opacity:0;pointer-events:none}
 .wall>img.bg{width:100%;height:100%;display:block;filter:brightness(.82) contrast(1.05) saturate(.9)}
 .hs{position:absolute;transform:translate(-50%,-50%);border-radius:50%;cursor:pointer}
@@ -119,9 +119,13 @@ const els = WALLS.map((w, i) => {
     w.hs.map((h, j) => `<div class="hs" data-j="${j}" style="left:${h.x}%;top:${h.y}%;width:${h.r}px;height:${h.r}px"></div>`).join('');
   view.appendChild(d); return d;
 });
-const size = () => view.clientHeight;
+// 牆是正方形：直的螢幕（手機）高度填滿、左右拖；橫的螢幕（電腦）寬度填滿、上下置中
+const size = () => Math.max(view.clientHeight, view.clientWidth);
 const maxPan = () => Math.max(0, size() - view.clientWidth);
-function place() { pan = Math.min(maxPan(), Math.max(0, pan)); els.forEach(e => e.style.transform = `translateX(${-pan}px)`); }
+function place() {
+  const z = size(), dy = -(z - view.clientHeight) / 2; pan = Math.min(maxPan(), Math.max(0, pan));
+  els.forEach(e => { e.style.width = e.style.height = z + 'px'; e.style.transform = `translate(${-pan}px,${dy}px)`; });
+}
 function center() { pan = maxPan() / 2; place(); }
 center(); addEventListener('resize', place);
 
