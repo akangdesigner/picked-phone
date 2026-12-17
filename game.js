@@ -294,7 +294,7 @@ const UNREAD = {mom:3, grp:12, kai:3, yun:4, cls:37};
 function badgeOf(o) {
   if (o === 'chat') return CHATS.filter(t => t.unread !== 0 && !t.muted).reduce((n, t) => n + (UNREAD[t.id] || 1), 0);
   if (o === 'msgs') return SMS.filter(t => t.unread !== 0).length;
-  if (o === 'phone') return S.read.calls ? 0 : 6;
+  if (o === 'phone') return (S.read.calls ? 0 : 6) + (S.vm && !S.vmSeen ? 1 : 0);
   if (o === 'temple') return S.stage === 2 && !S.read.qian ? 1 : 0;
   return 0;
 }
@@ -589,15 +589,17 @@ const UHINT = {
   box: ['書桌上的木盒要密碼。阿嬤每年都會記得一個日子。', '去看備忘錄裡的〈阿嬤說的話〉。'],
   back: ['那張老照片的背面，你還沒看。', '再打開木盒，把照片翻過來看背面。'],
   news: ['窗戶上糊的舊報紙，你看過了嗎？', '在有鏡子的那面牆，窗戶上的報紙。'],
-  wait: ['先等一下。', '現在什麼都不用做，等一下就好。'],
+  vm: ['剛剛手機是不是收到一則語音留言？', '打開電話的語音信箱。床後面那張紙第四條寫了，要倒著聽。'],
+  brick: ['留言裡說的那個地方，你去找了嗎？', '門那面牆，門的左邊有一塊露出來的紅磚。'],
   yian: ['是不是有人傳 LINE 給你？', '不要回她的訊息。'],
   wip: ['還沒到那一步。', '還沒到那一步。']
 };
 function hintKey() {
   const r = roomR(), f = r.f || {}, n = r.night || 1;
   if (n === 1) return ['s1', 's1', 's2', 's3'][S.stage] || 's3';
-  if (n === 2) return !f.box ? 'box' : !f.back ? 'back' : !f.news ? 'news' : !f.yian ? 'wait' : 'yian';
-  return 'wip';
+  if (!f.box) return 'box'; if (!f.back) return 'back'; if (!f.news) return 'news';
+  if (!f.heard) return 'vm'; if (!f.card) return 'brick';
+  return f.yian ? 'yian' : 'wip';
 }
 function hintReply() {
   const k = hintKey(), h = S.hint && S.hint.k === k ? S.hint : (S.hint = {k, n: 0});
@@ -608,6 +610,7 @@ const convOf = (src, t) => S.conv[src + ':' + t.id] = S.conv[src + ':' + t.id] |
 function pickReply(src, t, v) {
   const T = TALK[t.id], c = convOf(src, t); if (!T) return null;
   let out;
+  if (t.id === 'unk' && S.yianWait) { S.name = v.replace(/[^\p{L}\p{N}]/gu, '').slice(0, 8) || v.slice(0, 8); S.yianWait = 0; c.n = Math.max(c.n, 3); save(); setTimeout(yianMsg, 8000); return ['……好。']; }
   if (t.id === 'unk' && IN_ROOM && HINTQ.test(v)) {
     if (c.n === 0) { c.n = 1; save(); return T.steps[0].concat(hintReply()); }
     if (c.n === 2) return ['先告訴我，你叫什麼名字。'];
@@ -828,23 +831,46 @@ function renderPhone() {
   if (ptabP === 'rec') {
     const rows = CALLS.filter(c => recF === 'all' || c[5]);
     body = navI('<span class="lk">編輯</span>', '', `<span class="seg"><button data-f="all" class="${recF==='all'?'on':''}">全部</button><button data-f="miss" class="${recF==='miss'?'on':''}">未接來電</button></span>`) +
-      `<div class="hd">最近通話</div><div class="body ilist">${rows.map(c => `<div class="irow call"><span class="ph-i">${c[5] ? '' : '<svg viewBox="0 0 24 24" fill="#8a8a8e"><path d="M6 3.5h3l1.5 4-2 1.3a10 10 0 0 0 6.7 6.7l1.3-2 4 1.5v3a1.5 1.5 0 0 1-1.6 1.5C10.400 19 5 13.600 4.500 5.100A1.5 1.5 0 0 1 6 3.5z"/></svg>'}</span><span class="t"><b class="${c[5]?'red':''}">${esc(c[0])}${c[6]>1?` (${c[6]})`:''}</b><span class="sub">${c[1]}</span></span><span class="when">${dayI(c[2], c[3], c[4])}</span><span class="ib">${IS.info}</span></div>`).join('')}</div>`;
+      `<div class="hd">最近通話</div><div class="body ilist">${rows.map(c => `<div class="irow ical"><span class="ph-i">${c[5] ? '' : '<svg viewBox="0 0 24 24" fill="#8a8a8e"><path d="M6 3.5h3l1.5 4-2 1.3a10 10 0 0 0 6.7 6.7l1.3-2 4 1.5v3a1.5 1.5 0 0 1-1.6 1.5C10.400 19 5 13.600 4.500 5.100A1.5 1.5 0 0 1 6 3.5z"/></svg>'}</span><span class="t"><b class="${c[5]?'red':''}">${esc(c[0])}${c[6]>1?` (${c[6]})`:''}</b><span class="sub">${c[1]}</span></span><span class="when">${dayI(c[2], c[3], c[4])}</span><span class="ib">${IS.info}</span></div>`).join('')}</div>`;
   } else if (ptabP === 'fav') {
-    body = navI('<span class="lk">編輯</span>', `<span class="lk">${IS.plus}</span>`) + `<div class="hd">喜好項目</div><div class="body ilist">${[['媽媽','行動電話'],['阿嬤','住家']].map(c => `<div class="irow call"><span class="av">${PERSON}</span><span class="t"><b>${c[0]}</b><span class="sub">${IS.clock.replace('fill="currentColor"','fill="#8a8a8e" style="width:12px;height:12px;vertical-align:-1px"')} ${c[1]}</span></span><span class="ib">${IS.info}</span></div>`).join('')}</div>`;
+    body = navI('<span class="lk">編輯</span>', `<span class="lk">${IS.plus}</span>`) + `<div class="hd">喜好項目</div><div class="body ilist">${[['媽媽','行動電話'],['阿嬤','住家']].map(c => `<div class="irow ical"><span class="av">${PERSON}</span><span class="t"><b>${c[0]}</b><span class="sub">${IS.clock.replace('fill="currentColor"','fill="#8a8a8e" style="width:12px;height:12px;vertical-align:-1px"')} ${c[1]}</span></span><span class="ib">${IS.info}</span></div>`).join('')}</div>`;
   } else if (ptabP === 'con') {
     body = navI('<span class="lk">群組</span>', `<span class="lk">${IS.plus}</span>`) + `<div class="hd">聯絡資訊</div>${searchI()}<div class="body ilist"><div class="irow me"><span class="av big">${iniAv('語')}</span><span class="t"><b>陳語晴</b><span class="sub">我的名片</span></span></div>${CONTACTS.map(n => `<div class="irow con"><span class="t"><b>${esc(n)}</b></span></div>`).join('')}<div class="cnt-n">${CONTACTS.length} 位聯絡人</div></div>`;
   } else if (ptabP === 'key') {
     const K = [['1',''],['2','ABC'],['3','DEF'],['4','GHI'],['5','JKL'],['6','MNO'],['7','PQRS'],['8','TUV'],['9','WXYZ'],['*',''],['0','+'],['#','']];
     body = `<div class="kp"><div class="kpn" id="kpn"></div><div class="kpg">${K.map(k => `<button data-k="${k[0]}"><b>${k[0]}</b><small>${k[1]}</small></button>`).join('')}</div><button class="kpc" id="kpc"><svg viewBox="0 0 24 24" fill="#fff"><path d="M6 3.5h3l1.5 4-2 1.3a10 10 0 0 0 6.7 6.7l1.3-2 4 1.5v3a1.5 1.5 0 0 1-1.6 1.5C10.4 19 5 13.6 4.5 5.1A1.5 1.5 0 0 1 6 3.5z"/></svg></button></div>`;
   } else {
-    body = navI('<span class="lk">問候語</span>', '') + `<div class="hd">語音信箱</div><div class="body"><div class="iempty">沒有語音留言</div></div>`;
+    if (S.vm) S.vmSeen = 1;
+    body = navI('<span class="lk">問候語</span>', '') + `<div class="hd">語音信箱</div><div class="body">${!S.vm ? '<div class="iempty">沒有語音留言</div>' :
+      `<div class="vm"><div class="vm-h"><span class="dot${S.vmHeard ? ' off' : ''}"></span><b>+886 9••• ••• 333</b><small>今天 03:33</small></div>
+      <div class="vm-p"><button id="vmplay" class="vm-b">▶</button><div class="vm-bar"><i id="vmprog"></i></div><span class="vm-t">0:07</span><button id="vmmore" class="vm-m">⋯</button></div>
+      <div class="vm-menu" id="vmmenu"><button data-v="share">分享</button><button data-v="rev">倒轉播放</button><button data-v="del">刪除</button></div>
+      <p class="vm-tx" id="vmtx">${S.vmHeard ? '「我在門旁邊的牆裡面。」' : '轉錄文字無法使用'}</p></div>`}</div>`;
   }
   const tabs = [['fav','喜好項目',IS.star],['rec','最近通話',IS.clock],['con','聯絡資訊',IS.user],['key','鍵盤',IS.pad],['vm','語音信箱',IS.vm]];
   el.innerHTML = body + `<nav class="itab">${tabs.map(t => `<button data-p="${t[0]}" class="${ptabP===t[0]?'on':''}">${t[2]}<span>${t[1]}</span></button>`).join('')}</nav>`;
   el.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { ptabP = b.dataset.p; renderPhone(); });
   el.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { recF = b.dataset.f; renderPhone(); });
   const nosim = () => banner(IC.phn, '電話', '通話失敗：網路連線不穩定。', null);
-  el.querySelectorAll('.irow.call').forEach(r => r.onclick = nosim);
+  el.querySelectorAll('.irow.ical').forEach(r => r.onclick = nosim);
+  if (ptabP === 'vm' && S.vm) {
+    const play = (rev) => {
+      const pr = $('vmprog'); pr.style.transition = 'none'; pr.style.width = '0'; $('vmtx').textContent = '播放中…';
+      requestAnimationFrame(() => { pr.style.transition = 'width 7s linear'; pr.style.width = '100%'; });
+      setTimeout(() => {
+        if (!rev) { $('vmtx').textContent = '只聽得到沙沙的雜音，中間好像有人在講話，可是聽不出來在講什麼。'; return; }
+        $('vmtx').textContent = '倒過來聽，聽得出是一個女生的聲音：「我在門旁邊的牆裡面。」';
+        if (!S.vmHeard) { S.vmHeard = 1; save(); toRoom({a:'heard'}); }
+      }, 7000);
+    };
+    $('vmplay').onclick = () => play(false);
+    $('vmmore').onclick = () => $('vmmenu').classList.toggle('on');
+    el.querySelectorAll('[data-v]').forEach(b => b.onclick = () => {
+      $('vmmenu').classList.remove('on');
+      if (b.dataset.v === 'rev') play(true);
+      else banner(IC.phn, '電話', b.dataset.v === 'del' ? '無法刪除這則留言。' : '無法分享這則留言。', null);
+    });
+  }
   if (ptabP === 'key') {
     el.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { const n = $('kpn'); if (n.textContent.length < 14) n.textContent += b.dataset.k; });
     $('kpc').onclick = () => { if ($('kpn').textContent) nosim(); };
@@ -1007,14 +1033,25 @@ if (IN_ROOM) {
     const m = e.data; if (!m || !m.pp) return;
     if (m.a === 'torch') setT(m.on);
     if (m.a === 'power') powerOn();
-    if (m.a === 'yian') { // 第一晚：怡安叫你的全名
-      const th = CHATS.find(t => t.id === 'yian'); if (th.msgs.length) return;
-      const d = new Date(), hm = pad2(d.getHours()) + ':' + pad2(d.getMinutes()), nm = S.name || '撿到手機的人';
-      ensureToday(th, 'chat'); pushMsg('chat', th, ['l', nm + '，你終於來了。', hm]); th.unread = 1; UNREAD.yian = 1; save();
-      banner(IC.chat, 'LINE', '怡安：' + nm + '，你終於來了。', () => { renderList('chat'); openChat('chat', 'yian'); });
-      if (cur === 'home') renderHome(); if (cur === 'chatapp') renderList('chat');
+    if (m.a === 'vm') { S.vm = 1; save(); banner(IC.phn, '電話', '語音信箱：1 則新留言', () => { ptabP = 'vm'; open('phone'); }); if (cur === 'home') renderHome(); }
+    if (m.a === 'yian') {
+      if (!S.name) { // 還不知道你的名字：陌生號碼先問
+        const u = SMS.find(t => t.id === 'unk'), hm = pad2(new Date().getHours()) + ':' + pad2(new Date().getMinutes());
+        S.yianWait = 1; ensureToday(u, 'sms'); pushMsg('sms', u, ['l', '你叫什麼名字？', hm]); u.unread = 1; save();
+        banner(IC.msg, '+886 9••• ••• 333', '你叫什麼名字？', () => { renderList('sms'); openChat('sms', 'unk'); });
+        return;
+      }
+      yianMsg();
     }
   });
+}
+function yianMsg() {
+      const th = CHATS.find(t => t.id === 'yian'); if (th.msgs.length) return;
+      const d = new Date(), hm = pad2(d.getHours()) + ':' + pad2(d.getMinutes()), nm = S.name;
+      ensureToday(th, 'chat'); pushMsg('chat', th, ['l', nm + '，你終於來了。', hm]); th.unread = 1; UNREAD.yian = 1; save();
+      banner(IC.chat, 'LINE', '怡安：' + nm + '，你終於來了。', () => { renderList('chat'); openChat('chat', 'yian'); });
+      toRoom({a:'ysent'});
+      if (cur === 'home') renderHome(); if (cur === 'chatapp') renderList('chat');
 }
 // 已解鎖過：重新整理直接回到上次的畫面，不用再滑一次、輸一次密碼
 if (S.stage >= 1) {

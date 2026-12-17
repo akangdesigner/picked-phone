@@ -200,7 +200,8 @@ const WALLS = [
   { id:'door', hs:[
       {x:50,y:62,r:90,t:'門被人從外面鎖住了，怎麼轉都打不開。<br>外面一點聲音都沒有。'},
       {x:50,y:40,r:45,t:'門上貼著一張紅色的「囍」字剪紙，邊角都褪色了。<br>可是黏它的膠帶是新的。'},
-      {x:75,y:45.6,r:40,act:'outlet',t:''}],
+      {x:75,y:45.6,r:40,act:'outlet',t:''},
+      {x:28,y:70,r:50,act:'brick',t:''}],
     ghost:[{n:1,x:4,y:52,w:26,h:34}], scrawl:[{x:42,y:80,t:"不要回答",s:16}] },
   { id:'mirror', hs:[
       {x:31.5,y:48.6,r:60,t:'鏡子照得到房間、蠟燭和窗戶。<br>可是照不到我。'},
@@ -283,7 +284,8 @@ function act(h) {
   if (h.act === 'rules') return rulesView();
   if (h.act === 'scrawl') return say(mode === 'torch' ? `牆上用${h.k === 'blk' ? '黑' : '紅'}色的字寫著：<br>「${h.t}」` : '牆上好像有寫字，可是太暗了，看不清楚。<br>要是有光就好了。');
   if (h.act === 'box') return R.f.box ? showPhoto() : boxLock();
-  if (h.act === 'news') { R.f.news = 1; rsave(); check(); }
+  if (h.act === 'news') { R.f.news = 1; rsave(); check(); if (R.f.card) return say(h.t + '<br>喜帖上的新娘，叫陳秀蓮。'); }
+  if (h.act === 'brick') return brick();
   say(h.t);
 }
 // 木盒：四個轉輪
@@ -293,7 +295,7 @@ function boxLock() {
   o.innerHTML = `<div class="lockbox"><div class="lb-t">木盒上的鎖</div><div class="wheels">${v.map((n, i) => `<div class="wh" data-i="${i}"><button data-d="-1">▲</button><b>${n}</b><button data-d="1">▼</button></div>`).join('')}</div><div class="lb-h">四個轉輪，每一格是 0 到 9</div><button class="ovx">離開</button></div>`;
   o.querySelectorAll('.wh button').forEach(b => b.onclick = () => {
     const i = +b.parentNode.dataset.i; v[i] = (v[i] + 10 - +b.dataset.d) % 10; b.parentNode.querySelector('b').textContent = v[i]; R.f.wheel = v; rsave();
-    if (v.join('') === '0417') setTimeout(() => { R.f.box = 1; rsave(); inv(); setTimeout(sendYian, 6000); o.querySelector('.lockbox').classList.add('open'); setTimeout(showPhoto, 700); }, 250);
+    if (v.join('') === '0417') setTimeout(() => { R.f.box = 1; rsave(); inv(); o.querySelector('.lockbox').classList.add('open'); setTimeout(showPhoto, 700); }, 250);
   });
   o.querySelector('.ovx').onclick = closeOv;
 }
@@ -311,6 +313,7 @@ function showItem(img, text, btn, fn) {
 const ITEMS = [
   {k:'cable', on: () => R.f.cable, img:'img/pbank.png', use: () => R.f.charged ? say('行動電源接在手機上，小燈一閃一閃。') : R.f.phone ? say('這是一顆舊的行動電源。', [['接上手機', charge], ['先不要', () => {}]]) : say('這是一顆舊的行動電源。')},
   {k:'photo', on: () => R.f.box, img:'img/sisters.jpg', pic:1, use: () => showPhoto()},
+  {k:'card', on: () => R.f.card, img:'img/card.png', pic:1, use: () => showItem('img/card.png', '民國五十七年十二月十二日，陳秀蓮的喜帖。<br>新郎的名字被人用筆塗掉了。', '收起來', () => {})},
 ];
 function inv() {
   const el = $('inv'); el.innerHTML = ITEMS.filter(i => i.on()).map(i => `<div class="it" data-k="${i.k}"><img ${i.pic ? 'class="pic" ' : ''}src="${i.img}" alt=""></div>`).join('');
@@ -324,12 +327,20 @@ function charge() {
 }
 function closeOv() { $('ov').className = ''; $('ov').innerHTML = ''; }
 
-// 第一晚：怡安的訊息；看完報紙＋照片背面 → 3:33
+// 不分夜：手機線＋房間線都做完 → 3:33 語音留言 → 門邊的磚 → 喜帖 → 怡安
 let yianT = null;
-function sendYian() { if (R.f.yian || R.night !== 2) return; R.f.yian = 1; rsave(); phf.contentWindow.postMessage({pp:1, a:'yian'}, '*'); check(); }
+function sendYian() { if (R.f.yian || !R.f.card) return; R.f.yian = 1; rsave(); phf.contentWindow.postMessage({pp:1, a:'yian'}, '*'); check(); }
+function brick() {
+  if (R.f.card) return say('磚後面的洞已經空了。');
+  if (!R.f.heard) return say('門旁邊的牆皮掉了，露出裡面的紅磚。');
+  say('門旁邊有一塊磚，四周有刮過的痕跡，好像是鬆的。', [['拿出來', () => showItem('img/card.png', '磚後面塞著一張摺起來的紅紙，是一張舊喜帖。<br>新郎的名字被人用筆塗掉了。', '收起來', () => {
+    R.f.card = 1; rsave(); inv();
+    say('喜帖上的日期是民國五十七年十二月十二日。<br>語晴也是在十二月十二日不見的。');
+    yianT = setTimeout(sendYian, 9000);
+  })], ['先不要', () => {}]]);
+}
 function startNight() {
-  if (R.night === 2 && !R.f.yian) yianT = setTimeout(sendYian, 35000);
-  if (R.night === 2 && !R.f.box) setTimeout(() => say('書桌上那個木盒，我還沒打開過。'), 1200);
+  if (R.f.card && !R.f.yian) yianT = setTimeout(sendYian, 9000);
   check();
 }
 // 開場：醒來，枕頭旁邊有一支不是我的手機
@@ -364,19 +375,23 @@ function wake() {
   setTimeout(() => { o.className = ''; say('頭好痛。<br>這裡是哪裡？'); }, 2600);
   setTimeout(() => { if (!R.f.phone) { const b = $('bedph'); b.classList.add('flash'); setTimeout(() => b.classList.remove('flash'), 1400); say('枕頭旁邊有東西亮了一下，然後又暗掉了。'); } }, 8000);
 }
-let endT = null;
+let endT = null, vmT = null;
 function check() {
-  if (R.night === 2 && R.f.news && R.f.back && R.f.yian && !endT) endT = setTimeout(() => nightEnd(['桌上的時鐘，秒針往前走了一格。'], '第二夜', '第三晚製作中'), 15000);
+  if (R.night >= 2 && R.f.back && R.f.news && !R.f.vm && !vmT) vmT = setTimeout(() => {
+    R.f.vm = 1; rsave(); say('桌上的時鐘，秒針往前走了一格。');
+    phf.contentWindow.postMessage({pp:1, a:'vm'}, '*');
+  }, 6000);
+  if (R.f.ysent && !endT) endT = setTimeout(() => beat(['怡安沒有再傳訊息來。', '桌上的時鐘，又停在三點三十三分。'], () => {
+    const o = $('nt'); o.className = 'on';
+    o.innerHTML = '<p class="nt3" style="opacity:.6">第三段製作中</p><button class="ovx" id="ntx">留在房間</button>';
+    $('ntx').onclick = () => { o.className = ''; };
+  }), 40000);
 }
-function nightEnd(lines, name, wip) {
+// 黑畫面講幾句話，講完回到房間（不跳夜）
+function beat(lines, cb) {
   const o = $('nt'); o.className = 'on'; let t = 0;
   lines.forEach(l => { setTimeout(() => { o.innerHTML = `<p class="nt1">${l}</p>`; }, t); t += 3800; });
-  setTimeout(() => { o.innerHTML = `<p class="nt2">3:33</p>`; }, t);
-  setTimeout(() => {
-    o.innerHTML = `<p class="nt1">${name}　過去了</p><p class="nt3">天還是沒有亮。</p>${wip ? `<p class="nt3" style="margin-top:24px;opacity:.5">${wip}</p>` : ''}<button class="ovx" id="ntx">留在房間</button>`;
-    R.night++; rsave(); nightCls(); endT = null;
-    $('ntx').onclick = () => { o.className = ''; startNight(); };
-  }, t + 3000);
+  setTimeout(() => { o.className = ''; o.innerHTML = ''; (cb || (() => {}))(); }, t);
 }
 // 壞結局
 const BAD = {
@@ -385,9 +400,9 @@ const BAD = {
 };
 function bad(k) {
   const o = $('bad'); o.className = 'on';
-  o.innerHTML = `<h3>${BAD[k][0]}</h3><p>${BAD[k][1]}</p><button class="ovx" id="badx">回到這一晚的開始</button>`;
+  o.innerHTML = `<h3>${BAD[k][0]}</h3><p>${BAD[k][1]}</p><button class="ovx" id="badx">再試一次</button>`;
   $('badx').onclick = () => {
-    R = {night: R.night, f: {phone: 1}}; rsave();
+    delete R.f.yian; delete R.f.ysent; rsave();
     try { const S = JSON.parse(localStorage.getItem('picked-phone-v1') || '{}'); if (S.hist) delete S.hist['chat:yian']; if (S.conv) delete S.conv['chat:yian']; localStorage.setItem('picked-phone-v1', JSON.stringify(S)); } catch(e) {}
     location.reload();
   };
@@ -405,7 +420,9 @@ $('hold').addEventListener('click', e => { if (e.target.id === 'hold' || e.targe
 addEventListener('message', e => {
   const m = e.data; if (!m || !m.pp) return;
   if (m.a === 'cam') { lower(); setTimeout(() => setMode('cam'), 350); }
-  if (m.a === 'seenme' && R.night === 1 && !endT) { endT = 1; setTimeout(() => { lower(); nightEnd(['照片裡的人彎著腰，伸手去撿地上一支紅色的手機。', '那是我。', '那是昨天晚上，在溪邊那條路上。<br>我想起來了，是我把這支手機撿起來的。'], '第一夜', ''); }, 600); }
+  if (m.a === 'seenme' && R.night === 1) { R.night = 2; rsave(); nightCls(); setTimeout(() => { lower(); beat(['照片裡的人彎著腰，伸手去撿地上一支紅色的手機。', '那是我。', '那是昨天晚上，在溪邊那條路上。<br>我想起來了，是我把這支手機撿起來的。'], check); }, 600); }
+  if (m.a === 'heard') { R.f.heard = 1; rsave(); }
+  if (m.a === 'ysent') { R.f.ysent = 1; rsave(); check(); }
   if (m.a === 'bad') { lower(); setTimeout(() => bad(m.k), 500); }
   if (m.a === 'notify' && !document.body.classList.contains('hold')) {
     const t = $('toast'); t.innerHTML = `<b>${m.t}</b>${m.m}`; t.classList.add('on'); $('ph').classList.add('buzz');
@@ -431,9 +448,11 @@ const getJ = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); 
 const slots = () => getJ(SK) || [null, null, null];
 const STG = ['手機還沒解鎖', '找她最後去了哪', '那晚的籤詩', '隱藏的照片'];
 function label(r, ph) {
-  r = r || {night: 1, f: {}}; ph = ph || {};
-  if (r.night === 1) return '第一夜・' + (!r.f.phone ? '剛醒來' : !r.f.charged ? '找行動電源' : STG[ph.stage || 0] || '');
-  return '第' + '一二三四'[r.night - 1] + '夜';
+  r = r || {night: 1, f: {}}; ph = ph || {}; const f = r.f || {};
+  if (!f.phone) return '剛醒來'; if (!f.charged) return '找行動電源';
+  if ((ph.stage || 0) < 3 && r.night < 2) return STG[ph.stage || 0];
+  if (!f.box || !f.back || !f.news) return '房間裡的線索';
+  return !f.heard ? '語音留言' : !f.card ? '門邊的牆' : '怡安';
 }
 const hasSave = () => !!getJ(RK);
 let begun = false;
