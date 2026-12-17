@@ -37,17 +37,18 @@ body.cam .turn{display:none}
 #say{position:fixed;left:16px;right:16px;bottom:calc(120px + env(safe-area-inset-bottom));padding:12px 14px;background:rgba(10,4,4,.78);border-left:2px solid #8e1b1b;font-size:15px;line-height:1.7;letter-spacing:.03em;opacity:0;transform:translateY(8px);transition:.35s;pointer-events:none;z-index:6}
 #say.on{opacity:1;transform:none}
 /* 口袋裡的手機（縮在角落） */
-#ph{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom));width:62px;height:118px;border-radius:14px;background:linear-gradient(145deg,#c4152f,#7a0a1d);box-shadow:0 8px 24px rgba(0,0,0,.7);z-index:7;cursor:pointer;transform:rotate(-8deg);transition:transform .3s,opacity .3s}
-#ph::after{content:"";position:absolute;inset:4px;border-radius:11px;background:#08080a}
-#ph:active{transform:rotate(-8deg) scale(.95)}
+#ph{position:fixed;right:14px;bottom:calc(-34px + env(safe-area-inset-bottom));width:74px;aspect-ratio:464/952;background:url(img/phone.png) center/100% 100%;filter:brightness(.75) drop-shadow(0 10px 18px rgba(0,0,0,.8));z-index:7;cursor:pointer;transform:rotate(-10deg);transition:transform .3s,opacity .3s,filter .3s}
+#ph::after{content:"";position:absolute;left:5%;right:6%;top:2.5%;bottom:3%;border-radius:14%/7%;background:radial-gradient(ellipse at 50% 35%,rgba(175,195,240,.6),rgba(55,70,115,.5) 78%);opacity:0;transition:opacity .3s}
+#ph.buzz::after{opacity:1}#ph.buzz{filter:brightness(.9) drop-shadow(0 0 14px rgba(160,190,255,.5))}
+#ph:active{transform:rotate(-10deg) translateY(-6px)}
 body.hold #ph,body.cam #ph{opacity:0;pointer-events:none}
 /* 拿起來的手機：佔據主畫面 */
 #hold{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;pointer-events:none}
 #hold::before{content:"";position:absolute;inset:0;background:rgba(0,0,0,.55);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);opacity:0;transition:opacity .4s}
 body.hold #hold{pointer-events:auto}body.hold #hold::before{opacity:1}
-#case{position:relative;height:min(92vh,calc((100vw - 24px) * 2.16));aspect-ratio:390/844;padding:7px;border-radius:46px;background:linear-gradient(145deg,#c4152f,#7a0a1d);box-shadow:0 30px 80px rgba(0,0,0,.8);transform:translateY(115%) rotate(6deg);transition:transform .55s cubic-bezier(.2,.85,.25,1)}
+#case{position:relative;height:min(92vh,calc((100vw - 24px) * 2.05));aspect-ratio:464/952;background:url(img/phone.png) center/100% 100%;filter:drop-shadow(0 30px 40px rgba(0,0,0,.8));transform:translateY(115%) rotate(6deg);transition:transform .55s cubic-bezier(.2,.85,.25,1)}
 body.hold #case{transform:none}
-#case iframe{width:100%;height:100%;border:0;border-radius:40px;background:#000;display:block}
+#case iframe{position:absolute;left:4.6%;top:2.4%;width:89.3%;height:94.7%;border:0;border-radius:11%/5.2%;background:#000;display:block}
 #down{position:absolute;top:calc(10px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);font-size:12px;color:rgba(255,255,255,.55);letter-spacing:.1em;opacity:0;transition:opacity .4s;cursor:pointer}
 body.hold #down{opacity:1}
 #tind{position:fixed;left:16px;top:calc(16px + env(safe-area-inset-top));z-index:8;padding:6px 10px;border-radius:14px;background:rgba(255,255,255,.12);font-size:12px;display:none;cursor:pointer}
@@ -74,7 +75,7 @@ body.cam #ph{display:none}
 #toast b{display:block;font-size:12px;color:#aaa;font-weight:500}
 #toast.on{opacity:1;transform:none}
 #ph.buzz{animation:buzz .15s 6}
-@keyframes buzz{0%,100%{transform:rotate(-8deg) translateX(0)}50%{transform:rotate(-8deg) translateX(3px)}}
+@keyframes buzz{0%,100%{transform:rotate(-10deg) translateX(0)}50%{transform:rotate(-10deg) translateX(3px)}}
 #ov,#nt,#bad{position:fixed;inset:0;z-index:30;display:none;flex-direction:column;align-items:center;justify-content:center;background:rgba(0,0,0,.82);padding:24px}
 #ov.on,#nt.on,#bad.on{display:flex}
 .ovx{margin-top:22px;padding:10px 26px;border-radius:20px;border:1px solid rgba(255,255,255,.3);background:none;color:#ddd;font-size:14px}
@@ -101,10 +102,12 @@ body.cam #ph{display:none}
 #bad{background:radial-gradient(circle,rgba(90,0,0,.92),#000);text-align:center;animation:fin 2.5s}
 #bad h3{font-size:20px;font-weight:500;letter-spacing:.15em;color:#f2d0d0;margin-bottom:14px}
 #bad p{font-size:14px;line-height:1.9;color:#d9b5b5;max-width:320px}
-.bedph{position:absolute;left:30%;top:69%;width:4.5%;height:8%;transform:translate(-50%,-50%) rotate(64deg);border-radius:10%;background:linear-gradient(145deg,#c4152f,#7a0a1d);box-shadow:0 3px 8px rgba(0,0,0,.6);pointer-events:none}
-.bedph::after{content:"";position:absolute;inset:8%;border-radius:8%;background:#0a0a0c}
+.bedph{position:absolute;left:30%;top:69%;width:4.2%;aspect-ratio:464/952;transform:translate(-50%,-50%) perspective(300px) rotateX(48deg) rotate(64deg);background:url(img/phone.png) center/100% 100%;filter:brightness(.62) saturate(.9) drop-shadow(0 2px 2px rgba(0,0,0,.7));pointer-events:none}
+.bedph::after{content:"";position:absolute;left:5%;right:6%;top:2.5%;bottom:3%;border-radius:12%/6%;background:radial-gradient(ellipse at 50% 40%,rgba(170,190,240,.55),rgba(60,75,120,.45) 75%);opacity:0;transition:opacity .3s}
+.bedph.buzz::after{opacity:1}
+.bedph.buzz{filter:brightness(.8) saturate(.9) drop-shadow(0 0 10px rgba(160,190,255,.55))}
 .bedph.buzz{animation:bbz .12s infinite}
-@keyframes bbz{50%{transform:translate(-50%,-50%) rotate(64deg) translateX(2px)}}
+@keyframes bbz{50%{transform:translate(-50%,-50%) perspective(300px) rotateX(48deg) rotate(64deg) translateX(2px)}}
 body:not(.nophone) .bedph{display:none}
 body.nophone #ph{display:none}
 </style>
