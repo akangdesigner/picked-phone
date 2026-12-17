@@ -219,7 +219,8 @@ const roomR = () => { try { return JSON.parse(localStorage.getItem('picked-room-
 const powered = IN_ROOM && !!(roomR().f || {}).charged;
 let charging = powered;
 if (IN_ROOM) bat = powered ? (S.bat || 8) : 1;
-function drawBat2() { drawBat(); if (charging) { $('bfill').style.background = '#34c759'; $('dim').style.opacity = 0; } }
+function drawBat2() { drawBat(); $('sb').classList.toggle('chg', !!charging); if (charging) { $('bfill').style.background = '#34c759'; $('dim').style.opacity = 0; } }
+function chgPop() { const c = document.createElement('div'); c.className = 'chgpop'; c.innerHTML = `<svg viewBox="0 0 10 16" width="12" height="18"><path d="M6 0 0 9h4l-1 7 6-9H5z" fill="currentColor"/></svg><span>充電中</span><i><b></b></i><span>${bat}%</span>`; $('ph').appendChild(c); requestAnimationFrame(() => c.classList.add('on')); setTimeout(() => { c.classList.remove('on'); setTimeout(() => c.remove(), 400); }, 2600); }
 drawBat2(); setInterval(() => { if (charging) { if (bat < 100) { bat++; S.bat = bat; save(); drawBat2(); } } else if (bat > 5 && !IN_ROOM) { bat--; drawBat(); } }, 40000);
 function deadScreen() {
   const d = document.createElement('div'); d.className = 'dead'; d.id = 'dead';
@@ -230,7 +231,7 @@ function powerOn() {
   charging = true; bat = 8; S.bat = 8; save();
   const d = $('dead'); if (!d) return;
   d.innerHTML = '<div class="boot"></div>';
-  setTimeout(() => { d.classList.add('out'); setTimeout(() => d.remove(), 600); drawBat2(); if (S.stage === 0 && !S.read.intro) setTimeout(introCall, 2500); }, 3200);
+  setTimeout(() => { d.classList.add('out'); setTimeout(() => d.remove(), 600); drawBat2(); chgPop(); if (S.stage === 0 && !S.read.intro) setTimeout(introCall, 2500); }, 3200);
 }
 if (IN_ROOM && !powered) deadScreen();
 

@@ -526,3 +526,9 @@ body.inroom #sb{cursor:pointer}
 .dead.out{opacity:0}
 .dead .boot{width:26px;height:26px;border-radius:50%;border:3px solid rgba(255,255,255,.15);border-top-color:#fff;animation:spin 1s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
+
+#bolt{display:none;margin-left:-1px}.sb.chg #bolt{display:inline}
+.chgpop{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%) scale(.9);z-index:75;display:flex;align-items:center;gap:10px;padding:14px 22px;border-radius:22px;background:rgba(30,30,32,.82);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:#fff;font-size:20px;font-weight:600;white-space:nowrap;opacity:0;transition:.35s;pointer-events:none}
+.chgpop.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.chgpop i{width:38px;height:18px;border:2px solid #fff;border-radius:5px;position:relative;display:inline-block}.chgpop i b{position:absolute;left:2px;top:2px;bottom:2px;width:8%;background:#34c759;border-radius:2px}
+.chgpop svg{color:#34c759}
