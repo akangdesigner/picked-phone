@@ -122,7 +122,7 @@ body.nophone #ph{display:none}
 @keyframes sfl{0%{opacity:1}100%{opacity:0}}
 .sbat{position:absolute;inset:0;background:#000;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .5s}.shot.dead .sbat{opacity:1}
 .wall{container-type:inline-size}
-.scrawl.blk{color:rgba(10,5,2,.95);opacity:.75;filter:blur(1.1px);font-family:"Kaiti TC","BiauKai",serif;letter-spacing:.3em;text-shadow:none;transition:opacity .4s,filter .4s}
+.scrawl.blk{color:rgba(0,0,0,1);opacity:.85;filter:blur(1px);white-space:nowrap;font-family:"Kaiti TC","BiauKai",serif;letter-spacing:.3em;text-shadow:none;transition:opacity .4s,filter .4s}
 body.torch .scrawl.blk{opacity:1;filter:blur(.4px)}
 .poster{position:absolute;left:45%;top:40%;width:10%;transform:rotate(-1.5deg);filter:brightness(.62) sepia(.45) contrast(.95);opacity:.95;pointer-events:none;box-shadow:0 2px 6px rgba(0,0,0,.5)}
 #ov .itxt{margin-top:18px;font-size:15px;line-height:1.8;text-align:center;color:#ddd}
@@ -196,7 +196,7 @@ const WALLS = [
       {x:48.6,y:58,r:45,act:'flower',t:''},
       {x:71,y:65,r:50,act:'box',t:''},
       {x:50,y:87,r:70,t:'書桌的抽屜卡住了，拉不開。<br>搖一下，聽得到裡面有東西在滑動。'}],
-    ghost:[{n:2,x:8,y:44,w:30,h:40}], scrawl:[{x:22,y:30,t:'阿妹的飯　不要忘記',s:15},{x:93,y:80,t:'阿妹的生日',s:18,k:'blk'}] },
+    ghost:[{n:2,x:8,y:44,w:30,h:40}], scrawl:[{x:96.5,y:86,t:'阿妹的飯　不要忘記',s:12,k:'blk'},{x:92,y:84,t:'阿妹的生日',s:12,k:'blk'}] },
   { id:'door', hs:[
       {x:50,y:62,r:90,t:'門被人從外面鎖住了，怎麼轉都打不開。<br>外面一點聲音都沒有。'},
       {x:50,y:40,r:45,t:'門上貼著一張紅色的「囍」字剪紙，邊角都褪色了。<br>可是黏它的膠帶是新的。'},
