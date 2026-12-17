@@ -256,7 +256,7 @@ function act(h) {
     return showItem('img/cable.png', '抽屜裡只有一條充電線。<br>線是濕的，有一股溪水的味道。', '拿走', () => { R.f.cable = 1; rsave(); inv(); say('我把充電線捲起來，握在手裡。'); });
   }
   if (h.act === 'outlet') {
-    if (R.f.charged) return say('充電線插在插座上，另一頭接著手機。<br>這個房間竟然有電。');
+    if (R.f.charged) return say('這個插座還能用。<br>手機沒電的時候，可以再回來這裡充。');
     if (!R.f.cable) return say('牆上有一個很舊的插座，面板都黃了。');
     return say('牆上有一個很舊的插座。', [['插上充電線', charge], ['先不要', () => {}]]);
   }
@@ -288,7 +288,7 @@ function showItem(img, text, btn, fn) {
   o.querySelector('.ovx').onclick = () => { closeOv(); fn(); };
 }
 const ITEMS = [
-  {k:'cable', on: () => R.f.cable && !R.f.charged, img:'img/cable.png', use: () => say('濕的充電線。得找個插座。')},
+  {k:'cable', on: () => R.f.cable, img:'img/cable.png', use: () => say(R.f.charged ? '濕的充電線。手機沒電，可以拿去插座充。' : '濕的充電線。得找個插座。')},
   {k:'photo', on: () => R.f.box, img:'img/sisters.jpg', pic:1, use: () => showPhoto()},
 ];
 function inv() {
@@ -298,9 +298,19 @@ function inv() {
 function charge() {
   R.f.charged = 1; rsave(); inv();
   document.body.classList.add('flick'); setTimeout(() => document.body.classList.remove('flick'), 900);
-  say('插頭插進去的瞬間，頭上的燈泡閃了一下。<br>手機亮了。');
-  phf.contentWindow.postMessage({pp:1, a:'power'}, '*');
-  $('ph').classList.add('buzz'); setTimeout(() => $('ph').classList.remove('buzz'), 3000);
+  say('插頭插進去的瞬間，頭上的燈泡閃了一下。<br>手機的螢幕，亮起一個充電的符號。');
+  setTimeout(() => {
+    hideSay(); const k = document.createElement('div');
+    k.style.cssText = 'position:fixed;inset:0;z-index:40;background:#000;display:flex;align-items:center;justify-content:center;color:#a88;font-size:15px;letter-spacing:.3em;opacity:0;transition:opacity 1s';
+    k.textContent = '……過了一陣子'; document.body.appendChild(k);
+    requestAnimationFrame(() => k.style.opacity = 1);
+    setTimeout(() => {
+      k.style.opacity = 0; setTimeout(() => k.remove(), 1000);
+      phf.contentWindow.postMessage({pp:1, a:'power'}, '*');
+      say('電充到兩成了。<br>我把線拔下來，手機拿在手上。');
+      $('ph').classList.add('buzz'); setTimeout(() => $('ph').classList.remove('buzz'), 3000);
+    }, 3200);
+  }, 2600);
 }
 function closeOv() { $('ov').className = ''; $('ov').innerHTML = ''; }
 

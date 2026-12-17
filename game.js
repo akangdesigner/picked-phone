@@ -214,10 +214,11 @@ function tick() {
 tick(); setInterval(tick, 5000);
 let bat = 23;
 function drawBat() { $('pct').textContent = bat + '%'; $('bfill').style.width = bat + '%'; if (bat <= 10) { $('bfill').style.background = '#ff3b30'; $('dim').style.opacity = .22; } }
-// 密室：一開始沒電，插上充電線之後從 3% 慢慢充
+// 密室：一開始沒電；插上充電線充一陣子到 21%，拔掉帶著走（不在手上充電）
 const roomR = () => { try { return JSON.parse(localStorage.getItem('picked-room-v1') || '{}'); } catch(e) { return {}; } };
-let charging = IN_ROOM && !!(roomR().f || {}).charged;
-if (IN_ROOM) bat = charging ? (S.bat || 3) : 1;
+const powered = IN_ROOM && !!(roomR().f || {}).charged;
+let charging = false;
+if (IN_ROOM) bat = powered ? (S.bat || 21) : 1;
 function drawBat2() { drawBat(); if (charging) { $('bfill').style.background = '#34c759'; $('dim').style.opacity = 0; } }
 drawBat2(); setInterval(() => { if (charging) { if (bat < 100) { bat++; S.bat = bat; save(); drawBat2(); } } else if (bat > 5 && !IN_ROOM) { bat--; drawBat(); } }, 40000);
 function deadScreen() {
@@ -226,12 +227,12 @@ function deadScreen() {
   $('ph').appendChild(d);
 }
 function powerOn() {
-  charging = true; bat = 3; S.bat = 3; save();
+  bat = 21; S.bat = 21; save();
   const d = $('dead'); if (!d) return;
   d.innerHTML = '<div class="boot"></div>';
   setTimeout(() => { d.classList.add('out'); setTimeout(() => d.remove(), 600); drawBat2(); if (S.stage === 0 && !S.read.intro) setTimeout(introCall, 2500); }, 3200);
 }
-if (IN_ROOM && !charging) deadScreen();
+if (IN_ROOM && !powered) deadScreen();
 
 /* ---------- 鎖定畫面 ---------- */
 function renderLockNts() {
