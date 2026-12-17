@@ -11,6 +11,7 @@ const pad2 = n => String(n).padStart(2, '0');
 /* ---------- 存檔 ---------- */
 const KEY = 'picked-phone-v1';
 const IN_ROOM = /[?&]room/.test(location.search); // 被放進密室當「手上的手機」
+if (!IN_ROOM && self === top) location.replace('room.html'); // 遊戲入口一律是密室
 const toRoom = m => { try { parent.postMessage(Object.assign({pp:1}, m), '*'); } catch(e) {} };
 let S = {stage:0, notes:[], read:{}, sent:{}, tl:'12/12', hist:{}, cnt:{}, conv:{}};
 try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch(e) {}
@@ -83,7 +84,8 @@ const HIDDEN = [
   {id:'h3', k:'market', fig:2, d:'11月27日 週五 21:15', loc:'東門夜市'},
   {id:'h4', k:'street', fig:3, d:'12月3日 週四 22:48', loc:'溪洲路'},
   {id:'h5', k:'dorm', fig:4, d:'12月8日 週一 23:40', loc:'宿舍'},
-  {id:'h6', k:'street', fig:5, d:'12月11日 週五 00:31', loc:'宿舍附近'}
+  {id:'h6', k:'street', fig:5, d:'12月11日 週五 00:31', loc:'宿舍附近'},
+  {id:'h7', k:'street', fig:6, d:'昨天 23:51', loc:'溪洲路・溪邊'}
 ];
 const pic = (id, cls) => `<img class="${cls}" src="img/${id}.jpg" alt="" draggable="false">`;
 const thumb = p => p.paper ? `<div class="thumbp">${RULES}</div>` : pic(p.id, 'tim');
@@ -363,6 +365,7 @@ function drawView() {
   $('vtitle').innerHTML = esc(p.d.split(' ')[0]) + '<br><small style="color:#888">' + esc(p.d.split(' ').slice(1).join(' ')) + '</small>';
   $('vinfo').innerHTML = `<b>${esc(p.d)}</b><span>📍 ${esc(p.loc)}</span>${p.dev?`<span>${esc(p.dev)}</span>`:''}`;
   if (p.id === 'tmp') { S.read.sawTemple = 1; save(); }
+  if (p.id === 'h7' && IN_ROOM) setTimeout(() => toRoom({a:'seenme'}), 2500);
 }
 let zoom = 1, tx = 0, ty = 0;
 function bindZoom(el) {
@@ -647,7 +650,7 @@ function showPlace(k) {
 const HERNOTES = [
   {t:'期末報告分工', d:'12/09', b:'我：前言＋第二章\n阿凱：問卷\n小芸：簡報\n\n12/18 交！！'},
   {t:'這個月要還的', d:'12/02', b:'- 阿凱 夜市 120\n- 小芸 飲料 65\n- 圖書館的書 12/20'},
-  {t:'阿嬤說的', d:'11/19', b:'阿嬤說，有事情想不通，就去廟裡問神明。\n問之前要先講清楚自己是誰、住哪裡。\n\n籤要擲到聖筊才算數。'}
+  {t:'阿嬤說的', d:'11/19', b:'阿嬤說，有事情想不通，就去廟裡問神明。\n問之前要先講清楚自己是誰、住哪裡。\n\n籤要擲到聖筊才算數。\n\n阿嬤每年 4/17 都會多煮一碗飯，擺在神明廳旁邊。\n問她給誰的，她都不講。'}
 ];
 function renderNotes() {
   const mine = S.notes, total = mine.length + HERNOTES.length;
@@ -845,7 +848,7 @@ function renderSettings() {
     <div class="card"><button class="srow" data-j="1"><span class="st">跳到第 2 關：她最後去了哪</span>${IS.chev}</button><button class="srow" data-j="2"><span class="st">跳到第 3 關：第一首籤詩</span>${IS.chev}</button><button class="srow" id="reset"><span class="st" style="color:#ff3b30">重新開始</span></button></div>
     <div class="gf">語晴的手機・iOS 風格模擬</div></div>`;
   $('settings').querySelectorAll('[data-j]').forEach(b => b.onclick = () => { S.stage = +b.dataset.j; save(); banner(IC.set, '試玩跳關', '已跳到第 ' + (S.stage + 1) + ' 關', null); renderHome(); go('home'); });
-  $('reset').onclick = () => { try { localStorage.removeItem(KEY); sessionStorage.clear(); } catch(e) {} location.reload(); };
+  $('reset').onclick = () => { try { localStorage.removeItem(KEY); localStorage.removeItem('picked-room-v1'); sessionStorage.clear(); } catch(e) {} (IN_ROOM ? top : window).location.reload(); };
   const tg = $('settings').querySelector('.tg'); tg.onclick = () => tg.classList.toggle('on');
 }
 
@@ -861,6 +864,7 @@ function banner(icon, title, msg, fn) {
 
 /* ---------- 第一段完成 ---------- */
 function act1Done() {
+  if (IN_ROOM) return;
   const d = document.createElement('div'); d.className = 'done';
   d.innerHTML = `<h2>第一段完成</h2><p>你打開了她藏起來的照片。<br>每一張的背景裡，都有同一個人。<br>而且一張比一張近。</p><p style="color:#888;font-size:13px">第二段製作中</p><button class="btn" id="dok">繼續看照片</button>`;
   $('ph').appendChild(d); $('dok').onclick = () => d.remove();
@@ -945,6 +949,7 @@ if (IN_ROOM) {
   addEventListener('message', e => {
     const m = e.data; if (!m || !m.pp) return;
     if (m.a === 'torch') setT(m.on);
+    if (m.a === 'pickup' && S.stage === 0 && !S.read.intro) setTimeout(introCall, 600);
     if (m.a === 'yian') { // 第一晚：怡安叫你的全名
       const th = CHATS.find(t => t.id === 'yian'); if (th.msgs.length) return;
       const d = new Date(), hm = pad2(d.getHours()) + ':' + pad2(d.getMinutes()), nm = S.name || '撿到手機的人';
