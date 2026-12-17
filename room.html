@@ -113,7 +113,7 @@ body.nophone #ph{display:none}
 body.flick #view{animation:flk .9s}
 @keyframes flk{0%,100%{filter:none}15%{filter:brightness(1.8)}30%{filter:brightness(.3)}45%{filter:brightness(1.4)}60%{filter:brightness(.6)}}
 #mbtn{position:fixed;left:14px;top:calc(14px + env(safe-area-inset-top));width:40px;height:40px;border-radius:50%;background:rgba(0,0,0,.4);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;z-index:9;cursor:pointer}
-#mbtn i{width:16px;height:2px;background:rgba(255,255,255,.75);border-radius:1px}
+#mbtn{background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.2)}
 body.hold #mbtn,body.cam #mbtn{display:none}
 #title,#menu{position:fixed;inset:0;z-index:50;display:none;flex-direction:column;align-items:center;justify-content:center;padding:24px}
 #title.on,#menu.on{display:flex}
@@ -148,7 +148,7 @@ body.hold #mbtn,body.cam #mbtn{display:none}
 <div id="flash"></div>
 <div id="say"></div>
 <div id="toast"></div>
-<div id="mbtn" aria-label="選單"><i></i><i></i><i></i></div>
+<div id="mbtn" aria-label="設定"><svg viewBox="0 0 24 24" width="22" height="22"><path fill="rgba(255,255,255,.85)" d="M19.4 13a7.5 7.5 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.6 7.6 0 0 0-1.7-1L15 3h-4l-.4 2.6a7.6 7.6 0 0 0-1.7 1l-2.5-1-2 3.5L6.5 11a7.5 7.5 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.6 7.6 0 0 0 1.7 1L11 21h4l.4-2.6a7.6 7.6 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5A3.5 3.5 0 1 1 13 8.5a3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg></div>
 <div id="title"></div>
 <div id="menu"></div>
 <div id="inv"><img src="img/cable.png" alt="充電線"></div>
@@ -401,7 +401,7 @@ function slotList(mode) {
 function panel(html) { const m = $('menu'); m.className = 'on'; m.innerHTML = `<div class="mp">${html}</div>`; return m; }
 function closeMenu() { $('menu').className = ''; }
 function menuMain() {
-  const m = panel(`<h4>選單</h4><button data-m="back">繼續遊戲</button><button data-m="save">儲存進度</button><button data-m="load">讀取進度</button><button data-m="new">重新開始</button><button data-m="title">回到標題</button>`);
+  const m = panel(`<h4>設定</h4><button data-m="back">繼續遊戲</button><button data-m="save">儲存進度</button><button data-m="load">讀取進度</button><button data-m="new">重新開始</button><button data-m="title">回到標題</button>`);
   m.querySelectorAll('[data-m]').forEach(b => b.onclick = () => ({back: closeMenu, save: menuSave, load: () => menuLoad(menuMain), new: () => confirmNew(menuMain), title: () => { sessionStorage.removeItem('pp-go'); location.reload(); }})[b.dataset.m]());
 }
 function menuSave() {
