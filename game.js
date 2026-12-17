@@ -253,17 +253,17 @@ $('lock').addEventListener('click', e => { if (e.target.closest('.swipe')) go('p
 
 let code = '', wrong = 0;
 const KEYS = ['1','2','3','4','5','6','7','8','9','','0','⌫'];
-$('pad').innerHTML = KEYS.map(k => k ? `<button type="button" class="${k==='⌫'?'x':''}" data-k="${k}">${k==='⌫'?'刪除':k}</button>` : '<span></span>').join('');
-const drawDots = () => [...$('dots').children].forEach((d,i) => d.classList.toggle('on', i < code.length));
+$('pad').innerHTML = KEYS.map(k => k ? `<button type="button" class="${k==='⌫'?'x':''}" data-k="${k}">${k==='⌫'?'取消':k}</button>` : '<span></span>').join('');
+const drawDots = () => { [...$('dots').children].forEach((d,i) => d.classList.toggle('on', i < code.length)); const x = $('pad').querySelector('.x'); if (x) x.textContent = code.length ? '刪除' : '取消'; };
 $('pad').onclick = e => {
   const k = e.target.dataset && e.target.dataset.k; if (!k) return;
-  if (k === '⌫') { code = code.slice(0,-1); drawDots(); return; }
+  if (k === '⌫') { if (!code.length) { go('lock'); return; } code = code.slice(0,-1); drawDots(); return; }
   if (code.length >= 4) return;
   code += k; drawDots();
   if (code.length === 4) setTimeout(() => {
     if (code === '0312') { if (S.stage < 1) { S.stage = 1; save(); } unlocked(); }
     else { wrong++; $('dots').classList.add('shake'); setTimeout(() => $('dots').classList.remove('shake'), 400);
-      if (wrong >= 3) $('lockhint').textContent = '提示：鎖定畫面的通知，有一則提到日期。'; }
+    }
     code = ''; drawDots();
   }, 160);
 };
