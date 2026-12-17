@@ -240,7 +240,7 @@ if (IN_ROOM && !powered) deadScreen();
 function renderLockNts() {
   $('lnts').innerHTML = (S.read['nudge:0:0'] ? `<div class="nt"><small>剛剛</small><b>LINE</b>小芸：語晴～小饅頭生日那天的蛋糕照片傳我啦 🎂</div>` : '') +
   (S.read.intro ? `<div class="nt"><small>剛剛</small><b>LINE</b>媽媽：晴晴 接電話 拜託</div><div class="nt"><small>剛剛</small><b>LINE</b>媽媽：未接來電</div>` : '') + `
-  <div class="nt"><small>3 天前</small><b>提醒事項</b>別忘了小饅頭生日 3/12 🎂</div>
+  <div class="nt"><small>3 天前</small><b>提醒事項</b>別忘了小饅頭生日 03/12 🎂</div>
   <div class="nt"><small>12/14</small><b>未接來電</b>媽媽（5）</div>
   <div class="nt"><small>12/13</small><b>LINE</b>期末報告🔥：有人聯絡得到她嗎（+12）</div>
   <div class="nt"><small>03:35</small><b>+886 9••• ••• 333</b>真的真的很對不起……（+2）</div>`;
