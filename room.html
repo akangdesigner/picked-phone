@@ -122,7 +122,7 @@ body.nophone #ph{display:none}
 @keyframes sfl{0%{opacity:1}100%{opacity:0}}
 .sbat{position:absolute;inset:0;background:#000;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .5s}.shot.dead .sbat{opacity:1}
 .wall{container-type:inline-size}
-.wallnote{position:absolute;left:71%;top:53%;transform:translate(-50%,-50%) rotate(-2deg);font-family:"Kaiti TC","BiauKai",serif;font-weight:700;font-size:2.6cqw;letter-spacing:.3em;white-space:nowrap;color:rgba(25,12,6,.6);filter:blur(.7px);pointer-events:none}
+.scrawl.blk{color:rgba(15,8,4,.9);filter:blur(.5px);font-family:"Kaiti TC","BiauKai",serif;letter-spacing:.3em;text-shadow:none}
 .poster{position:absolute;left:45%;top:40%;width:10%;transform:rotate(-1.5deg);filter:brightness(.62) sepia(.45) contrast(.95);opacity:.95;pointer-events:none;box-shadow:0 2px 6px rgba(0,0,0,.5)}
 #ov .itxt{margin-top:18px;font-size:15px;line-height:1.8;text-align:center;color:#ddd}
 #inv{position:fixed;right:58px;bottom:calc(14px + env(safe-area-inset-bottom));height:60px;padding:6px 52px 6px 6px;border-radius:16px;background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.15);display:flex;gap:6px;align-items:center;z-index:6;transition:opacity .3s}
@@ -195,7 +195,7 @@ const WALLS = [
       {x:48.6,y:58,r:45,act:'flower',t:''},
       {x:71,y:65,r:50,act:'box',t:''},
       {x:50,y:87,r:70,t:'書桌的抽屜卡住了，拉不開。<br>搖一下，聽得到裡面有東西在滑動。'}],
-    ghost:[{n:2,x:8,y:44,w:30,h:40}], scrawl:[{x:22,y:30,t:'阿妹的飯　不要忘記',s:15}] },
+    ghost:[{n:2,x:8,y:44,w:30,h:40}], scrawl:[{x:22,y:30,t:'阿妹的飯　不要忘記',s:15},{x:71,y:45,t:'阿妹的生日',s:20,k:'blk'}] },
   { id:'door', hs:[
       {x:50,y:62,r:90,t:'門被人從外面鎖住了，怎麼轉都打不開。<br>外面一點聲音都沒有。'},
       {x:50,y:40,r:45,t:'門上貼著一張紅色的「囍」字剪紙，邊角都褪色了。<br>可是黏它的膠帶是新的。'},
@@ -210,14 +210,13 @@ const WALLS = [
 let cur = 0, pan = 0, mode = '';
 const view = $('view');
 // 手電筒字的位置也能點：沒開手電筒只看得出有字
-WALLS.forEach(w => w.scrawl.forEach(c => w.hs.push({x:c.x, y:c.y, r:46, act:'scrawl', t:c.t.replace(/　/g, '')})));
+WALLS.forEach(w => w.scrawl.forEach(c => w.hs.push({x:c.x, y:c.y, r:46, act:'scrawl', t:c.t.replace(/　/g, ''), k:c.k})));
 const els = WALLS.map((w, i) => {
   const d = document.createElement('div'); d.className = 'wall' + (i ? ' hide' : '');
   d.innerHTML = `<img class="bg" src="img/room/${w.id}.jpg" alt="">` +
     w.ghost.map(g => `<div class="ghost n${g.n}" style="left:${g.x}%;top:${g.y}%;width:${g.w}%;height:${g.h}%"><img src="img/room/bride.jpg" alt=""></div>`).join('') +
     (w.id === 'bed' ? '<div class="bedph" id="bedph"></div><img class="poster" src="img/room/rulesw.png" alt="">' : '') +
-    (w.id === 'desk' ? '<div class="wallnote">阿妹的生日</div>' : '') +
-    w.scrawl.map(s => `<div class="scrawl" style="left:${s.x}%;top:${s.y}%;font-size:${s.s}px">${s.t}</div>`).join('') +
+    w.scrawl.map(s => `<div class="scrawl ${s.k || ''}" style="left:${s.x}%;top:${s.y}%;font-size:calc(${s.s} * .13cqw)">${s.t}</div>`).join('') +
     w.hs.map((h, j) => `<div class="hs" data-j="${j}" style="left:${h.x}%;top:${h.y}%;width:${h.r}px;height:${h.r}px"></div>`).join('');
   view.appendChild(d); return d;
 });
@@ -281,7 +280,7 @@ function act(h) {
   }
   if (h.act === 'flower') return flowerView();
   if (h.act === 'rules') return rulesView();
-  if (h.act === 'scrawl') return say(mode === 'torch' ? `牆上用紅色的字寫著：<br>「${h.t}」` : '牆上好像有寫字，可是太暗了，看不清楚。<br>要是有光就好了。');
+  if (h.act === 'scrawl') return say(mode === 'torch' ? `牆上用${h.k === 'blk' ? '黑' : '紅'}色的字寫著：<br>「${h.t}」` : '牆上好像有寫字，可是太暗了，看不清楚。<br>要是有光就好了。');
   if (h.act === 'box') return R.f.box ? showPhoto() : boxLock();
   if (h.act === 'news') { R.f.news = 1; rsave(); check(); }
   say(h.t);
