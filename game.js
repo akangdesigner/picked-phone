@@ -503,7 +503,7 @@ function profile(name, t) {
     const a = b.dataset.a;
     if (a === 'chat') { close(); const th = t || CHATS.find(x => x.n === name); if (th) { if (cur !== 'chatl' || ct !== th) openChat('chat', th.id); } else banner(IC.chat, 'LINE', '你們還不是好友，無法傳送訊息。', null); }
     else if (a === 'post') banner(IC.chat, 'LINE', '目前沒有貼文。', null);
-    else banner(IC.chat, 'LINE', '無法撥打：網路連線不穩定。', null);
+    else banner(IC.chat, 'LINE', '通話失敗：網路連線不穩定。', null);
   });
 }
 const keyOf = (m, t) => m[0] === 'ts' || m[0] === 'sys' ? '' : m[0][0] === 'r' ? 'r' : 'l:' + (m[3] || t.id);
@@ -836,7 +836,7 @@ function renderPhone() {
   el.innerHTML = body + `<nav class="itab">${tabs.map(t => `<button data-p="${t[0]}" class="${ptabP===t[0]?'on':''}">${t[2]}<span>${t[1]}</span></button>`).join('')}</nav>`;
   el.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { ptabP = b.dataset.p; renderPhone(); });
   el.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { recF = b.dataset.f; renderPhone(); });
-  const nosim = () => banner(IC.phn, '無法撥打電話', '沒有 SIM 卡。', null);
+  const nosim = () => banner(IC.phn, '電話', '通話失敗：網路連線不穩定。', null);
   el.querySelectorAll('.irow.call').forEach(r => r.onclick = nosim);
   if (ptabP === 'key') {
     el.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { const n = $('kpn'); if (n.textContent.length < 14) n.textContent += b.dataset.k; });
@@ -940,7 +940,7 @@ function introCall() {
   };
   const tmo = setTimeout(() => end('未接來電'), 9000);
   $('cldec').onclick = () => { clearTimeout(tmo); end('通話已結束'); };
-  $('clacc').onclick = () => { clearTimeout(tmo); $('clst').textContent = '連線中…'; setTimeout(() => end('無法連線'), 1800); };
+  $('clacc').onclick = () => { clearTimeout(tmo); $('clst').textContent = '連線中…'; setTimeout(() => end('通話失敗：網路連線不穩定'), 1800); };
 }
 
 /* ---------- 卡關提示：卡太久，手機自然收到一則訊息推一下 ---------- */
