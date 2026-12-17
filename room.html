@@ -253,12 +253,10 @@ function act(h) {
   if (h.act === 'cable') {
     if (R.f.cable) return say('抽屜裡空了。底部有一圈水漬。');
     if (!R.f.phone) return say('梳妝台的抽屜沒有關緊。');
-    return showItem('img/cable.png', '抽屜裡只有一條充電線。<br>線是濕的，有一股溪水的味道。', '拿走', () => { R.f.cable = 1; rsave(); inv(); say('我把充電線捲起來，握在手裡。'); });
+    return showItem('img/pbank.png', '抽屜裡只有一顆舊行動電源，線還接在上面。<br>摸起來是濕的，有一股溪水的味道。', '拿走', () => { R.f.cable = 1; rsave(); inv(); say('行動電源。<br>不知道還有沒有電。'); });
   }
   if (h.act === 'outlet') {
-    if (R.f.charged) return say('這個插座還能用。<br>手機沒電的時候，可以再回來這裡充。');
-    if (!R.f.cable) return say('牆上有一個很舊的插座，面板都黃了。');
-    return say('牆上有一個很舊的插座。', [['插上充電線', charge], ['先不要', () => {}]]);
+    return say('牆上有一個很舊的插座，面板都黃了。<br>裡面塞滿了灰，插不進去。');
   }
   if (h.act === 'flower') return say(h.t, [['拿起來', () => bad('flower')], ['不要碰', () => say('我把伸出去的手縮了回來。')]]);
   if (h.act === 'box') return R.f.box ? showPhoto() : boxLock();
@@ -288,7 +286,7 @@ function showItem(img, text, btn, fn) {
   o.querySelector('.ovx').onclick = () => { closeOv(); fn(); };
 }
 const ITEMS = [
-  {k:'cable', on: () => R.f.cable, img:'img/cable.png', use: () => say(R.f.charged ? '濕的充電線。手機沒電，可以拿去插座充。' : '濕的充電線。得找個插座。')},
+  {k:'cable', on: () => R.f.cable, img:'img/pbank.png', use: () => R.f.charged ? say('行動電源接在手機上，小燈一閃一閃。') : R.f.phone ? say('一顆舊行動電源。', [['接上手機', charge], ['先不要', () => {}]]) : say('一顆舊行動電源。')},
   {k:'photo', on: () => R.f.box, img:'img/sisters.jpg', pic:1, use: () => showPhoto()},
 ];
 function inv() {
@@ -297,20 +295,9 @@ function inv() {
 }
 function charge() {
   R.f.charged = 1; rsave(); inv();
-  document.body.classList.add('flick'); setTimeout(() => document.body.classList.remove('flick'), 900);
-  say('插頭插進去的瞬間，頭上的燈泡閃了一下。<br>手機的螢幕，亮起一個充電的符號。');
-  setTimeout(() => {
-    hideSay(); const k = document.createElement('div');
-    k.style.cssText = 'position:fixed;inset:0;z-index:40;background:#000;display:flex;align-items:center;justify-content:center;color:#a88;font-size:15px;letter-spacing:.3em;opacity:0;transition:opacity 1s';
-    k.textContent = '……過了一陣子'; document.body.appendChild(k);
-    requestAnimationFrame(() => k.style.opacity = 1);
-    setTimeout(() => {
-      k.style.opacity = 0; setTimeout(() => k.remove(), 1000);
-      phf.contentWindow.postMessage({pp:1, a:'power'}, '*');
-      say('電充到兩成了。<br>我把線拔下來，手機拿在手上。');
-      $('ph').classList.add('buzz'); setTimeout(() => $('ph').classList.remove('buzz'), 3000);
-    }, 3200);
-  }, 2600);
+  say('我把線接上手機。<br>行動電源的小燈，亮了。');
+  phf.contentWindow.postMessage({pp:1, a:'power'}, '*');
+  $('ph').classList.add('buzz'); setTimeout(() => $('ph').classList.remove('buzz'), 3000);
 }
 function closeOv() { $('ov').className = ''; $('ov').innerHTML = ''; }
 
@@ -367,7 +354,7 @@ const phf = $('phf');
 const raise = () => { document.body.classList.add('hold'); hideSay(); };
 const lower = () => {
   const was = document.body.classList.contains('hold'); document.body.classList.remove('hold');
-  if (was && !R.f.charged && !R.f.saidDead) { R.f.saidDead = 1; rsave(); setTimeout(() => say('沒電了。<br>這個房間裡……會有插座嗎？'), 400); setTimeout(() => { if (!R.f.cable) say('梳妝台的抽屜，好像沒有關緊。'); }, 60000); }
+  if (was && !R.f.charged && !R.f.saidDead) { R.f.saidDead = 1; rsave(); setTimeout(() => say('沒電了。<br>這個房間裡……會有能充電的東西嗎？'), 400); setTimeout(() => { if (!R.f.cable) say('梳妝台的抽屜，好像沒有關緊。'); }, 60000); }
 };
 $('ph').onclick = raise;
 $('hold').addEventListener('click', e => { if (e.target.id === 'hold' || e.target.id === 'down') lower(); });
@@ -401,7 +388,7 @@ const slots = () => getJ(SK) || [null, null, null];
 const STG = ['手機還沒解鎖', '找她最後去了哪', '那晚的籤詩', '隱藏的照片'];
 function label(r, ph) {
   r = r || {night: 1, f: {}}; ph = ph || {};
-  if (r.night === 1) return '第一夜・' + (!r.f.phone ? '剛醒來' : !r.f.charged ? '找充電線' : STG[ph.stage || 0] || '');
+  if (r.night === 1) return '第一夜・' + (!r.f.phone ? '剛醒來' : !r.f.charged ? '找行動電源' : STG[ph.stage || 0] || '');
   return '第' + '一二三四'[r.night - 1] + '夜';
 }
 const hasSave = () => !!getJ(RK);
@@ -451,8 +438,8 @@ function hintNow() {
   const f = R.f, ph = getJ(PK) || {}, st = ph.stage || 0;
   if (R.night === 1) {
     if (!f.phone) return ['wake', '醒來的地方，好像不只你一個東西。', '床上枕頭旁邊有一支手機，點它撿起來。'];
-    if (!f.charged && !f.cable) return ['cable', '手機沒電了。房間裡某個抽屜沒有關好。', '轉到有鏡子的那面牆，把畫面拖到最左邊，點梳妝台下面的抽屜，裡面有充電線。'];
-    if (!f.charged) return ['outlet', '有線了，還差一個能插的地方。', '轉到有門的那面牆，點門右邊牆上的舊插座。'];
+    if (!f.charged && !f.cable) return ['cable', '手機沒電了。房間裡某個抽屜沒有關好。', '轉到有鏡子的那面牆，把畫面拖到最左邊，點梳妝台下面的抽屜，裡面有行動電源。'];
+    if (!f.charged) return ['plug', '拿到的東西，還沒用上。', '點右下工具列的行動電源，選「接上手機」。'];
     if (st === 0) return ['s0', '手機要密碼。鎖定畫面上的通知，有人提過一個日子。', '提醒事項寫著「小饅頭生日 3/12」，密碼是 0312。'];
     if (st === 1) return ['s1', '她最後去了哪裡？相簿裡最晚的那張照片，有拍到地點。', '相簿裡 12/12 23:58 那張拍在「清溪宮」，打開地圖搜尋「清溪宮」。'];
     if (st === 2) return ['s2', '相簿裡有個上鎖的資料夾，提示寫著「那晚的籤」。', '打開求籤 app 看第十二籤，四句開頭是一、七、三、九，隱藏相簿的密碼是 1739。'];
