@@ -596,7 +596,7 @@ const UHINT = {
 };
 function hintKey() {
   const r = roomR(), f = r.f || {}, n = r.night || 1;
-  if (n === 1) return ['s1', 's1', 's2', 's3'][S.stage] || 's3';
+  if (n === 1 && !f.box) return ['s1', 's1', 's2', 's3'][S.stage] || 's3';
   if (!f.box) return 'box'; if (!f.back) return 'back'; if (!f.news) return 'news';
   if (!f.heard) return 'vm'; if (!f.card) return 'brick';
   return f.yian ? 'yian' : 'wip';

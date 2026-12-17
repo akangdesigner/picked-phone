@@ -284,7 +284,11 @@ function act(h) {
   if (h.act === 'rules') return rulesView();
   if (h.act === 'scrawl') return say(mode === 'torch' ? `牆上用${h.k === 'blk' ? '黑' : '紅'}色的字寫著：<br>「${h.t}」` : '牆上好像有寫字，可是太暗了，看不清楚。<br>要是有光就好了。');
   if (h.act === 'box') return R.f.box ? showPhoto() : boxLock();
-  if (h.act === 'news') { R.f.news = 1; rsave(); check(); if (R.f.card) return say(h.t + '<br>喜帖上的新娘，叫陳秀蓮。'); }
+  if (h.act === 'news') {
+    R.f.news = 1; rsave();
+    if (R.f.card) return say(h.t + '<br>喜帖上的新娘，叫陳秀蓮。');
+    if (R.f.back && !R.f.linked) { say(h.t); return setTimeout(() => link('新娘的名字只剩「陳秀」兩個字。<br>木盒照片裡的妹妹，就叫秀蓮。'), 3800); }
+  }
   if (h.act === 'brick') return brick();
   say(h.t);
 }
@@ -303,7 +307,7 @@ function showPhoto() {
   hideSay(); const o = $('ov'); o.className = 'on';
   o.innerHTML = `<div class="oldp" id="oldp"><div class="op-f"><img src="img/sisters.jpg" alt="兩姊妹的老照片"></div><div class="op-b"><p>秀琴　秀蓮</p><p>一九六六年春</p><p>石橋</p><p class="op-s">阿妹講，以後嫁出去<br>也要每年轉來這座橋</p></div></div><div class="op-tip">點照片翻面</div><button class="ovx">放回去</button>`;
   $('oldp').onclick = () => { $('oldp').classList.toggle('flip'); if (!R.f.back) { R.f.back = 1; rsave(); } };
-  o.querySelector('.ovx').onclick = () => { closeOv(); if (R.f.back) say(R.f.saidSis ? '照片裡是兩姊妹，秀琴和秀蓮。' : '照片背面寫著，姊姊叫秀琴，妹妹叫秀蓮。<br>秀琴這個名字，我好像在哪裡看過。'); R.f.saidSis = 1; rsave(); check(); };
+  o.querySelector('.ovx').onclick = () => { closeOv(); if (R.f.back) say(R.f.saidSis ? '照片裡是兩姊妹，秀琴和秀蓮。' : '照片背面寫著，姊姊叫秀琴，妹妹叫秀蓮。<br>秀琴這個名字，我好像在哪裡看過。'); R.f.saidSis = 1; rsave(); if (R.f.back && R.f.news && !R.f.linked) setTimeout(() => link('照片背面寫著秀蓮。<br>報紙上那個新娘，名字只剩「陳秀」兩個字……是她嗎？'), 3800); };
 }
 function showItem(img, text, btn, fn) {
   hideSay(); const o = $('ov'); o.className = 'on';
@@ -340,6 +344,7 @@ function brick() {
   })], ['先不要', () => {}]]);
 }
 function startNight() {
+  if (R.f.back && R.f.news && !R.f.linked) { R.f.linked = 1; rsave(); } // 舊存檔
   if (R.f.card && !R.f.yian) yianT = setTimeout(sendYian, 9000);
   check();
 }
@@ -377,16 +382,18 @@ function wake() {
 }
 let endT = null, vmT = null;
 function check() {
-  if (R.night >= 2 && R.f.back && R.f.news && !R.f.vm && !vmT) vmT = setTimeout(() => {
+  if (R.f.linked && !R.f.vm && !vmT) vmT = setTimeout(() => {
     R.f.vm = 1; rsave(); say('桌上的時鐘，秒針往前走了一格。');
     phf.contentWindow.postMessage({pp:1, a:'vm'}, '*');
-  }, 6000);
+  }, 4500);
   if (R.f.ysent && !endT) endT = setTimeout(() => beat(['怡安沒有再傳訊息來。', '桌上的時鐘，又停在三點三十三分。'], () => {
     const o = $('nt'); o.className = 'on';
     o.innerHTML = '<p class="nt3" style="opacity:.6">第三段製作中</p><button class="ovx" id="ntx">留在房間</button>';
     $('ntx').onclick = () => { o.className = ''; };
   }), 40000);
 }
+// 認出報紙上的新娘就是秀蓮 → 時鐘動、語音留言進來
+function link(t) { R.f.linked = 1; rsave(); say(t); check(); }
 // 黑畫面講幾句話，講完回到房間（不跳夜）
 function beat(lines, cb) {
   const o = $('nt'); o.className = 'on'; let t = 0;
