@@ -108,8 +108,12 @@ body:not(.nophone) .bedph{display:none}
 body.nophone #ph{display:none}
 #ov .item{width:min(240px,62vw);filter:drop-shadow(0 10px 30px rgba(0,0,0,.8))}
 #ov .itxt{margin-top:18px;font-size:15px;line-height:1.8;text-align:center;color:#ddd}
-#inv{position:fixed;right:14px;top:calc(14px + env(safe-area-inset-top));width:52px;height:52px;border-radius:12px;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.2);display:none;align-items:center;justify-content:center;z-index:8}
-#inv.on{display:flex}#inv img{width:80%}
+#inv{position:fixed;right:58px;bottom:calc(14px + env(safe-area-inset-bottom));height:60px;padding:6px 52px 6px 6px;border-radius:16px;background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.15);display:flex;gap:6px;align-items:center;z-index:6;transition:opacity .3s}
+#inv:empty{padding:0;width:96px}
+#inv .it{width:46px;height:46px;border-radius:10px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;cursor:pointer;overflow:hidden}
+#inv .it img{width:82%}#inv .it img.pic{width:100%;height:100%;object-fit:cover;filter:grayscale(1) brightness(.8)}
+#inv .it:active{transform:scale(.94)}
+body.hold #inv,body.cam #inv,body.nophone #inv{opacity:0;pointer-events:none}
 body.flick #view{animation:flk .9s}
 @keyframes flk{0%,100%{filter:none}15%{filter:brightness(1.8)}30%{filter:brightness(.3)}45%{filter:brightness(1.4)}60%{filter:brightness(.6)}}
 #mbtn{position:fixed;left:14px;top:calc(14px + env(safe-area-inset-top));width:40px;height:40px;border-radius:50%;background:rgba(0,0,0,.4);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;z-index:9;cursor:pointer}
@@ -153,7 +157,7 @@ body.hold #mbtn,body.cam #mbtn{display:none}
 <div id="mbtn" aria-label="設定"><svg viewBox="0 0 24 24" width="22" height="22"><path fill="rgba(255,255,255,.85)" d="M19.4 13a7.5 7.5 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.6 7.6 0 0 0-1.7-1L15 3h-4l-.4 2.6a7.6 7.6 0 0 0-1.7 1l-2.5-1-2 3.5L6.5 11a7.5 7.5 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.6 7.6 0 0 0 1.7 1L11 21h4l.4-2.6a7.6 7.6 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5A3.5 3.5 0 1 1 13 8.5a3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg></div>
 <div id="title"></div>
 <div id="menu"></div>
-<div id="inv"><img src="img/cable.png" alt="充電線"></div>
+<div id="inv"></div>
 <div id="ov"></div>
 <div id="nt"></div>
 <div id="bad"></div>
@@ -268,7 +272,7 @@ function boxLock() {
   o.innerHTML = `<div class="lockbox"><div class="lb-t">木盒的鎖</div><div class="wheels">${v.map((n, i) => `<div class="wh" data-i="${i}"><button data-d="-1">▲</button><b>${n}</b><button data-d="1">▼</button></div>`).join('')}</div><div class="lb-h">四個轉輪，每一格是 0 到 9</div><button class="ovx">離開</button></div>`;
   o.querySelectorAll('.wh button').forEach(b => b.onclick = () => {
     const i = +b.parentNode.dataset.i; v[i] = (v[i] + 10 - +b.dataset.d) % 10; b.parentNode.querySelector('b').textContent = v[i]; R.f.wheel = v; rsave();
-    if (v.join('') === '0417') setTimeout(() => { R.f.box = 1; rsave(); setTimeout(sendYian, 6000); o.querySelector('.lockbox').classList.add('open'); setTimeout(showPhoto, 700); }, 250);
+    if (v.join('') === '0417') setTimeout(() => { R.f.box = 1; rsave(); inv(); setTimeout(sendYian, 6000); o.querySelector('.lockbox').classList.add('open'); setTimeout(showPhoto, 700); }, 250);
   });
   o.querySelector('.ovx').onclick = closeOv;
 }
@@ -283,7 +287,14 @@ function showItem(img, text, btn, fn) {
   o.innerHTML = `<img class="item" src="${img}" alt=""><p class="itxt">${text}</p><button class="ovx">${btn}</button>`;
   o.querySelector('.ovx').onclick = () => { closeOv(); fn(); };
 }
-function inv() { $('inv').classList.toggle('on', !!R.f.cable && !R.f.charged); }
+const ITEMS = [
+  {k:'cable', on: () => R.f.cable && !R.f.charged, img:'img/cable.png', use: () => say('濕的充電線。得找個插座。')},
+  {k:'photo', on: () => R.f.box, img:'img/sisters.jpg', pic:1, use: () => showPhoto()},
+];
+function inv() {
+  const el = $('inv'); el.innerHTML = ITEMS.filter(i => i.on()).map(i => `<div class="it" data-k="${i.k}"><img ${i.pic ? 'class="pic" ' : ''}src="${i.img}" alt=""></div>`).join('');
+  el.querySelectorAll('.it').forEach(d => d.onclick = () => ITEMS.find(i => i.k === d.dataset.k).use());
+}
 function charge() {
   R.f.charged = 1; rsave(); inv();
   document.body.classList.add('flick'); setTimeout(() => document.body.classList.remove('flick'), 900);
