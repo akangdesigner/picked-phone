@@ -519,3 +519,4 @@ body.inroom #sb{cursor:pointer}
 .cct.on{background:#fff;color:#000}.cct.off{opacity:.45}
 .ccx{text-align:center;color:rgba(255,255,255,.5);font-size:12px;margin-top:24px}
 .lkbtn.on{background:#fff}
+.chat.s-sms .row-b{max-width:76%}.chat.s-sms .m{max-width:100%}

@@ -71,6 +71,7 @@ function scene(kind, fig) {
 const PHOTOS = [
   {id:'rules', paper:1, d:'11月18日 週三 23:47', loc:'未知地點', dev:'語晴的手機・相機'},
   {id:'cat', k:'cat', d:'11月16日 週一 21:03', loc:'宿舍', dev:'小饅頭'},
+  {id:'ama', k:'home', d:'10月4日 週日 19:12', loc:'溪洲・阿嬤家', dev:'阿嬤秀琴 80 歲生日快樂 🎂'},
   {id:'sch', k:'school', d:'12月11日 週五 13:10', loc:'學校・文學院', dev:''},
   {id:'mk1', k:'market', d:'12月10日 週四 20:31', loc:'東門夜市', dev:''},
   {id:'mk2', k:'market', d:'12月12日 週六 21:44', loc:'東門夜市', dev:''},
@@ -128,7 +129,8 @@ const LIVE = [ // 解鎖後陸續進來的訊息
   {t:70, src:'sms', th:'unk', m:'相簿第一張，你看過了嗎', when:s=>s>=1},
   {t:20, src:'sms', th:'unk', m:'她那天晚上求了一首籤。', when:s=>s>=2, key:'s2'}
 ];
-const listOf = src => src === 'sms' ? SMS : CHATS;
+CHATS.push({id:'yian', n:'怡安', av:'<img class="avi" src="img/av_g4.jpg" alt="">', c:'#6b7a8a', ghost:1, msgs:[]});
+const listOf = src => (src === 'sms' ? SMS : CHATS).filter(t => !t.ghost || t.msgs.length);
 
 /* ---------- 地圖 ---------- */
 const TL = {
@@ -308,7 +310,7 @@ function renderPhotos() {
   if (ptab === 'lib') { body.innerHTML = gridHTML(PHOTOS); bindGrid(body, PHOTOS); }
   else {
     body.innerHTML = `<div class="albums">
-      <button data-a="all"><div class="cv">${thumb(PHOTOS[5])}</div>最近項目<small>${PHOTOS.length}</small></button>
+      <button data-a="all"><div class="cv">${thumb(PHOTOS.find(p => p.id === 'tmp'))}</div>最近項目<small>${PHOTOS.length}</small></button>
       <button data-a="fav"><div class="cv">${thumb(PHOTOS[1])}</div>喜好項目<small>1</small></button>
       <button data-a="shot"><div class="cv" style="color:#555">沒有項目</div>截圖<small>0</small></button>
       <button data-a="hid"><div class="cv" style="font-size:34px">🔒</div>已隱藏<small>${S.stage>=3?HIDDEN.length:'已上鎖'}</small></button></div>`;
@@ -549,12 +551,14 @@ const TALK = {
         off1: ['哈哈你好好笑喔'], off2: ['ST:😤','你這個怪人！我不跟你說了']},
   grp: {steps: [[['？？？','小芸'],['語晴你終於出現了','小芸'],['……等等 這不是語晴吧','阿凱']], [['你是誰','阿凱'],['語晴 12/12 晚上說她要去「問神明」','阿凱'],['之後就沒消息了','阿凱']], [['好了 不要再亂傳','阿凱'],'SYS:阿凱已將你移出群組']],
         off1: [['這誰啊','阿凱']], off2: [['不要亂','阿凱'],'SYS:阿凱已將你移出群組']},
-  unk: {steps: [['你終於回了。','手機你先別丟。'], ['相簿第一張，你看過了嗎'], ['3:33 再說。']], silentOff: 1}
+  unk: {steps: [['你終於回了。','手機你先別丟。'], ['你叫什麼名字？'], ['……好。','相簿第一張，你看過了嗎'], ['3:33 再說。']], silentOff: 1}
 };
 const convOf = (src, t) => S.conv[src + ':' + t.id] = S.conv[src + ':' + t.id] || {n: 0, off: 0, done: 0};
 function pickReply(src, t, v) {
   const T = TALK[t.id], c = convOf(src, t); if (!T || c.done) return null;
   let out;
+  // 陌生號碼問完名字：下一句不管寫什麼都當成名字（阿嬤的方法：替身要交出名字）
+  if (t.id === 'unk' && c.n === 2) { S.name = v.replace(/[^\p{L}\p{N}]/gu, '').slice(0, 8) || v.slice(0, 8); out = T.steps[c.n++]; save(); return out; }
   if (!REL.test(v)) {
     if (T.silentOff) return null;
     if (c.off) { out = T.off2; c.done = 1; }
@@ -582,6 +586,7 @@ function send(t) {
   respond(src, t, v, readAt + rnd(2, 5));
 }
 function respond(src, t, v, at) {
+  if (t.id === 'yian') { setTimeout(() => toRoom({a:'bad', k:'yian'}), 2500); return; }
   const key = src + ':' + t.id;
   const reply = pickReply(src, t, v); if (!reply) return;
   t.pending = 1;
@@ -849,7 +854,7 @@ let bt;
 function banner(icon, title, msg, fn) {
   const b = $('ban');
   b.innerHTML = `<span class="bi">${icon}</span><span class="bt"><small>現在</small><b>${esc(title)}</b>${esc(msg)}</span>`;
-  b.classList.add('on');
+  b.classList.add('on'); if (IN_ROOM) toRoom({a:'notify', t: title, m: msg});
   b.onclick = () => { b.classList.remove('on'); if (fn) { const v = $('view'); if (v) v.remove(); fn(); } };
   clearTimeout(bt); bt = setTimeout(() => b.classList.remove('on'), 5000);
 }
@@ -937,7 +942,17 @@ if (IN_ROOM) {
   $('ccc').onclick = () => { cc.classList.remove('show'); toRoom({a:'cam'}); };
   document.querySelector('.lkbtn.l').onclick = tog;
   document.querySelector('.lkbtn.r').onclick = () => toRoom({a:'cam'});
-  addEventListener('message', e => { if (e.data && e.data.pp && e.data.a === 'torch') setT(e.data.on); });
+  addEventListener('message', e => {
+    const m = e.data; if (!m || !m.pp) return;
+    if (m.a === 'torch') setT(m.on);
+    if (m.a === 'yian') { // 第一晚：怡安叫你的全名
+      const th = CHATS.find(t => t.id === 'yian'); if (th.msgs.length) return;
+      const d = new Date(), hm = pad2(d.getHours()) + ':' + pad2(d.getMinutes()), nm = S.name || '撿到手機的人';
+      ensureToday(th, 'chat'); pushMsg('chat', th, ['l', nm + '，你終於來了。', hm]); th.unread = 1; UNREAD.yian = 1; save();
+      banner(IC.chat, 'LINE', '怡安：' + nm + '，你終於來了。', () => { renderList('chat'); openChat('chat', 'yian'); });
+      if (cur === 'home') renderHome(); if (cur === 'chatapp') renderList('chat');
+    }
+  });
 }
 // 已解鎖過：重新整理直接回到上次的畫面，不用再滑一次、輸一次密碼
 if (S.stage >= 1) {
