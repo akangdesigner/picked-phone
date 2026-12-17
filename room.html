@@ -21,8 +21,8 @@ body.hint .hs::after{opacity:1}
 .ghost img{width:100%;height:100%;object-fit:cover;object-position:50% 40%;display:block}
 body.cam.n1 .ghost.n1,body.cam.n2 .ghost.n2{opacity:.62}
 /* 手電筒才看得到 */
-.scrawl{position:absolute;transform:translate(-50%,-50%);font-family:"Noto Serif TC","Songti TC",serif;color:rgba(120,10,10,.85);font-weight:700;letter-spacing:.2em;opacity:0;text-shadow:0 0 1px rgba(60,0,0,.6);pointer-events:none;mix-blend-mode:multiply;writing-mode:vertical-rl}
-body.torch .scrawl{opacity:1}
+.scrawl{position:absolute;transform:translate(-50%,-50%);font-family:"Noto Serif TC","Songti TC",serif;color:rgba(120,10,10,.85);font-weight:700;letter-spacing:.2em;opacity:.7;filter:blur(1px);transition:opacity .4s,filter .4s;white-space:nowrap;text-shadow:0 0 1px rgba(60,0,0,.6);pointer-events:none;mix-blend-mode:multiply;writing-mode:vertical-rl}
+body.torch .scrawl{opacity:1;filter:blur(.3px)}
 /* 黑暗層 */
 #dark{position:fixed;inset:0;pointer-events:none;background:#000;opacity:0;transition:opacity .4s}
 body.torch #dark{opacity:.9;-webkit-mask-image:radial-gradient(circle 130px at var(--lx,50%) var(--ly,45%),transparent 30%,#000 100%);mask-image:radial-gradient(circle 130px at var(--lx,50%) var(--ly,45%),transparent 30%,#000 100%)}
@@ -190,7 +190,7 @@ const WALLS = [
       {x:88,y:75,r:50,t:'這根紅蠟燭一直在燒，可是完全沒有變短。'},
       {x:40,y:71,r:60,act:"pickup",t:""},
       {x:50,y:47,r:70,act:'rules',t:''}],
-    ghost:[{n:1,x:36,y:46,w:30,h:38}], scrawl:[{x:50,y:22,t:'等　你　等　你　等　你',s:15}] },
+    ghost:[{n:1,x:36,y:46,w:30,h:38}], scrawl:[{x:4.5,y:62,t:'等　你　等　你　等　你',s:13}] },
   { id:'desk', hs:[
       {x:32.5,y:65,r:50,t:'時鐘停在三點三十三分。<br>秒針一直在抖，可是沒有往前走。'},
       {x:48.6,y:58,r:45,act:'flower',t:''},
@@ -201,12 +201,12 @@ const WALLS = [
       {x:50,y:62,r:90,t:'門被人從外面鎖住了，怎麼轉都打不開。<br>外面一點聲音都沒有。'},
       {x:50,y:40,r:45,t:'門上貼著一張紅色的「囍」字剪紙，邊角都褪色了。<br>可是黏它的膠帶是新的。'},
       {x:75,y:45.6,r:40,act:'outlet',t:''}],
-    ghost:[{n:1,x:4,y:52,w:26,h:34}], scrawl:[{x:77,y:33,t:"不要回答",s:22}] },
+    ghost:[{n:1,x:4,y:52,w:26,h:34}], scrawl:[{x:42,y:80,t:"不要回答",s:16}] },
   { id:'mirror', hs:[
       {x:31.5,y:48.6,r:60,t:'鏡子照得到房間、蠟燭和窗戶。<br>可是照不到我。'},
       {x:75,y:38.5,r:80,t:'窗戶上糊滿了舊報紙。<br>有一則新聞被撕掉一半：「民國五十七年十二月十三日　溪洲……新娘……婚前夜……」<br>新娘的名字只剩下「陳秀」兩個字。',act:'news'},
       {x:16,y:74,r:60,act:'cable',t:''}],
-    ghost:[{n:1,x:25,y:38,w:13,h:22,inMirror:1},{n:2,x:22,y:34,w:17,h:28,inMirror:1}], scrawl:[{x:92,y:70,t:'他　沒　有　來',s:13}] }
+    ghost:[{n:1,x:25,y:38,w:13,h:22,inMirror:1},{n:2,x:22,y:34,w:17,h:28,inMirror:1}], scrawl:[{x:95,y:84,t:'他　沒　有　來',s:12}] }
 ];
 let cur = 0, pan = 0, mode = '';
 const view = $('view');
