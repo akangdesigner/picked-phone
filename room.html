@@ -107,6 +107,7 @@ body.cam #ph{display:none}
 body:not(.nophone) .bedph{display:none}
 body.nophone #ph{display:none}
 #ov .item{width:min(240px,62vw);filter:drop-shadow(0 10px 30px rgba(0,0,0,.8))}
+#ov .item.photo.rules{width:min(380px,88vw);max-height:76vh;object-fit:contain;box-shadow:none;filter:drop-shadow(0 10px 30px rgba(0,0,0,.8))}
 #ov .item.photo{width:min(300px,74vw);border-radius:4px;filter:none;box-shadow:0 10px 40px rgba(0,0,0,.8)}
 .ovb{display:flex;gap:12px;margin-top:6px}.ovb .ovx.sub{opacity:.75}
 .shot{position:relative;width:min(230px,58vw);aspect-ratio:3/4;border-radius:14px;overflow:hidden;background:#000;box-shadow:0 0 0 6px #111,0 0 0 8px #8e1b1b,0 20px 50px rgba(0,0,0,.9)}
@@ -116,7 +117,7 @@ body.nophone #ph{display:none}
 .sfl{position:absolute;inset:0;background:#fff;opacity:0}.shot.snap .sfl{animation:sfl .5s}
 @keyframes sfl{0%{opacity:1}100%{opacity:0}}
 .sbat{position:absolute;inset:0;background:#000;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .5s}.shot.dead .sbat{opacity:1}
-.poster{position:absolute;left:57%;top:40%;width:10%;transform:rotate(2.5deg);filter:brightness(.4) sepia(.7) blur(.4px);opacity:.75;pointer-events:none;box-shadow:0 2px 6px rgba(0,0,0,.5)}
+.poster{position:absolute;left:45%;top:40%;width:10%;transform:rotate(-1.5deg);filter:brightness(.62) sepia(.45) contrast(.95);opacity:.95;pointer-events:none;box-shadow:0 2px 6px rgba(0,0,0,.5)}
 #ov .itxt{margin-top:18px;font-size:15px;line-height:1.8;text-align:center;color:#ddd}
 #inv{position:fixed;right:58px;bottom:calc(14px + env(safe-area-inset-bottom));height:60px;padding:6px 52px 6px 6px;border-radius:16px;background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.15);display:flex;gap:6px;align-items:center;z-index:6;transition:opacity .3s}
 #inv:empty{padding:0;width:96px}
@@ -181,7 +182,7 @@ const WALLS = [
       {x:50,y:58,r:120,t:'被子摺得很整齊，枕頭有兩個。<br>其中一個枕頭上有一個凹痕，像剛剛有人躺過。'},
       {x:88,y:75,r:50,t:'紅蠟燭。燒了很久，卻一點都沒有變短。'},
       {x:36,y:70,r:70,act:"pickup",t:""},
-      {x:62,y:48,r:70,act:'rules',t:''}],
+      {x:50,y:47,r:70,act:'rules',t:''}],
     ghost:[{n:1,x:36,y:46,w:30,h:38}], scrawl:[{x:50,y:22,t:'等　你　等　你　等　你',s:15}] },
   { id:'desk', hs:[
       {x:32.5,y:65,r:50,t:'時鐘停在三點三十三分。<br>秒針在抖，但沒有往前走。'},
@@ -268,7 +269,7 @@ function act(h) {
     return say('牆上有一個很舊的插座，面板都黃了。<br>裡面塞滿了灰，插不進去。');
   }
   if (h.act === 'flower') return flowerView();
-  if (h.act === 'rules') return say(R.f.rules ? '牆上那張紙。<br>拍下來的照片，看得比較清楚。' : R.f.charged ? '床後面的牆上，貼著一張紙，寫滿了字。<br>太暗了，看不清楚……用手機拍下來看看？' : '床後面的牆上，貼著一張紙，寫滿了字。<br>太暗了，一個字都看不清楚。');
+  if (h.act === 'rules') return rulesView();
   if (h.act === 'box') return R.f.box ? showPhoto() : boxLock();
   if (h.act === 'news') { R.f.news = 1; rsave(); check(); }
   say(h.t);
@@ -323,6 +324,12 @@ function pickup() {
   R.f.phone = 1; rsave(); document.body.classList.remove('nophone');
   say('一支紅色的手機。<br>這是……誰的？');
   setTimeout(raise, 1600);
+}
+function rulesView() {
+  hideSay(); const o = $('ov'); o.className = 'on';
+  o.innerHTML = `<img class="item photo rules" src="img/rules_full.png" alt=""><button class="ovx">放下</button>`;
+  const x = o.querySelector('.ovx'); x.style.pointerEvents = 'none'; setTimeout(() => x.style.pointerEvents = '', 500);
+  x.onclick = () => { closeOv(); if (!R.f.rules) { R.f.rules = 1; rsave(); say('紙的邊角翹起來，膠帶還是濕的。<br>像是剛剛才有人貼上去。'); } };
 }
 function flowerView() {
   hideSay(); const o = $('ov'); o.className = 'on';
@@ -391,13 +398,11 @@ function setMode(m) {
   mode = m; document.body.classList.toggle('cam', m === 'cam'); document.body.classList.toggle('torch', m === 'torch');
   if (m === 'cam') { hideSay(); phf.contentWindow.postMessage({pp:1, a:'torch', on:false}, '*'); }
 }
-$('camx').onclick = () => { setMode(''); if (justShot) { justShot = 0; return say('閃光燈一亮，牆上的字清楚了一瞬間。<br>拍下來了。'); } const g = WALLS[cur].ghost.find(x => x.n === R.night); if (g) say(g.inMirror ? '鏡頭裡，鏡子中坐著一個穿紅衣的人。<br>我放下手機，看向鏡子。鏡子裡什麼都沒有。' : '我放下手機。<br>那個位置是空的。被子上卻多了一個坐過的凹痕。'); };
+$('camx').onclick = () => { setMode(''); const g = WALLS[cur].ghost.find(x => x.n === R.night); if (g) say(g.inMirror ? '鏡頭裡，鏡子中坐著一個穿紅衣的人。<br>我放下手機，看向鏡子。鏡子裡什麼都沒有。' : '我放下手機。<br>那個位置是空的。被子上卻多了一個坐過的凹痕。'); };
 $('shut').onclick = () => {
   const f = $('flash'); f.style.transition = 'none'; f.style.opacity = .9; requestAnimationFrame(() => { f.style.transition = 'opacity .5s'; f.style.opacity = 0; });
   const ls = $('lastshot'); ls.style.backgroundImage = `url(img/room/${WALLS[cur].id}.jpg)`; ls.classList.add('has');
-  if (WALLS[cur].id === 'bed' && !R.f.rules) { R.f.rules = 1; rsave(); justShot = 1; ls.style.backgroundImage = 'url(img/rules.jpg)'; phf.contentWindow.postMessage({pp:1, a:'shot', k:'rules'}, '*'); }
 };
-let justShot = 0;
 // 開場：只給一句，不給說明
 /* ---------- 標題畫面、選單、存檔欄位 ---------- */
 const PK = 'picked-phone-v1', SK = 'picked-slots';
