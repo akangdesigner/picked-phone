@@ -120,6 +120,8 @@ body.nophone #ph{display:none}
 .sfl{position:absolute;inset:0;background:#fff;opacity:0}.shot.snap .sfl{animation:sfl .5s}
 @keyframes sfl{0%{opacity:1}100%{opacity:0}}
 .sbat{position:absolute;inset:0;background:#000;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .5s}.shot.dead .sbat{opacity:1}
+.wall{container-type:inline-size}
+.boxcarve{position:absolute;left:71.2%;top:64.6%;transform:translate(-50%,-50%);font-family:"Kaiti TC","BiauKai",serif;font-weight:700;font-size:1.45cqw;letter-spacing:.25em;white-space:nowrap;color:rgba(235,200,150,.75);text-shadow:0 0 2px rgba(0,0,0,.9);pointer-events:none}
 .poster{position:absolute;left:45%;top:40%;width:10%;transform:rotate(-1.5deg);filter:brightness(.62) sepia(.45) contrast(.95);opacity:.95;pointer-events:none;box-shadow:0 2px 6px rgba(0,0,0,.5)}
 #ov .itxt{margin-top:18px;font-size:15px;line-height:1.8;text-align:center;color:#ddd}
 #inv{position:fixed;right:58px;bottom:calc(14px + env(safe-area-inset-bottom));height:60px;padding:6px 52px 6px 6px;border-radius:16px;background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.15);display:flex;gap:6px;align-items:center;z-index:6;transition:opacity .3s}
@@ -213,6 +215,7 @@ const els = WALLS.map((w, i) => {
   d.innerHTML = `<img class="bg" src="img/room/${w.id}.jpg" alt="">` +
     w.ghost.map(g => `<div class="ghost n${g.n}" style="left:${g.x}%;top:${g.y}%;width:${g.w}%;height:${g.h}%"><img src="img/room/bride.jpg" alt=""></div>`).join('') +
     (w.id === 'bed' ? '<div class="bedph" id="bedph"></div><img class="poster" src="img/room/rulesw.png" alt="">' : '') +
+    (w.id === 'desk' ? '<div class="boxcarve">阿妹的生日</div>' : '') +
     w.scrawl.map(s => `<div class="scrawl" style="left:${s.x}%;top:${s.y}%;font-size:${s.s}px">${s.t}</div>`).join('') +
     w.hs.map((h, j) => `<div class="hs" data-j="${j}" style="left:${h.x}%;top:${h.y}%;width:${h.r}px;height:${h.r}px"></div>`).join('');
   view.appendChild(d); return d;
