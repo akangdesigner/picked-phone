@@ -180,25 +180,25 @@ const $ = id => document.getElementById(id);
 // 座標都是該面牆圖片的百分比
 const WALLS = [
   { id:'bed', hs:[
-      {x:50,y:58,r:120,t:'被子摺得很整齊，枕頭有兩個。<br>其中一個枕頭上有一個凹痕，像剛剛有人躺過。'},
-      {x:88,y:75,r:50,t:'紅蠟燭。燒了很久，卻一點都沒有變短。'},
+      {x:50,y:58,r:120,t:'被子摺得很整齊，床上有兩個枕頭。<br>其中一個枕頭有凹下去的痕跡，好像剛剛有人躺過。'},
+      {x:88,y:75,r:50,t:'這根紅蠟燭一直在燒，可是完全沒有變短。'},
       {x:40,y:71,r:60,act:"pickup",t:""},
       {x:50,y:47,r:70,act:'rules',t:''}],
     ghost:[{n:1,x:36,y:46,w:30,h:38}], scrawl:[{x:50,y:22,t:'等　你　等　你　等　你',s:15}] },
   { id:'desk', hs:[
-      {x:32.5,y:65,r:50,t:'時鐘停在三點三十三分。<br>秒針在抖，但沒有往前走。'},
+      {x:32.5,y:65,r:50,t:'時鐘停在三點三十三分。<br>秒針一直在抖，可是沒有往前走。'},
       {x:48.6,y:58,r:45,act:'flower',t:''},
       {x:71,y:65,r:50,act:'box',t:''},
-      {x:50,y:87,r:70,t:'抽屜卡住了，拉不開。裡面有東西滑動的聲音。'}],
+      {x:50,y:87,r:70,t:'書桌的抽屜卡住了，拉不開。<br>搖一下，聽得到裡面有東西在滑動。'}],
     ghost:[{n:2,x:8,y:44,w:30,h:40}], scrawl:[{x:22,y:30,t:'阿妹的飯　不要忘記',s:15}] },
   { id:'door', hs:[
-      {x:50,y:62,r:90,t:'門從外面鎖住了。<br>門縫外很安靜，安靜得像有人貼在上面聽。'},
-      {x:50,y:40,r:45,t:'紅色的「囍」字剪紙，邊角已經褪成粉色。<br>膠帶是新的。'},
+      {x:50,y:62,r:90,t:'門被人從外面鎖住了，怎麼轉都打不開。<br>外面一點聲音都沒有。'},
+      {x:50,y:40,r:45,t:'門上貼著一張紅色的「囍」字剪紙，邊角都褪色了。<br>可是黏它的膠帶是新的。'},
       {x:75,y:45.6,r:40,act:'outlet',t:''}],
     ghost:[{n:1,x:4,y:52,w:26,h:34}], scrawl:[{x:77,y:33,t:"不要回答",s:22}] },
   { id:'mirror', hs:[
-      {x:31.5,y:48.6,r:60,t:'鏡子裡有房間、有蠟燭、有窗戶。<br>沒有我。'},
-      {x:75,y:38.5,r:80,t:'窗戶整片糊滿舊報紙。<br>其中一則被撕掉一半：「民國五十七年十二月十三日　溪洲……新娘……婚前夜……」<br>名字只剩「陳秀」兩個字。',act:'news'},
+      {x:31.5,y:48.6,r:60,t:'鏡子照得到房間、蠟燭和窗戶。<br>可是照不到我。'},
+      {x:75,y:38.5,r:80,t:'窗戶上糊滿了舊報紙。<br>有一則新聞被撕掉一半：「民國五十七年十二月十三日　溪洲……新娘……婚前夜……」<br>新娘的名字只剩下「陳秀」兩個字。',act:'news'},
       {x:16,y:74,r:60,act:'cable',t:''}],
     ghost:[{n:1,x:25,y:38,w:13,h:22,inMirror:1},{n:2,x:22,y:34,w:17,h:28,inMirror:1}], scrawl:[{x:92,y:70,t:'他　沒　有　來',s:13}] }
 ];
@@ -262,18 +262,18 @@ const rsave = () => { try { localStorage.setItem(RK, JSON.stringify(R)); } catch
 const nightCls = () => { document.body.classList.toggle('n1', R.night === 1); document.body.classList.toggle('n2', R.night === 2); };
 nightCls();
 function act(h) {
-  if (h.act === 'pickup') { if (R.f.phone) return say('被子上還留著手機的形狀，是溫的。'); return pickup(); }
+  if (h.act === 'pickup') { if (R.f.phone) return say('被子上還有手機壓過的痕跡，摸起來是溫的。'); return pickup(); }
   if (h.act === 'cable') {
-    if (R.f.cable) return say('抽屜裡空了。底部有一圈水漬。');
+    if (R.f.cable) return say('抽屜已經空了，底部留著一圈水漬。');
     if (!R.f.phone) return say('梳妝台的抽屜沒有關緊。');
-    return showItem('img/pbank.png', '抽屜裡只有一顆舊行動電源，線還接在上面。<br>摸起來是濕的，有一股溪水的味道。', '拿走', () => { R.f.cable = 1; rsave(); inv(); say('行動電源。<br>不知道還有沒有電。'); });
+    return showItem('img/pbank.png', '抽屜裡只有一顆舊行動電源，線還接在上面。<br>摸起來是濕的，有一股溪水的味道。', '拿走', () => { R.f.cable = 1; rsave(); inv(); say('不知道這顆行動電源還有沒有電。'); });
   }
   if (h.act === 'outlet') {
-    return say('牆上有一個很舊的插座，面板都黃了。<br>裡面塞滿了灰，插不進去。');
+    return say('牆上有一個很舊的插座，面板都黃了。<br>插孔裡塞滿灰塵，插頭插不進去。');
   }
   if (h.act === 'flower') return flowerView();
   if (h.act === 'rules') return rulesView();
-  if (h.act === 'scrawl') return say(mode === 'torch' ? `牆上用紅色的東西寫著：<br>「${h.t}」` : '牆上好像寫了字……<br>太暗了。要是有光就好了。');
+  if (h.act === 'scrawl') return say(mode === 'torch' ? `牆上用紅色的字寫著：<br>「${h.t}」` : '牆上好像有寫字，可是太暗了，看不清楚。<br>要是有光就好了。');
   if (h.act === 'box') return R.f.box ? showPhoto() : boxLock();
   if (h.act === 'news') { R.f.news = 1; rsave(); check(); }
   say(h.t);
@@ -293,7 +293,7 @@ function showPhoto() {
   hideSay(); const o = $('ov'); o.className = 'on';
   o.innerHTML = `<div class="oldp" id="oldp"><div class="op-f"><img src="img/sisters.jpg" alt="兩姊妹的老照片"></div><div class="op-b"><p>秀琴　秀蓮</p><p>一九六六年春</p><p>石橋</p><p class="op-s">阿妹講，以後嫁出去<br>也要每年轉來這座橋</p></div></div><div class="op-tip">點照片翻面</div><button class="ovx">放回去</button>`;
   $('oldp').onclick = () => { $('oldp').classList.toggle('flip'); if (!R.f.back) { R.f.back = 1; rsave(); } };
-  o.querySelector('.ovx').onclick = () => { closeOv(); if (R.f.back) say(R.f.saidSis ? '兩姊妹，秀琴和秀蓮。' : '姊姊叫秀琴，妹妹叫秀蓮。<br>秀琴……好像在哪裡看過這個名字。'); R.f.saidSis = 1; rsave(); check(); };
+  o.querySelector('.ovx').onclick = () => { closeOv(); if (R.f.back) say(R.f.saidSis ? '照片裡是兩姊妹，秀琴和秀蓮。' : '照片背面寫著，姊姊叫秀琴，妹妹叫秀蓮。<br>秀琴這個名字，我好像在哪裡看過。'); R.f.saidSis = 1; rsave(); check(); };
 }
 function showItem(img, text, btn, fn) {
   hideSay(); const o = $('ov'); o.className = 'on';
@@ -301,7 +301,7 @@ function showItem(img, text, btn, fn) {
   o.querySelector('.ovx').onclick = () => { closeOv(); fn(); };
 }
 const ITEMS = [
-  {k:'cable', on: () => R.f.cable, img:'img/pbank.png', use: () => R.f.charged ? say('行動電源接在手機上，小燈一閃一閃。') : R.f.phone ? say('一顆舊行動電源。', [['接上手機', charge], ['先不要', () => {}]]) : say('一顆舊行動電源。')},
+  {k:'cable', on: () => R.f.cable, img:'img/pbank.png', use: () => R.f.charged ? say('行動電源接在手機上，小燈一閃一閃。') : R.f.phone ? say('這是一顆舊的行動電源。', [['接上手機', charge], ['先不要', () => {}]]) : say('這是一顆舊的行動電源。')},
   {k:'photo', on: () => R.f.box, img:'img/sisters.jpg', pic:1, use: () => showPhoto()},
 ];
 function inv() {
@@ -310,7 +310,7 @@ function inv() {
 }
 function charge() {
   R.f.charged = 1; rsave(); inv();
-  say('我把線接上手機。<br>行動電源的小燈，亮了。');
+  say('我把線接上手機，行動電源的小燈亮了。');
   phf.contentWindow.postMessage({pp:1, a:'power'}, '*');
   $('ph').classList.add('buzz'); setTimeout(() => $('ph').classList.remove('buzz'), 3000);
 }
@@ -326,21 +326,21 @@ function startNight() {
 // 開場：醒來，枕頭旁邊有一支不是我的手機
 function pickup() {
   R.f.phone = 1; rsave(); document.body.classList.remove('nophone');
-  say('一支紅色的手機。<br>這是……誰的？');
+  say('是一支紅色的手機。<br>這是誰的？');
   setTimeout(raise, 1600);
 }
 function rulesView() {
   hideSay(); const o = $('ov'); o.className = 'on';
   o.innerHTML = `<img class="item photo rules" src="img/rules_full.png" alt=""><button class="ovx">放下</button>`;
   const x = o.querySelector('.ovx'); x.style.pointerEvents = 'none'; setTimeout(() => x.style.pointerEvents = '', 500);
-  x.onclick = () => { closeOv(); if (!R.f.rules) { R.f.rules = 1; rsave(); say('紙的邊角翹起來，膠帶還是濕的。<br>像是剛剛才有人貼上去。'); } };
+  x.onclick = () => { closeOv(); if (!R.f.rules) { R.f.rules = 1; rsave(); say('這張紙的膠帶還是濕的，<br>好像剛剛才有人貼上去。'); } };
 }
 function flowerView() {
-  say('一朵紅花插在瓶子裡。<br>花瓣上的水珠，一直沒有乾。', [['拿起來', pickFlower], ['放著', () => {}]]);
+  say('瓶子裡插著一朵紅花，<br>花瓣上還有水珠。', [['拿起來', pickFlower], ['放著', () => {}]]);
 }
 // 拿起紅花：手機自己拍了一張你拿著紅花的照片
 function pickFlower() {
-  say('花莖是濕的，像剛從溪裡撈上來。');
+  say('花莖濕濕的，聞起來有溪水的味道。');
   setTimeout(() => {
     hideSay(); const o = $('ov'); o.className = 'on';
     o.innerHTML = `<div class="shot"><img src="img/holdflower.jpg" alt=""><div class="sfl"></div></div><p class="itxt" id="stx">口袋裡的手機亮了一下。</p>`;
@@ -352,26 +352,26 @@ function pickFlower() {
 if (!R.f.phone) document.body.classList.add('nophone');
 function wake() {
   const o = $('nt'); o.className = 'on'; o.innerHTML = '<p class="nt1">……</p>';
-  setTimeout(() => { o.className = ''; say('……頭好痛。<br>這是哪裡？'); }, 2600);
-  setTimeout(() => { if (!R.f.phone) { const b = $('bedph'); b.classList.add('flash'); setTimeout(() => b.classList.remove('flash'), 1400); say('枕頭旁邊，有東西亮了一下，又暗了。'); } }, 8000);
+  setTimeout(() => { o.className = ''; say('頭好痛。<br>這裡是哪裡？'); }, 2600);
+  setTimeout(() => { if (!R.f.phone) { const b = $('bedph'); b.classList.add('flash'); setTimeout(() => b.classList.remove('flash'), 1400); say('枕頭旁邊有東西亮了一下，然後又暗掉了。'); } }, 8000);
 }
 let endT = null;
 function check() {
-  if (R.night === 2 && R.f.news && R.f.back && R.f.yian && !endT) endT = setTimeout(() => nightEnd(['桌上的時鐘，秒針動了一下。'], '第二夜', '第三晚製作中'), 15000);
+  if (R.night === 2 && R.f.news && R.f.back && R.f.yian && !endT) endT = setTimeout(() => nightEnd(['桌上的時鐘，秒針往前走了一格。'], '第二夜', '第三晚製作中'), 15000);
 }
 function nightEnd(lines, name, wip) {
   const o = $('nt'); o.className = 'on'; let t = 0;
   lines.forEach(l => { setTimeout(() => { o.innerHTML = `<p class="nt1">${l}</p>`; }, t); t += 3800; });
   setTimeout(() => { o.innerHTML = `<p class="nt2">3:33</p>`; }, t);
   setTimeout(() => {
-    o.innerHTML = `<p class="nt1">${name}　過去了</p><p class="nt3">她離你更近了一點。</p>${wip ? `<p class="nt3" style="margin-top:24px;opacity:.5">${wip}</p>` : ''}<button class="ovx" id="ntx">留在房間</button>`;
+    o.innerHTML = `<p class="nt1">${name}　過去了</p><p class="nt3">天還是沒有亮。</p>${wip ? `<p class="nt3" style="margin-top:24px;opacity:.5">${wip}</p>` : ''}<button class="ovx" id="ntx">留在房間</button>`;
     R.night++; rsave(); nightCls(); endT = null;
     $('ntx').onclick = () => { o.className = ''; startNight(); };
   }, t + 3000);
 }
 // 壞結局
 const BAD = {
-  yian: ['你回覆了她。', '訊息旁邊的「已讀」，一直沒有出現。<br>可是房間裡，有人在你耳邊，輕輕說了一聲：「好。」'],
+  yian: ['你回了她的訊息。', '她一直沒有已讀。<br>可是你聽到有人在你耳邊說：「好。」'],
   flower: ['你拿起了紅花。', '你成為了一張照片，<br>會永遠困在這裡。']
 };
 function bad(k) {
@@ -389,28 +389,28 @@ const phf = $('phf');
 const raise = () => { document.body.classList.add('hold'); hideSay(); };
 const lower = () => {
   const was = document.body.classList.contains('hold'); document.body.classList.remove('hold');
-  if (was && !R.f.charged && !R.f.saidDead) { R.f.saidDead = 1; rsave(); setTimeout(() => say('沒電了。<br>這個房間裡……會有能充電的東西嗎？'), 400); }
+  if (was && !R.f.charged && !R.f.saidDead) { R.f.saidDead = 1; rsave(); setTimeout(() => say('手機沒電了。<br>這個房間裡有沒有能充電的東西？'), 400); }
 };
 $('ph').onclick = raise;
 $('hold').addEventListener('click', e => { if (e.target.id === 'hold' || e.target.id === 'down') lower(); });
 addEventListener('message', e => {
   const m = e.data; if (!m || !m.pp) return;
   if (m.a === 'cam') { lower(); setTimeout(() => setMode('cam'), 350); }
-  if (m.a === 'seenme' && R.night === 1 && !endT) { endT = 1; setTimeout(() => { lower(); nightEnd(['照片裡的人彎著腰，伸手去撿地上一支紅色的手機。', '那是我。', '昨晚，溪邊那條路。我想起來了。<br>是我撿起了它。'], '第一夜', ''); }, 600); }
+  if (m.a === 'seenme' && R.night === 1 && !endT) { endT = 1; setTimeout(() => { lower(); nightEnd(['照片裡的人彎著腰，伸手去撿地上一支紅色的手機。', '那是我。', '那是昨天晚上，在溪邊那條路上。<br>我想起來了，是我把這支手機撿起來的。'], '第一夜', ''); }, 600); }
   if (m.a === 'bad') { lower(); setTimeout(() => bad(m.k), 500); }
   if (m.a === 'notify' && !document.body.classList.contains('hold')) {
     const t = $('toast'); t.innerHTML = `<b>${m.t}</b>${m.m}`; t.classList.add('on'); $('ph').classList.add('buzz');
     try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch(e) {}
     clearTimeout(t._t); t._t = setTimeout(() => { t.classList.remove('on'); $('ph').classList.remove('buzz'); }, 4500);
   }
-  if (m.a === 'torch') { lower(); setMode(m.on ? 'torch' : ''); if (m.on) setTimeout(() => say('手電筒打開了。光照到的地方，牆壁好像比剛才更舊。'), 400); }
+  if (m.a === 'torch') { lower(); setMode(m.on ? 'torch' : ''); if (m.on) setTimeout(() => say('我打開手電筒，照一下四周的牆。'), 400); }
 });
 $('tind').onclick = () => { setMode(''); phf.contentWindow.postMessage({pp:1, a:'torch', on:false}, '*'); };
 function setMode(m) {
   mode = m; document.body.classList.toggle('cam', m === 'cam'); document.body.classList.toggle('torch', m === 'torch');
   if (m === 'cam') { hideSay(); phf.contentWindow.postMessage({pp:1, a:'torch', on:false}, '*'); }
 }
-$('camx').onclick = () => { setMode(''); const g = WALLS[cur].ghost.find(x => x.n === R.night); if (g) say(g.inMirror ? '鏡頭裡，鏡子中坐著一個穿紅衣的人。<br>我放下手機，看向鏡子。鏡子裡什麼都沒有。' : '我放下手機。<br>那個位置是空的。被子上卻多了一個坐過的凹痕。'); };
+$('camx').onclick = () => { setMode(''); const g = WALLS[cur].ghost.find(x => x.n === R.night); if (g) say(g.inMirror ? '剛剛鏡頭裡，鏡子中坐著一個穿紅衣服的人。<br>我放下手機看鏡子，裡面一個人都沒有。' : '我放下手機，那個位置沒有人。<br>可是被子上多了一個被人坐過的凹痕。'); };
 $('shut').onclick = () => {
   const f = $('flash'); f.style.transition = 'none'; f.style.opacity = .9; requestAnimationFrame(() => { f.style.transition = 'opacity .5s'; f.style.opacity = 0; });
   const ls = $('lastshot'); ls.style.backgroundImage = `url(img/room/${WALLS[cur].id}.jpg)`; ls.classList.add('has');
@@ -430,7 +430,7 @@ const hasSave = () => !!getJ(RK);
 let begun = false;
 function begin() {
   if (begun) return; begun = true; $('title').className = '';
-  if (!R.f.phone) wake(); else setTimeout(() => say('房間還是一樣安靜。'), 700);
+  if (!R.f.phone) wake(); else setTimeout(() => say('我還在這個房間裡。'), 700);
   startNight(); inv();
 }
 function fresh() { try { localStorage.removeItem(RK); localStorage.removeItem(PK); sessionStorage.clear(); sessionStorage.setItem('pp-go', '1'); } catch(e) {} location.reload(); }
