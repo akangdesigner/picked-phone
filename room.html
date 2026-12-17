@@ -83,6 +83,8 @@ body.cam #ph{display:none}
 .lockbox{background:linear-gradient(160deg,#4a2c1c,#2b180e);border:2px solid #6b4128;border-radius:10px;padding:22px 20px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.7);transition:transform .6s}
 .lockbox.open{transform:scale(1.05);box-shadow:0 0 40px rgba(255,200,120,.4)}
 .lb-t{font-size:15px;color:#e8d3b0;letter-spacing:.2em;margin-bottom:14px}
+.lid{margin:-6px -4px 16px;padding:16px 10px;border-radius:6px;background:repeating-linear-gradient(90deg,rgba(0,0,0,.08) 0 3px,transparent 3px 9px),linear-gradient(180deg,#8a5634,#5e3820);border:1px solid #2a160b;box-shadow:inset 0 2px 6px rgba(0,0,0,.5)}
+.lid span{font-family:"Kaiti TC","BiauKai",serif;font-size:21px;font-weight:700;letter-spacing:.35em;color:#1c0c04;text-shadow:0 1px 0 rgba(255,220,180,.25),0 -1px 0 rgba(0,0,0,.6)}
 .wheels{display:flex;gap:10px;justify-content:center}
 .wh{display:flex;flex-direction:column;align-items:center;background:#1a0f08;border-radius:6px;padding:4px 0;width:52px}
 .wh button{background:none;border:0;color:#b89772;font-size:16px;padding:8px 14px}
@@ -282,7 +284,7 @@ function act(h) {
 function boxLock() {
   const v = R.f.wheel || [0, 0, 0, 0];
   hideSay(); const o = $('ov'); o.className = 'on';
-  o.innerHTML = `<div class="lockbox"><div class="lb-t">盒蓋上刻著一行小字：<br>「阿妹的生日」</div><div class="wheels">${v.map((n, i) => `<div class="wh" data-i="${i}"><button data-d="-1">▲</button><b>${n}</b><button data-d="1">▼</button></div>`).join('')}</div><div class="lb-h">四個轉輪，每一格是 0 到 9</div><button class="ovx">離開</button></div>`;
+  o.innerHTML = `<div class="lockbox"><div class="lid"><span>阿妹的生日</span></div><div class="wheels">${v.map((n, i) => `<div class="wh" data-i="${i}"><button data-d="-1">▲</button><b>${n}</b><button data-d="1">▼</button></div>`).join('')}</div><div class="lb-h">四個轉輪，每一格是 0 到 9</div><button class="ovx">離開</button></div>`;
   o.querySelectorAll('.wh button').forEach(b => b.onclick = () => {
     const i = +b.parentNode.dataset.i; v[i] = (v[i] + 10 - +b.dataset.d) % 10; b.parentNode.querySelector('b').textContent = v[i]; R.f.wheel = v; rsave();
     if (v.join('') === '0417') setTimeout(() => { R.f.box = 1; rsave(); inv(); setTimeout(sendYian, 6000); o.querySelector('.lockbox').classList.add('open'); setTimeout(showPhoto, 700); }, 250);
