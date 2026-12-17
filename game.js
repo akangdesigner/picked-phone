@@ -19,6 +19,7 @@ const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch
 
 /* ---------- 圖示 ---------- */
 const IC = {
+tor:'<svg viewBox="0 0 60 60"><rect width="60" height="60" fill="#2c2c2e"/><path d="M22 12h16v6l-4 8v20a4 4 0 0 1-8 0V26l-4-8z" fill="#fff"/><rect x="22" y="12" width="16" height="4" fill="#ffd60a"/><circle cx="30" cy="33" r="2.2" fill="#2c2c2e"/></svg>',
 msg:'<svg viewBox="0 0 60 60"><rect width="60" height="60" fill="#34c759"/><path d="M30 15c-9.4 0-17 6.3-17 14 0 4.3 2.4 8.2 6.2 10.8L18 46l7-3.4c1.6.4 3.3.6 5 .6 9.4 0 17-6.3 17-14S39.4 15 30 15z" fill="#fff"/></svg>',
 pho:'<svg viewBox="0 0 60 60"><rect width="60" height="60" fill="#ffb340"/><rect x="11" y="15" width="38" height="30" rx="4" fill="#fff"/><path d="M14 42l10-12 7 8 5-5 10 9z" fill="#4a90d9"/><circle cx="39" cy="23" r="3.5" fill="#ffb340"/></svg>',
 map:'<svg viewBox="0 0 60 60"><rect width="60" height="60" fill="#e8f0e3"/><path d="M0 40L60 20M20 0l10 60" stroke="#fff" stroke-width="6"/><path d="M38 14c-5 0-9 4-9 9 0 7 9 15 9 15s9-8 9-15c0-5-4-9-9-9z" fill="#ff3b30"/><circle cx="38" cy="23" r="3.5" fill="#fff"/></svg>',
@@ -287,7 +288,8 @@ function pushLive(x) {
 
 /* ---------- 主畫面 ---------- */
 const APPS = [['chat','LINE','chat'],['pho','相簿','photos'],['map','地圖','map'],['not','備忘錄','notes'],['tem','求籤','temple'],['cal','行事曆','cal'],['wea','天氣','wea'],['set','設定','settings']];
-const DOCK = [['phn','電話','phone'],['msg','訊息','msgs'],['pho','相簿','photos'],['cam','相機','cam']];
+let torchTog = null;
+const DOCK = [['phn','電話','phone'],['msg','訊息','msgs'],IN_ROOM ? ['tor','手電筒','torch'] : ['pho','相簿','photos'],['cam','相機','cam']];
 const UNREAD = {mom:3, grp:12, kai:3, yun:4, cls:37};
 function badgeOf(o) {
   if (o === 'chat') return CHATS.filter(t => t.unread !== 0 && !t.muted).reduce((n, t) => n + (UNREAD[t.id] || 1), 0);
@@ -310,6 +312,7 @@ function renderHome() {
 }
 function open(o, name) {
   if (IN_ROOM && o === 'cam') { toRoom({a:'cam'}); return; }
+  if (o === 'torch') { if (torchTog) torchTog(); return; }
   if (!o) { blank(name); return; }
   remember(o);
   if (o === 'chat' || o === 'msgs') { renderList(o === 'msgs' ? 'sms' : 'chat'); go(o === 'msgs' ? 'msgs' : 'chatapp'); return; }
@@ -993,6 +996,7 @@ if (IN_ROOM) {
   let torch = false;
   const setT = on => { torch = on; $('cct').classList.toggle('on', on); document.querySelector('.lkbtn.l').classList.toggle('on', on); };
   const tog = () => { setT(!torch); toRoom({a:'torch', on: torch}); };
+  torchTog = tog;
   document.addEventListener('click', e => { if (!cc.classList.contains('show') && e.clientY < 44 && e.clientX > $('ph').clientWidth * 0.55) { e.stopPropagation(); e.preventDefault(); cc.classList.add('show'); } }, true);
   cc.onclick = e => { if (e.target === cc || e.target.classList.contains('ccx')) cc.classList.remove('show'); };
   $('cct').onclick = () => { tog(); cc.classList.remove('show'); };
