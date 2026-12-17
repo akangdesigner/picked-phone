@@ -343,9 +343,9 @@ function pickFlower() {
   say('花莖是濕的，像剛從溪裡撈上來。');
   setTimeout(() => {
     hideSay(); const o = $('ov'); o.className = 'on';
-    o.innerHTML = `<div class="shot"><img src="img/holdflower.jpg" alt=""><div class="sfl"></div></div><p class="itxt" id="stx">口袋裡的手機亮了。<br>「喀嚓」。</p>`;
+    o.innerHTML = `<div class="shot"><img src="img/holdflower.jpg" alt=""><div class="sfl"></div></div><p class="itxt" id="stx">口袋裡的手機亮了一下。</p>`;
     const sh = o.querySelector('.shot'); requestAnimationFrame(() => sh.classList.add('snap'));
-    setTimeout(() => { $('stx').innerHTML = '是前鏡頭。照片裡的人拿著紅花。<br>……是我。'; }, 2200);
+    setTimeout(() => { $('stx').innerHTML = '……我什麼都沒按啊。'; }, 2200);
     setTimeout(() => { closeOv(); bad('flower'); }, 5200);
   }, 1800);
 }
