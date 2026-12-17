@@ -575,10 +575,40 @@ const TALK = {
         off1: [['這誰啊','阿凱']], off2: [['不要亂','阿凱'],'SYS:阿凱已將你移出群組']},
   unk: {steps: [['你終於回了。','手機你先別丟。'], ['你叫什麼名字？'], ['……好。','相簿第一張，你看過了嗎'], ['3:33 再說。']], silentOff: 1}
 };
+// 問陌生號碼要提示：第一次講一半，第二次講明白，再問就不耐煩
+const HINTQ = /怎麼辦|卡住|卡關|下一步|提示|要幹嘛|幹嘛|要做什麼|做什麼|怎麼做|幫我|幫幫|救|不知道|然後呢|接下來|help|hint/i;
+const UHINT = {
+  s1: ['她最後去的地方，照片裡有。', '相簿最後那張。12/12 深夜。拿去地圖找。'],
+  s2: ['上鎖的那個資料夾。答案在她求到的籤裡。', '第十二籤。每一句的第一個字。'],
+  s3: ['隱藏的照片，最後一張你看仔細了嗎。', '「已隱藏」最後一張。昨天 23:51。看清楚那是誰。'],
+  box: ['桌上那個木盒。有人每年都記得一個日子。', '備忘錄，〈阿嬤說的〉。'],
+  back: ['那張照片，你只看了一面。', '把照片翻過來。'],
+  news: ['窗戶上糊的報紙，你讀過了嗎。', '鏡子那面牆。窗戶。'],
+  wait: ['等。', '什麼都不用做。等。'],
+  yian: ['有人傳訊息給你了吧。', '不要回她。'],
+  wip: ['還沒到。', '還沒到。']
+};
+function hintKey() {
+  const r = roomR(), f = r.f || {}, n = r.night || 1;
+  if (n === 1) return ['s1', 's1', 's2', 's3'][S.stage] || 's3';
+  if (n === 2) return !f.box ? 'box' : !f.back ? 'back' : !f.news ? 'news' : !f.yian ? 'wait' : 'yian';
+  return 'wip';
+}
+function hintReply() {
+  const k = hintKey(), h = S.hint && S.hint.k === k ? S.hint : (S.hint = {k, n: 0});
+  const out = h.n === 0 ? ['……', UHINT[k][0]] : h.n === 1 ? [UHINT[k][1]] : ['我說過了。', UHINT[k][1]];
+  h.n++; save(); return out;
+}
 const convOf = (src, t) => S.conv[src + ':' + t.id] = S.conv[src + ':' + t.id] || {n: 0, off: 0, done: 0};
 function pickReply(src, t, v) {
-  const T = TALK[t.id], c = convOf(src, t); if (!T || c.done) return null;
+  const T = TALK[t.id], c = convOf(src, t); if (!T) return null;
   let out;
+  if (t.id === 'unk' && IN_ROOM && HINTQ.test(v)) {
+    if (c.n === 0) { c.n = 1; save(); return T.steps[0].concat(hintReply()); }
+    if (c.n === 2) return ['先告訴我，你叫什麼名字。'];
+    return hintReply();
+  }
+  if (c.done) return null;
   // 陌生號碼問完名字：下一句不管寫什麼都當成名字（阿嬤的方法：替身要交出名字）
   if (t.id === 'unk' && c.n === 2) { S.name = v.replace(/[^\p{L}\p{N}]/gu, '').slice(0, 8) || v.slice(0, 8); out = T.steps[c.n++]; save(); return out; }
   if (!REL.test(v)) {
