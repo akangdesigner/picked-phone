@@ -195,7 +195,7 @@ const WALLS = [
       {x:50,y:62,r:90,t:'門從外面鎖住了。<br>門縫外很安靜，安靜得像有人貼在上面聽。'},
       {x:50,y:40,r:45,t:'紅色的「囍」字剪紙，邊角已經褪成粉色。<br>膠帶是新的。'},
       {x:75,y:45.6,r:40,act:'outlet',t:''}],
-    ghost:[{n:1,x:4,y:52,w:26,h:34}], scrawl:[{x:77,y:40,t:"不要回答",s:22}] },
+    ghost:[{n:1,x:4,y:52,w:26,h:34}], scrawl:[{x:77,y:33,t:"不要回答",s:22}] },
   { id:'mirror', hs:[
       {x:31.5,y:48.6,r:60,t:'鏡子裡有房間、有蠟燭、有窗戶。<br>沒有我。'},
       {x:75,y:38.5,r:80,t:'窗戶整片糊滿舊報紙。<br>其中一則被撕掉一半：「民國五十七年十二月十三日　溪洲……新娘……婚前夜……」<br>名字只剩「陳秀」兩個字。',act:'news'},
@@ -204,6 +204,8 @@ const WALLS = [
 ];
 let cur = 0, pan = 0, mode = '';
 const view = $('view');
+// 手電筒字的位置也能點：沒開手電筒只看得出有字
+WALLS.forEach(w => w.scrawl.forEach(c => w.hs.push({x:c.x, y:c.y, r:46, act:'scrawl', t:c.t.replace(/　/g, '')})));
 const els = WALLS.map((w, i) => {
   const d = document.createElement('div'); d.className = 'wall' + (i ? ' hide' : '');
   d.innerHTML = `<img class="bg" src="img/room/${w.id}.jpg" alt="">` +
@@ -271,6 +273,7 @@ function act(h) {
   }
   if (h.act === 'flower') return flowerView();
   if (h.act === 'rules') return rulesView();
+  if (h.act === 'scrawl') return say(mode === 'torch' ? `牆上用紅色的東西寫著：<br>「${h.t}」` : '牆上好像有字……<br>太暗了，看不清楚。');
   if (h.act === 'box') return R.f.box ? showPhoto() : boxLock();
   if (h.act === 'news') { R.f.news = 1; rsave(); check(); }
   say(h.t);
