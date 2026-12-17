@@ -382,7 +382,9 @@ function drawView() {
   $('stage').innerHTML = p.paper ? `<div class="paper">${RULES}</div>` : `<div style="width:100%;aspect-ratio:3/4">${pic(p.id,'sim')}</div>`;
   zoom = 1; tx = 0; ty = 0;
   $('vtitle').innerHTML = esc(p.d.split(' ')[0]) + '<br><small style="color:#888">' + esc(p.d.split(' ').slice(1).join(' ')) + '</small>';
-  $('vinfo').innerHTML = `<b>${esc(p.d)}</b><span>📍 ${esc(p.loc)}</span>${p.dev?`<span>${esc(p.dev)}</span>`:''}`;
+  const pk = p.loc && Object.keys(PLACES).find(k => p.loc.includes(k));
+  $('vinfo').innerHTML = `<b>${esc(p.d)}</b>${p.loc ? (pk ? `<button class="vloc" id="vloc">📍 ${esc(p.loc)}<small>在地圖中顯示 ›</small></button>` : `<span>📍 ${esc(p.loc)}</span>`) : ''}${p.dev?`<span>${esc(p.dev)}</span>`:''}`;
+  if (pk) $('vloc').onclick = e => { e.stopPropagation(); open('map'); search(pk); };
   if (p.id === 'tmp') { S.read.sawTemple = 1; save(); }
   if (p.id === 'h7' && IN_ROOM) setTimeout(() => toRoom({a:'seenme'}), 2500);
 }
@@ -677,8 +679,10 @@ function showTL() {
   const days = Object.keys(TL);
   $('sheet').innerHTML = `<div class="grab"></div><b style="font-size:18px">時間軸</b><div style="color:#999;font-size:13px;margin-bottom:8px">她的位置紀錄</div>
     <div class="days">${days.map(d => `<button data-d="${d}" class="${d===S.tl?'on':''}">${d}</button>`).join('')}</div>
-    <ul class="tl">${TL[S.tl].map(r => `<li><time>${r[0]}</time><span class="${r[2]?'off':''}">${r[2]?'⚠︎ ':'📍 '}${r[1]}</span></li>`).join('')}</ul>`;
+    <ul class="tl">${TL[S.tl].map(r => `<li${r[2]?' class="offr"':''}><time>${r[0]}</time><span class="${r[2]?'off':''}">${r[2]?'⚠︎ ':'📍 '}${r[1]}</span></li>`).join('')}</ul><div class="tloff" id="tloff"></div>`;
   $('sheet').querySelectorAll('[data-d]').forEach(b => b.onclick = () => { S.tl = b.dataset.d; save(); showTL(); });
+  const off = $('sheet').querySelector('.offr');
+  if (off) off.onclick = () => { $('tloff').innerHTML = '22:10 之後，她把定位關掉了。之後去了哪裡，這裡沒有紀錄。<br>不過照片拍下來的時候，通常會記下位置。'; };
 }
 function search(q) {
   if (!q) return;
