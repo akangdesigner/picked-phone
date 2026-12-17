@@ -279,7 +279,7 @@ function act(h) {
 function boxLock() {
   const v = R.f.wheel || [0, 0, 0, 0];
   hideSay(); const o = $('ov'); o.className = 'on';
-  o.innerHTML = `<div class="lockbox"><div class="lb-t">木盒的鎖</div><div class="wheels">${v.map((n, i) => `<div class="wh" data-i="${i}"><button data-d="-1">▲</button><b>${n}</b><button data-d="1">▼</button></div>`).join('')}</div><div class="lb-h">四個轉輪，每一格是 0 到 9</div><button class="ovx">離開</button></div>`;
+  o.innerHTML = `<div class="lockbox"><div class="lb-t">盒蓋上刻著一行小字：<br>「阿妹的生日」</div><div class="wheels">${v.map((n, i) => `<div class="wh" data-i="${i}"><button data-d="-1">▲</button><b>${n}</b><button data-d="1">▼</button></div>`).join('')}</div><div class="lb-h">四個轉輪，每一格是 0 到 9</div><button class="ovx">離開</button></div>`;
   o.querySelectorAll('.wh button').forEach(b => b.onclick = () => {
     const i = +b.parentNode.dataset.i; v[i] = (v[i] + 10 - +b.dataset.d) % 10; b.parentNode.querySelector('b').textContent = v[i]; R.f.wheel = v; rsave();
     if (v.join('') === '0417') setTimeout(() => { R.f.box = 1; rsave(); inv(); setTimeout(sendYian, 6000); o.querySelector('.lockbox').classList.add('open'); setTimeout(showPhoto, 700); }, 250);
