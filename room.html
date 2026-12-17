@@ -383,7 +383,7 @@ function wake() {
 let endT = null, vmT = null;
 function check() {
   if (R.f.linked && !R.f.vm && !vmT) vmT = setTimeout(() => {
-    R.f.vm = 1; rsave(); say('桌上的時鐘，秒針往前走了一格。');
+    R.f.vm = 1; rsave(); say('桌上的時鐘好像動了。');
     phf.contentWindow.postMessage({pp:1, a:'vm'}, '*');
   }, 4500);
   if (R.f.ysent && !endT) endT = setTimeout(() => beat(['怡安沒有再傳訊息來。', '桌上的時鐘，又停在三點三十三分。'], () => {
