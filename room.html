@@ -273,7 +273,7 @@ function act(h) {
   }
   if (h.act === 'flower') return flowerView();
   if (h.act === 'rules') return rulesView();
-  if (h.act === 'scrawl') return say(mode === 'torch' ? `牆上用紅色的東西寫著：<br>「${h.t}」` : '牆上好像有字……<br>太暗了，看不清楚。');
+  if (h.act === 'scrawl') return say(mode === 'torch' ? `牆上用紅色的東西寫著：<br>「${h.t}」` : '牆上好像寫了字……<br>太暗了。要是有光就好了。');
   if (h.act === 'box') return R.f.box ? showPhoto() : boxLock();
   if (h.act === 'news') { R.f.news = 1; rsave(); check(); }
   say(h.t);
