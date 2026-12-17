@@ -70,7 +70,7 @@ function scene(kind, fig) {
 }
 
 const PHOTOS = [
-  IN_ROOM ? {id:'rules', d:'今天 03:14', loc:'', dev:'相機・閃光燈'} : {id:'rules', paper:1, d:'11月18日 週三 23:47', loc:'未知地點', dev:'語晴的手機・相機'},
+  IN_ROOM ? {id:'rules', d:'今天 ' + (S.read.rulesAt || ''), loc:'', dev:'相機・閃光燈'} : {id:'rules', paper:1, d:'11月18日 週三 23:47', loc:'未知地點', dev:'語晴的手機・相機'},
   {id:'cat', k:'cat', d:'11月16日 週一 21:03', loc:'宿舍', dev:'小饅頭'},
   {id:'ama', k:'home', d:'10月4日 週日 19:12', loc:'溪洲・阿嬤家', dev:'阿嬤秀琴 80 歲生日快樂 🎂'},
   {id:'sch', k:'school', d:'12月11日 週五 13:10', loc:'學校・文學院', dev:''},
@@ -78,6 +78,8 @@ const PHOTOS = [
   {id:'mk2', k:'market', d:'12月12日 週六 21:44', loc:'東門夜市', dev:''},
   {id:'tmp', k:'temple', d:'12月12日 週六 23:58', loc:'清溪宮', dev:'夜間模式・3 秒'}
 ];
+const ROOM_RULES = PHOTOS[0];
+if (IN_ROOM && !S.read.rules) PHOTOS.shift(); // 密室：要自己拍下床後面那張紙，相簿才會有
 const HIDDEN = [
   {id:'h1', k:'street', fig:0, d:'11月19日 週四 22:10', loc:'溪洲路'},
   {id:'h2', k:'dorm', fig:1, d:'11月20日 週五 23:02', loc:'宿舍'},
@@ -332,7 +334,7 @@ function renderPhotos() {
   else {
     body.innerHTML = `<div class="albums">
       <button data-a="all"><div class="cv">${thumb(PHOTOS.find(p => p.id === 'tmp'))}</div>最近項目<small>${PHOTOS.length}</small></button>
-      <button data-a="fav"><div class="cv">${thumb(PHOTOS[1])}</div>喜好項目<small>1</small></button>
+      <button data-a="fav"><div class="cv">${thumb(PHOTOS.find(p => p.id === 'cat'))}</div>喜好項目<small>1</small></button>
       <button data-a="shot"><div class="cv" style="color:#555">沒有項目</div>截圖<small>0</small></button>
       <button data-a="hid"><div class="cv" style="font-size:34px">🔒</div>已隱藏<small>${S.stage>=3?HIDDEN.length:'已上鎖'}</small></button></div>`;
     body.querySelectorAll('[data-a]').forEach(b => b.onclick = () => album(b.dataset.a));
@@ -360,7 +362,7 @@ function album(a) {
     });
     return;
   }
-  const list = a === 'hid' ? HIDDEN : a === 'fav' ? [PHOTOS[1]] : a === 'shot' ? [] : PHOTOS;
+  const list = a === 'hid' ? HIDDEN : a === 'fav' ? [PHOTOS.find(p => p.id === 'cat')] : a === 'shot' ? [] : PHOTOS;
   s.innerHTML = back + `<div class="body">${list.length ? gridHTML(list) : '<div class="empty">沒有項目</div>'}</div>`;
   $('pback').onclick = renderPhotos; bindGrid(s, list);
 }
@@ -1003,6 +1005,7 @@ if (IN_ROOM) {
     const m = e.data; if (!m || !m.pp) return;
     if (m.a === 'torch') setT(m.on);
     if (m.a === 'power') powerOn();
+    if (m.a === 'shot' && m.k === 'rules' && !S.read.rules) { const d = new Date(); S.read.rules = 1; S.read.rulesAt = pad2(d.getHours()) + ':' + pad2(d.getMinutes()); ROOM_RULES.d = '今天 ' + S.read.rulesAt; PHOTOS.unshift(ROOM_RULES); save(); }
     if (m.a === 'yian') { // 第一晚：怡安叫你的全名
       const th = CHATS.find(t => t.id === 'yian'); if (th.msgs.length) return;
       const d = new Date(), hm = pad2(d.getHours()) + ':' + pad2(d.getMinutes()), nm = S.name || '撿到手機的人';
