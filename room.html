@@ -190,7 +190,7 @@ const WALLS = [
       {x:48.6,y:58,r:45,act:'flower',t:''},
       {x:71,y:65,r:50,act:'box',t:''},
       {x:50,y:87,r:70,t:'抽屜卡住了，拉不開。裡面有東西滑動的聲音。'}],
-    ghost:[{n:2,x:8,y:44,w:30,h:40}], scrawl:[{x:22,y:30,t:'阿妹出世彼日',s:15}] },
+    ghost:[{n:2,x:8,y:44,w:30,h:40}], scrawl:[{x:22,y:30,t:'阿妹的飯　不要忘記',s:15}] },
   { id:'door', hs:[
       {x:50,y:62,r:90,t:'門從外面鎖住了。<br>門縫外很安靜，安靜得像有人貼在上面聽。'},
       {x:50,y:40,r:45,t:'紅色的「囍」字剪紙，邊角已經褪成粉色。<br>膠帶是新的。'},
@@ -336,10 +336,18 @@ function rulesView() {
   x.onclick = () => { closeOv(); if (!R.f.rules) { R.f.rules = 1; rsave(); say('紙的邊角翹起來，膠帶還是濕的。<br>像是剛剛才有人貼上去。'); } };
 }
 function flowerView() {
-  hideSay(); const o = $('ov'); o.className = 'on';
-  o.innerHTML = `<img class="item photo" src="img/flower.jpg" alt=""><p class="itxt">一朵紅花插在瓶子裡。<br>花瓣上的水珠，一直沒有乾。</p><div class="ovb"><button class="ovx" data-f="1">拿起來</button><button class="ovx sub" data-f="0">放著</button></div>`;
-  const ob = o.querySelector('.ovb'); ob.style.pointerEvents = 'none'; setTimeout(() => ob.style.pointerEvents = '', 500);
-  o.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { closeOv(); if (b.dataset.f === '1') bad('flower'); });
+  say('一朵紅花插在瓶子裡。<br>花瓣上的水珠，一直沒有乾。', [['拿起來', pickFlower], ['放著', () => {}]]);
+}
+// 拿起紅花：手機自己拍了一張你拿著紅花的照片
+function pickFlower() {
+  say('花莖是濕的，像剛從溪裡撈上來。');
+  setTimeout(() => {
+    hideSay(); const o = $('ov'); o.className = 'on';
+    o.innerHTML = `<div class="shot"><img src="img/holdflower.jpg" alt=""><div class="sfl"></div></div><p class="itxt" id="stx">口袋裡的手機亮了。<br>「喀嚓」。</p>`;
+    const sh = o.querySelector('.shot'); requestAnimationFrame(() => sh.classList.add('snap'));
+    setTimeout(() => { $('stx').innerHTML = '是前鏡頭。照片裡的人拿著紅花。<br>……是我。'; }, 2200);
+    setTimeout(() => { closeOv(); bad('flower'); }, 5200);
+  }, 1800);
 }
 if (!R.f.phone) document.body.classList.add('nophone');
 function wake() {
@@ -364,7 +372,7 @@ function nightEnd(lines, name, wip) {
 // 壞結局
 const BAD = {
   yian: ['你回覆了她。', '訊息旁邊的「已讀」，一直沒有出現。<br>可是房間裡，有人在你耳邊，輕輕說了一聲：「好。」'],
-  flower: ['你把花拿了起來。', '花莖是濕的，像剛從溪裡撈上來。<br>手機震了一下。你的 LINE 頭像，變成一個拿著紅花的人。']
+  flower: ['你拿起了紅花。', '手上拿紅花的人，說的話都是假的。<br>從現在開始，沒有人會相信你了。']
 };
 function bad(k) {
   const o = $('bad'); o.className = 'on';
