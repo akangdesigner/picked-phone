@@ -70,7 +70,7 @@ function scene(kind, fig) {
 }
 
 const PHOTOS = [
-  {id:'rules', paper:1, d:'11月18日 週三 23:47', loc:'未知地點', dev:'語晴的手機・相機'},
+  IN_ROOM ? {id:'rules', d:'今天 03:14', loc:'', dev:'相機・閃光燈'} : {id:'rules', paper:1, d:'11月18日 週三 23:47', loc:'未知地點', dev:'語晴的手機・相機'},
   {id:'cat', k:'cat', d:'11月16日 週一 21:03', loc:'宿舍', dev:'小饅頭'},
   {id:'ama', k:'home', d:'10月4日 週日 19:12', loc:'溪洲・阿嬤家', dev:'阿嬤秀琴 80 歲生日快樂 🎂'},
   {id:'sch', k:'school', d:'12月11日 週五 13:10', loc:'學校・文學院', dev:''},
