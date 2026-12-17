@@ -129,8 +129,7 @@ const SMS = [
 ];
 const LIVE = [ // 解鎖後陸續進來的訊息
   {t:25, src:'chat', th:'yun', m:'語晴？？你開機了嗎', when:s=>s>=1},
-  {t:70, src:'sms', th:'unk', m:IN_ROOM ? '床後面牆上那張紙，你看過了嗎' : '相簿第一張，你看過了嗎', when:s=>s>=1},
-  {t:20, src:'sms', th:'unk', m:'她那天晚上求了一首籤。', when:s=>s>=2, key:'s2'}
+  {t:70, src:'sms', th:'unk', m:IN_ROOM ? '床後面牆上那張紙，你看過了嗎' : '相簿第一張，你看過了嗎', when:s=>s>=1}
 ];
 CHATS.push({id:'yian', n:'怡安', av:'<img class="avi" src="img/av_g4.jpg" alt="">', c:'#6b7a8a', ghost:1, msgs:[]});
 const listOf = src => (src === 'sms' ? SMS : CHATS).filter(t => !t.ghost || t.msgs.length);
@@ -690,7 +689,7 @@ function search(q) {
   const key = Object.keys(PLACES).find(k => q.includes(k) || k.includes(q) && q.length >= 2 || (k === '清溪宮' && /清溪/.test(q)));
   if (!key) { $('sheet').innerHTML = `<div class="grab"></div><div class="empty" style="padding:24px">找不到「${esc(q)}」<br><small>試試其他地點名稱</small></div><button class="btn ghost" id="tlb" style="width:100%">回到時間軸</button>`; $('tlb').onclick = () => { mapPin = null; showTL(); }; return; }
   mapPin = key;
-  if (key === '清溪宮' && S.stage === 1) { S.stage = 2; save(); setTimeout(() => pushLive(LIVE[2]), 2500); setTimeout(() => banner(IC.tem, '求籤', '已同步 1 則籤詩紀錄（清溪宮）', () => open('temple')), 9000); }
+  if (key === '清溪宮' && S.stage === 1) { S.stage = 2; save(); setTimeout(() => banner(IC.tem, '求籤', '已同步 1 則籤詩紀錄（清溪宮）', () => open('temple')), 9000); }
   renderMap();
 }
 function showPlace(k) {
