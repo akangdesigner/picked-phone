@@ -145,7 +145,7 @@ const PLACES = {
   '宿舍':{x:28,y:62,t:'宿舍',s:'學生宿舍・她常待的地方'},
   '學校':{x:52,y:40,t:'學校・文學院',s:'她修課的大樓'},
   '東門夜市':{x:66,y:68,t:'東門夜市',s:'夜市・最後的定位紀錄在這裡'},
-  '清溪宮':{x:80,y:20,t:'清溪宮',s:'寺廟・溪洲路底，溪邊'}
+  '清溪宮':{x:80,y:30,t:'清溪宮',s:'寺廟・溪洲路底，溪邊'}
 };
 
 /* ---------- 求籤 ---------- */
@@ -308,7 +308,7 @@ function renderHome() {
     ${APPS.map(appBtn).join('')}`;
   $('dock').innerHTML = DOCK.map(appBtn).join('');
   document.querySelectorAll('#home .app').forEach(b => b.onclick = () => open(b.dataset.o, b.dataset.n));
-  $('wgp').onclick = () => { ptab = 'lib'; renderPhotos(); go('photos'); viewer(PHOTOS, 1); };
+  $('wgp').onclick = () => { ptab = 'lib'; renderPhotos(); go('photos'); viewer(PHOTOS, PHOTOS.findIndex(p => p.id === 'cat')); };
 }
 function open(o, name) {
   if (IN_ROOM && o === 'cam') { toRoom({a:'cam'}); return; }
