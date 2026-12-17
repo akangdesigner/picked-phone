@@ -520,3 +520,9 @@ body.inroom #sb{cursor:pointer}
 .ccx{text-align:center;color:rgba(255,255,255,.5);font-size:12px;margin-top:24px}
 .lkbtn.on{background:#fff}
 .chat.s-sms .row-b{max-width:76%}.chat.s-sms .m{max-width:100%}
+
+/* 密室：沒電的畫面（照 iOS）、開機 */
+.dead{position:absolute;inset:0;z-index:80;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .6s}
+.dead.out{opacity:0}
+.dead .boot{width:26px;height:26px;border-radius:50%;border:3px solid rgba(255,255,255,.15);border-top-color:#fff;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}

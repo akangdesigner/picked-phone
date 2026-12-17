@@ -214,7 +214,24 @@ function tick() {
 tick(); setInterval(tick, 5000);
 let bat = 23;
 function drawBat() { $('pct').textContent = bat + '%'; $('bfill').style.width = bat + '%'; if (bat <= 10) { $('bfill').style.background = '#ff3b30'; $('dim').style.opacity = .22; } }
-drawBat(); setInterval(() => { if (bat > 5) { bat--; drawBat(); } }, 50000);
+// 密室：一開始沒電，插上充電線之後從 3% 慢慢充
+const roomR = () => { try { return JSON.parse(localStorage.getItem('picked-room-v1') || '{}'); } catch(e) { return {}; } };
+let charging = IN_ROOM && !!(roomR().f || {}).charged;
+if (IN_ROOM) bat = charging ? (S.bat || 3) : 1;
+function drawBat2() { drawBat(); if (charging) { $('bfill').style.background = '#34c759'; $('dim').style.opacity = 0; } }
+drawBat2(); setInterval(() => { if (charging) { if (bat < 100) { bat++; S.bat = bat; save(); drawBat2(); } } else if (bat > 5 && !IN_ROOM) { bat--; drawBat(); } }, 40000);
+function deadScreen() {
+  const d = document.createElement('div'); d.className = 'dead'; d.id = 'dead';
+  d.innerHTML = `<svg viewBox="0 0 120 60" width="120"><rect x="2" y="8" width="100" height="44" rx="9" fill="none" stroke="#ff3b30" stroke-width="4"/><rect x="106" y="22" width="8" height="16" rx="3" fill="#ff3b30"/><rect x="9" y="15" width="7" height="30" rx="3" fill="#ff3b30"/></svg><svg viewBox="0 0 40 80" width="22" style="margin-top:26px"><rect x="12" y="0" width="16" height="22" rx="3" fill="#8e8e93"/><path d="M20 22v58" stroke="#8e8e93" stroke-width="5" fill="none"/></svg>`;
+  $('ph').appendChild(d);
+}
+function powerOn() {
+  charging = true; bat = 3; S.bat = 3; save();
+  const d = $('dead'); if (!d) return;
+  d.innerHTML = '<div class="boot"></div>';
+  setTimeout(() => { d.classList.add('out'); setTimeout(() => d.remove(), 600); drawBat2(); if (S.stage === 0 && !S.read.intro) setTimeout(introCall, 2500); }, 3200);
+}
+if (IN_ROOM && !charging) deadScreen();
 
 /* ---------- 鎖定畫面 ---------- */
 function renderLockNts() {
@@ -949,7 +966,7 @@ if (IN_ROOM) {
   addEventListener('message', e => {
     const m = e.data; if (!m || !m.pp) return;
     if (m.a === 'torch') setT(m.on);
-    if (m.a === 'pickup' && S.stage === 0 && !S.read.intro) setTimeout(introCall, 600);
+    if (m.a === 'power') powerOn();
     if (m.a === 'yian') { // 第一晚：怡安叫你的全名
       const th = CHATS.find(t => t.id === 'yian'); if (th.msgs.length) return;
       const d = new Date(), hm = pad2(d.getHours()) + ':' + pad2(d.getMinutes()), nm = S.name || '撿到手機的人';
