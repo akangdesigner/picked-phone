@@ -51,7 +51,7 @@ body.hold #case{transform:none}
 #case iframe{position:absolute;left:4.6%;top:2.4%;width:89.3%;height:94.7%;border:0;border-radius:11%/5.2%;background:#000;display:block}
 #down{position:absolute;top:calc(10px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);font-size:12px;color:rgba(255,255,255,.55);letter-spacing:.1em;opacity:0;transition:opacity .4s;cursor:pointer}
 body.hold #down{opacity:1}
-#tind{position:fixed;left:16px;top:calc(16px + env(safe-area-inset-top));z-index:8;padding:6px 10px;border-radius:14px;background:rgba(255,255,255,.12);font-size:12px;display:none;cursor:pointer}
+#tind{position:fixed;left:64px;top:calc(20px + env(safe-area-inset-top));z-index:8;padding:6px 10px;border-radius:14px;background:rgba(255,255,255,.12);font-size:12px;display:none;cursor:pointer}
 body.torch #tind{display:block}
 /* 相機取景 */
 #cam{position:fixed;inset:0;pointer-events:none;display:none;z-index:4}
@@ -112,6 +112,26 @@ body.nophone #ph{display:none}
 #inv.on{display:flex}#inv img{width:80%}
 body.flick #view{animation:flk .9s}
 @keyframes flk{0%,100%{filter:none}15%{filter:brightness(1.8)}30%{filter:brightness(.3)}45%{filter:brightness(1.4)}60%{filter:brightness(.6)}}
+#mbtn{position:fixed;left:14px;top:calc(14px + env(safe-area-inset-top));width:40px;height:40px;border-radius:50%;background:rgba(0,0,0,.4);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;z-index:9;cursor:pointer}
+#mbtn i{width:16px;height:2px;background:rgba(255,255,255,.75);border-radius:1px}
+body.hold #mbtn,body.cam #mbtn{display:none}
+#title,#menu{position:fixed;inset:0;z-index:50;display:none;flex-direction:column;align-items:center;justify-content:center;padding:24px}
+#title.on,#menu.on{display:flex}
+#title{background:radial-gradient(ellipse at 50% 40%,rgba(60,8,8,.75),rgba(0,0,0,.95)),url(img/room/bed.jpg) center/cover;justify-content:space-between;padding:22vh 24px 14vh}
+.tt{text-align:center}.tt h1{font-family:"Noto Serif TC","Songti TC",serif;font-size:36px;letter-spacing:.3em;color:#e9d2c2;font-weight:700;text-shadow:0 0 20px rgba(180,20,20,.5)}
+.tt p{margin-top:16px;font-size:14px;color:#a88;letter-spacing:.1em}
+.tb{display:flex;flex-direction:column;gap:12px;width:min(280px,80vw)}
+.tb button,.mp>button{padding:13px;border-radius:12px;border:1px solid rgba(255,255,255,.22);background:rgba(20,8,8,.6);color:#eee;font-size:15px;letter-spacing:.1em}
+.tb button small{display:block;font-size:11px;color:#a88;margin-top:3px;letter-spacing:0}
+#menu{background:rgba(0,0,0,.8);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.mp{width:min(320px,86vw);display:flex;flex-direction:column;gap:10px}
+.mp h4{text-align:center;font-size:17px;font-weight:500;letter-spacing:.2em;margin-bottom:6px}
+.mp .mh{font-size:12px;color:#999;text-align:center;line-height:1.7;margin-bottom:4px}
+.mp .sub{background:none;border-color:rgba(255,255,255,.12);color:#aaa}
+.mp .danger{border-color:#8e1b1b;color:#ff8a8a}
+.slot{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.05);color:#eee;text-align:left}
+.slot b{font-size:13px;font-weight:500;color:#c9a;white-space:nowrap}.slot span{font-size:14px;flex:1}.slot small{display:block;font-size:11px;color:#888}
+.slot:disabled{opacity:.35}
 </style>
 </head>
 <body>
@@ -128,6 +148,9 @@ body.flick #view{animation:flk .9s}
 <div id="flash"></div>
 <div id="say"></div>
 <div id="toast"></div>
+<div id="mbtn" aria-label="選單"><i></i><i></i><i></i></div>
+<div id="title"></div>
+<div id="menu"></div>
 <div id="inv"><img src="img/cable.png" alt="充電線"></div>
 <div id="ov"></div>
 <div id="nt"></div>
@@ -348,8 +371,72 @@ $('shut').onclick = () => {
   const ls = $('lastshot'); ls.style.backgroundImage = `url(img/room/${WALLS[cur].id}.jpg)`; ls.classList.add('has');
 };
 // 開場：只給一句，不給說明
-if (!R.f.phone) wake(); else setTimeout(() => say('房間還是一樣安靜。'), 700);
-startNight(); inv();
+/* ---------- 標題畫面、選單、存檔欄位 ---------- */
+const PK = 'picked-phone-v1', SK = 'picked-slots';
+const getJ = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch(e) { return null; } };
+const slots = () => getJ(SK) || [null, null, null];
+const STG = ['手機還沒解鎖', '找她最後去了哪', '那晚的籤詩', '隱藏的照片'];
+function label(r, ph) {
+  r = r || {night: 1, f: {}}; ph = ph || {};
+  if (r.night === 1) return '第一夜・' + (!r.f.phone ? '剛醒來' : !r.f.charged ? '找充電線' : STG[ph.stage || 0] || '');
+  return '第' + '一二三四'[r.night - 1] + '夜';
+}
+const hasSave = () => !!getJ(RK);
+let begun = false;
+function begin() {
+  if (begun) return; begun = true; $('title').className = '';
+  if (!R.f.phone) wake(); else setTimeout(() => say('房間還是一樣安靜。'), 700);
+  startNight(); inv();
+}
+function fresh() { try { localStorage.removeItem(RK); localStorage.removeItem(PK); sessionStorage.clear(); sessionStorage.setItem('pp-go', '1'); } catch(e) {} location.reload(); }
+function load(i) {
+  const sl = slots()[i]; if (!sl) return;
+  localStorage.setItem(RK, JSON.stringify(sl.room)); localStorage.setItem(PK, JSON.stringify(sl.phone));
+  sessionStorage.clear(); sessionStorage.setItem('pp-go', '1'); location.reload();
+}
+function slotList(mode) {
+  const ss = slots();
+  return ss.map((sl, i) => `<button class="slot" data-s="${i}" ${mode === 'load' && !sl ? 'disabled' : ''}><b>存檔 ${i + 1}</b><span>${sl ? sl.label + '<small>' + sl.at + '</small>' : '（空的）'}</span></button>`).join('');
+}
+function panel(html) { const m = $('menu'); m.className = 'on'; m.innerHTML = `<div class="mp">${html}</div>`; return m; }
+function closeMenu() { $('menu').className = ''; }
+function menuMain() {
+  const m = panel(`<h4>選單</h4><button data-m="back">繼續遊戲</button><button data-m="save">儲存進度</button><button data-m="load">讀取進度</button><button data-m="new">重新開始</button><button data-m="title">回到標題</button>`);
+  m.querySelectorAll('[data-m]').forEach(b => b.onclick = () => ({back: closeMenu, save: menuSave, load: () => menuLoad(menuMain), new: () => confirmNew(menuMain), title: () => { sessionStorage.removeItem('pp-go'); location.reload(); }})[b.dataset.m]());
+}
+function menuSave() {
+  const m = panel(`<h4>儲存進度</h4><p class="mh">選一個欄位，目前的進度會存進去</p>${slotList('save')}<button data-m="back" class="sub">返回</button>`);
+  m.querySelectorAll('[data-s]').forEach(b => b.onclick = () => {
+    const ss = slots(), r = getJ(RK) || R, ph = getJ(PK) || {}, d = new Date();
+    ss[+b.dataset.s] = {room: r, phone: ph, label: label(r, ph), at: `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`};
+    localStorage.setItem(SK, JSON.stringify(ss)); menuSave(); say('進度已儲存到存檔 ' + (+b.dataset.s + 1) + '。');
+  });
+  m.querySelector('[data-m=back]').onclick = menuMain;
+}
+function menuLoad(back) {
+  const m = panel(`<h4>讀取進度</h4><p class="mh">讀取後，目前沒存的進度會不見</p>${slotList('load')}<button data-m="back" class="sub">返回</button>`);
+  m.querySelectorAll('[data-s]').forEach(b => b.onclick = () => load(+b.dataset.s));
+  m.querySelector('[data-m=back]').onclick = back;
+}
+function confirmNew(back) {
+  if (!hasSave()) return fresh();
+  const m = panel(`<h4>重新開始？</h4><p class="mh">目前的進度會清掉，從醒來那一刻重新開始。<br>存檔欄位裡的進度不會被刪。</p><button data-m="yes" class="danger">重新開始</button><button data-m="back" class="sub">取消</button>`);
+  m.querySelector('[data-m=yes]').onclick = fresh; m.querySelector('[data-m=back]').onclick = back;
+}
+function titleScreen() {
+  const t = $('title'); t.className = 'on';
+  const anySlot = slots().some(Boolean);
+  t.innerHTML = `<div class="tt"><h1>撿到的手機</h1><p>醒來的時候，枕頭旁邊有一支不是你的手機。</p></div><div class="tb">
+    ${hasSave() ? `<button data-t="go">繼續遊戲<small>${label(R, getJ(PK))}</small></button>` : ''}
+    <button data-t="new">新遊戲</button>${anySlot ? '<button data-t="load">讀取進度</button>' : ''}</div>`;
+  t.querySelectorAll('[data-t]').forEach(b => b.onclick = () => {
+    if (b.dataset.t === 'go') begin();
+    if (b.dataset.t === 'new') confirmNew(() => { closeMenu(); });
+    if (b.dataset.t === 'load') menuLoad(closeMenu);
+  });
+}
+$('mbtn').onclick = menuMain;
+if (sessionStorage.getItem('pp-go')) begin(); else titleScreen();
 })();
 </script>
 </body>
