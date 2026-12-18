@@ -518,7 +518,7 @@ function bubble(m, t, cont) {
   if (m[0] === 'ts') return `<div class="ts">${csrc === 'sms' ? '<b>簡訊</b><br>' + esc(m[1] === '今天' ? '今天' : whenI(m[1], '')) : esc(m[1])}</div>`;
   const right = m[0][0] === 'r', st = m[0].includes('st'), line = csrc === 'chat';
   const time = m[2] ? `<span class="mt"${m[5] ? ` data-mid="${m[5]}"` : ''}>${readTxt(m, t)}${esc(m[2])}</span>` : '';
-  const body = st ? `<div class="stk">${m[1]}</div>` : `<div class="m ${right ? 'r' : 'l'}${cont ? '' : ' tail'}">${esc(m[1])}</div>`;
+  const body = m[0] === 'lp' ? `<div class="mpic"><img src="img/${esc(m[1])}" alt="" draggable="false"></div>` : st ? `<div class="stk">${m[1]}</div>` : `<div class="m ${right ? 'r' : 'l'}${cont ? '' : ' tail'}">${esc(m[1])}</div>`;
   if (right) return `<div class="row-r${cont ? ' cont' : ''}">${time}${body}</div>`;
   if (!line) return `<div class="row-l"><div class="row-b">${body}${time}</div></div>`;
   const XAV = {'陳品妤':{av:AV.pin,c:'#ccc'}, '班代 柏翰':{av:AV.bo,c:'#ccc'}};
@@ -1049,7 +1049,8 @@ if (IN_ROOM) {
 // 怡安：叫「正雄」，說要幫你開門，只要你回一個「好」
 function yianPush(text) {
   const th = CHATS.find(t => t.id === 'yian'), d = new Date(), hm = pad2(d.getHours()) + ':' + pad2(d.getMinutes());
-  ensureToday(th, 'chat'); const m = ['l', text, hm]; pushMsg('chat', th, m);
+  const pic = text.startsWith('PIC:'); if (pic) text = text.slice(4);
+  ensureToday(th, 'chat'); const m = [pic ? 'lp' : 'l', text, hm]; pushMsg('chat', th, m); if (pic) text = '傳送了照片';
   if (ct === th && cur === 'chatl') { addMsg(m, th); return; }
   th.unread = 1; UNREAD.yian = (UNREAD.yian || 0) + 1; save();
   banner(IC.chat, 'LINE', '怡安：' + text, () => { renderList('chat'); openChat('chat', 'yian'); });
@@ -1057,21 +1058,19 @@ function yianPush(text) {
 }
 function yianMsg() {
   const th = CHATS.find(t => t.id === 'yian'); if (th.msgs.length) return;
-  const L = ['正雄', '你被關在房間裡對不對', '我在外面 我幫你開門', '你只要回我一個「好」'];
+  const L = ['正雄', '你被關在房間裡對不對', '我在外面 我幫你開門', 'PIC:yian_door.jpg', '你只要回我一個「好」'];
   L.forEach((t, k) => setTimeout(() => { yianPush(t); if (k === L.length - 1) toRoom({a:'ysent'}); }, k * 3500));
 }
-// 不回她：越傳越急，最後一句跟鏡子上的字一樣，然後全部收回
+// 門外那一關過了：她傳的訊息全部收回
 function yianEnd() {
   const th = CHATS.find(t => t.id === 'yian');
   if (th.msgs.some(m => m[0] === 'sys')) return;
-  yianPush('正雄？');
-  setTimeout(() => yianPush('你怎麼沒有來'), 4000);
   setTimeout(() => {
-    const rc = m => m[0] === 'l' ? ['sys', '怡安已收回訊息'] : m;
+    const rc = m => m[0] === 'l' || m[0] === 'lp' ? ['sys', '怡安已收回訊息'] : m;
     th.msgs = th.msgs.map(rc); S.hist['chat:yian'] = (S.hist['chat:yian'] || []).map(rc); save();
     if (ct === th && cur === 'chatl') openChat('chat', 'yian'); else if (cur === 'chatapp') renderList('chat');
     toRoom({a:'yend'});
-  }, 9000);
+  }, 600);
 }
 // 已解鎖過：重新整理直接回到上次的畫面，不用再滑一次、輸一次密碼
 if (S.stage >= 1) {

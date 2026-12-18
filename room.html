@@ -472,8 +472,24 @@ function check() {
     phf.contentWindow.postMessage({pp:1, a:'vm'}, '*');
   }, 4500);
   // 怡安說完「回我一個好」後不回她 → 25 秒後她越傳越急、最後全部收回
-  if (R.f.ysent && !R.f.yend && !endT) endT = setTimeout(() => phf.contentWindow.postMessage({pp:1, a:'yian2'}, '*'), 25000);
+  if (R.f.ysent && !R.f.yend && !endT) endT = setTimeout(knock, 25000);
   if (R.f.yend) toBeContinued();
+}
+// 不回怡安的訊息 → 門外有人敲門、叫「正雄」（規則五：半夜有人叫你，不要應）
+let knockT = null;
+function knock() {
+  lower(); setMode('');
+  say('門外有人在敲門。<br>叩、叩、叩。');
+  setTimeout(() => {
+    say('「正雄……正雄……」<br>一個女人的聲音，隔著門在叫。', [['應她', () => { clearTimeout(knockT); bad('door'); }], ['不出聲', silent]]);
+    knockT = setTimeout(silent, 15000);
+  }, 3500);
+}
+function silent() {
+  clearTimeout(knockT); if (R.f.yend) return;
+  say('我摀住嘴，一點聲音都不敢出。');
+  setTimeout(() => say('門外安靜了很久。<br>然後她很輕很輕地說：「你怎麼沒有來。」'), 3500);
+  setTimeout(() => phf.contentWindow.postMessage({pp:1, a:'yian2'}, '*'), 8000);
 }
 function toBeContinued() {
   const o = $('nt'); o.className = 'on';
@@ -490,7 +506,8 @@ function beat(lines, cb) {
 }
 // 壞結局
 const BAD = {
-  yian: ['你回了她一個「好」。', '門開了。外面不是走廊，是那條溪邊的路。<br>路口站著一個穿紅衣服的人，在等你。'],
+  yian: ['你回了她的訊息。', '過了一下，她傳來最後一張照片：<br>是你坐在這張床上的背影。'],
+  door: ['你應了一聲。', '門開了。外面不是走廊，是那條溪邊的路。<br>路口站著一個穿紅衣服的人，在等你。'],
   flower: ['你拿起了紅花。', '你成為了一張照片，<br>會永遠困在這裡。']
 };
 function bad(k) {
@@ -522,7 +539,7 @@ addEventListener('message', e => {
   if (m.a === 'seenme' && R.night === 1) { R.night = 2; rsave(); nightCls(); setTimeout(() => { lower(); beat(['照片裡的人彎著腰，伸手去撿地上一支紅色的手機。', '那是我。', '那是昨天晚上，在溪邊那條路上。<br>我想起來了，是我把這支手機撿起來的。'], check); }, 600); }
   if (m.a === 'heard') { R.f.heard = 1; rsave(); }
   if (m.a === 'ysent') { R.f.ysent = 1; rsave(); check(); }
-  if (m.a === 'yend' && !R.f.yend) { setTimeout(() => { lower(); beat(['她傳的訊息，一則一則被收回了。', '最後那一句「你怎麼沒有來」，<br>跟鏡子上的字一模一樣。', '桌上的時鐘，又停在四點四十四分。'], () => { R.f.yend = 1; rsave(); toBeContinued(); }); }, 1500); }
+  if (m.a === 'yend' && !R.f.yend) { setTimeout(() => { lower(); beat(['「你怎麼沒有來」……<br>跟鏡子上的字一模一樣。', '手機裡，她傳的訊息一則一則被收回了。', '桌上的時鐘，又停在四點四十四分。'], () => { R.f.yend = 1; rsave(); toBeContinued(); }); }, 1500); }
   if (m.a === 'bad') { lower(); setTimeout(() => bad(m.k), 500); }
   if (m.a === 'notify' && !document.body.classList.contains('hold')) {
     const t = $('toast'); t.innerHTML = `<b>${m.t}</b>${m.m}`; t.classList.add('on'); $('ph').classList.add('buzz');
