@@ -15,6 +15,7 @@ html,body{height:100%;background:#000;overflow:hidden;font-family:-apple-system,
 .hs{position:absolute;transform:translate(-50%,-50%);border-radius:50%;cursor:pointer}
 .hs::after{content:"";position:absolute;left:50%;top:50%;width:10px;height:10px;margin:-5px;border-radius:50%;background:rgba(255,240,220,.55);box-shadow:0 0 10px rgba(255,220,180,.8);animation:pulse 2.4s infinite;opacity:.0}
 body.hint .hs::after{opacity:1}
+body.hint .hs.nodot::after{opacity:0}
 @keyframes pulse{0%,100%{transform:scale(.7);opacity:.25}50%{transform:scale(1.2);opacity:.8}}
 /* 相機才看得到 */
 .ghost{position:absolute;pointer-events:none;mix-blend-mode:screen;opacity:0;transition:opacity .6s;filter:contrast(1.25) brightness(.9)}
@@ -201,7 +202,8 @@ const WALLS = [
       {x:50,y:62,r:90,t:'門被人從外面鎖住了，怎麼轉都打不開。<br>外面一點聲音都沒有。'},
       {x:50,y:40,r:45,t:'門上貼著一張紅色的「囍」字剪紙，邊角都褪色了。<br>可是黏它的膠帶是新的。'},
       {x:75,y:45.6,r:40,act:'outlet',t:''},
-      {x:28,y:70,r:50,act:'brick',t:''}],
+      {x:24,y:70,r:50,t:'牆皮掉了一大片，露出裡面的紅磚。<br>敲了幾下，每一塊都是實心的。'},
+      {x:68,y:76,r:46,act:'brick',nodot:1,t:''}],
     ghost:[{n:1,x:4,y:52,w:26,h:34}], scrawl:[{x:42,y:80,t:"不要回答",s:16}] },
   { id:'mirror', hs:[
       {x:31.5,y:48.6,r:60,t:'鏡子照得到房間、蠟燭和窗戶。<br>可是照不到我。'},
@@ -219,7 +221,7 @@ const els = WALLS.map((w, i) => {
     w.ghost.map(g => `<div class="ghost n${g.n}" style="left:${g.x}%;top:${g.y}%;width:${g.w}%;height:${g.h}%"><img src="img/room/bride.jpg" alt=""></div>`).join('') +
     (w.id === 'bed' ? '<div class="bedph" id="bedph"></div><img class="poster" src="img/room/rulesw.png" alt="">' : '') +
     w.scrawl.map(s => `<div class="scrawl ${s.k || ''}" style="left:${s.x}%;top:${s.y}%;font-size:calc(${s.s} * .13cqw)">${s.t}</div>`).join('') +
-    w.hs.map((h, j) => `<div class="hs" data-j="${j}" style="left:${h.x}%;top:${h.y}%;width:${h.r}px;height:${h.r}px"></div>`).join('');
+    w.hs.map((h, j) => `<div class="hs${h.nodot ? ' nodot' : ''}" data-j="${j}" style="left:${h.x}%;top:${h.y}%;width:${h.r}px;height:${h.r}px"></div>`).join('');
   view.appendChild(d); return d;
 });
 // 牆是正方形，一律以高度填滿：直的螢幕左右拖；橫的螢幕整面牆完整顯示、置中，左右留黑邊（不裁掉上下，抽屜等才點得到）
@@ -336,8 +338,8 @@ let yianT = null;
 function sendYian() { if (R.f.yian || !R.f.card) return; R.f.yian = 1; rsave(); phf.contentWindow.postMessage({pp:1, a:'yian'}, '*'); check(); }
 function brick() {
   if (R.f.card) return say('磚後面的洞已經空了。');
-  if (!R.f.heard) return say('門旁邊的牆皮掉了，露出裡面的紅磚。');
-  say('門旁邊有一塊磚，四周有刮過的痕跡，好像是鬆的。', [['拿出來', () => showItem('img/card.png', '磚後面塞著一張摺起來的紅紙，是一張舊喜帖。<br>新郎的名字被人用筆塗掉了。', '收起來', () => {
+  if (!R.f.heard) return say('門右邊的牆角也掉了一點皮，露出幾塊紅磚。');
+  say('牆角最下面那塊磚，四周有刮過的痕跡，好像是鬆的。', [['拿出來', () => showItem('img/card.png', '磚後面塞著一張摺起來的紅紙，是一張舊喜帖。<br>新郎的名字被人用筆塗掉了。', '收起來', () => {
     R.f.card = 1; rsave(); inv();
     say('喜帖上的日期是民國五十七年十二月十二日。<br>語晴也是在十二月十二日不見的。');
     yianT = setTimeout(sendYian, 9000);

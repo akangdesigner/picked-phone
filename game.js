@@ -590,7 +590,7 @@ const UHINT = {
   back: ['那張老照片的背面，你還沒看。', '再打開木盒，把照片翻過來看背面。'],
   news: ['窗戶上糊的舊報紙，你看過了嗎？', '在有鏡子的那面牆，窗戶上的報紙。'],
   vm: ['剛剛手機是不是收到一則語音留言？', '打開電話的語音信箱看轉錄的字。床後面那張紙第四條寫了，要倒著聽。'],
-  brick: ['留言裡說的那個地方，你去找了嗎？', '門那面牆，門的左邊有一塊露出來的紅磚。'],
+  brick: ['留言裡說的那個地方，你去找了嗎？', '把轉錄的字倒過來讀，是「我在門右邊的牆角」。'],
   yian: ['是不是有人傳 LINE 給你？', '不要回她的訊息。'],
   wip: ['還沒到那一步。', '還沒到那一步。']
 };
@@ -845,7 +845,7 @@ function renderPhone() {
       `<div class="vm"><div class="vm-h"><span class="dot${S.vmHeard ? ' off' : ''}"></span><b>+886 9••• ••• 333</b><small>今天 03:33</small></div>
       <div class="vm-p"><button id="vmplay" class="vm-b">▶</button><div class="vm-bar"><i id="vmprog"></i></div><span class="vm-t">0:07</span><button id="vmmore" class="vm-m">⋯</button></div>
       <div class="vm-menu" id="vmmenu"><button data-v="share">分享</button><button data-v="del">刪除</button></div>
-      <p class="vm-tx" id="vmtx">「面裡牆的邊旁門在我」</p><p class="vm-q">語音留言轉錄（信心度低）</p></div>`}</div>`;
+      <p class="vm-tx" id="vmtx">「角牆的邊右門在我」</p><p class="vm-q">語音留言轉錄（信心度低）</p></div>`}</div>`;
   }
   const tabs = [['fav','喜好項目',IS.star],['rec','最近通話',IS.clock],['con','聯絡資訊',IS.user],['key','鍵盤',IS.pad],['vm','語音信箱',IS.vm]];
   el.innerHTML = body + `<nav class="itab">${tabs.map(t => `<button data-p="${t[0]}" class="${ptabP===t[0]?'on':''}">${t[2]}<span>${t[1]}</span></button>`).join('')}</nav>`;
@@ -859,7 +859,7 @@ function renderPhone() {
       const pr = $('vmprog'); pr.style.transition = 'none'; pr.style.width = '0'; $('vmtx').textContent = '播放中…';
       requestAnimationFrame(() => { pr.style.transition = 'width 7s linear'; pr.style.width = '100%'; });
       setTimeout(() => {
-        $('vmtx').textContent = '「面裡牆的邊旁門在我」';
+        $('vmtx').textContent = '「角牆的邊右門在我」';
         banner(IC.phn, '電話', '只聽得到沙沙的雜音，中間好像有人在講話，聽不出來在講什麼。', null);
       }, 7000);
     };
