@@ -134,6 +134,10 @@ body.nophone #ph{display:none}
 body.crack .crk{display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 body.crack.shardon .shd{display:block;position:absolute;left:47%;top:77%;width:5.5%;transform:translate(-50%,-50%) rotate(244deg) scaleY(.6);filter:brightness(.6) drop-shadow(0 2px 2px rgba(0,0,0,.8));pointer-events:none}
 body.crack.shardon .hs.need{display:block}
+/* 泡水的信攤在書桌上，等玩家用手機拍 */
+.wetl,.hs.wlk{display:none}body.wetdesk .wetl,body.wetdesk .hs.wlk{display:block}
+.wetl{position:absolute;left:45%;top:77%;width:8%;transform:translate(-50%,-50%) perspective(200px) rotateX(58deg) rotate(8deg);filter:brightness(.7) drop-shadow(0 2px 2px rgba(0,0,0,.8));pointer-events:none}
+#ov .item.letter{width:min(300px,76vw,50vh);border-radius:2px}
 /* 紅包：撿起碎片後從門縫底下被推進來（規則七：路邊紅包不撿） */
 .hbw,.hs.hbk{display:none}body.hbon .hbw,body.hbon .hs.hbk{display:block}
 .hbw{position:absolute;left:34%;top:87.6%;width:32%;height:10%;overflow:hidden;pointer-events:none}
@@ -221,7 +225,7 @@ body.hold #mbtn,body.cam #mbtn{display:none}
 <div id="bad"></div>
 <div id="ph" aria-label="拿出手機"></div>
 <div id="tind">🔦 關閉手電筒</div>
-<div id="hold"><div id="down">點旁邊放下手機</div><div id="case"><iframe id="phf" src="index.html?room=1" title="手機"></iframe></div></div>
+<div id="hold"><div id="down">點旁邊放下手機</div><div id="case"><iframe id="phf" src="index.html?room=1&v=8" title="手機"></iframe></div></div>
 <script>
 (() => {
 const $ = id => document.getElementById(id);
@@ -238,7 +242,8 @@ const WALLS = [
       {x:32.5,y:65,r:50,t:'時鐘停在四點四十四分。<br>秒針一直在抖，可是沒有往前走。'},
       {x:48.6,y:58,r:45,act:'flower',t:''},
       {x:71,y:65,r:50,act:'box',t:''},
-      {x:50,y:87,r:70,act:'drawer',t:'書桌的抽屜卡住了，拉不開。<br>搖一下，聽得到裡面有東西在滑動。'}],
+      {x:50,y:87,r:70,act:'drawer',t:'書桌的抽屜卡住了，拉不開。<br>搖一下，聽得到裡面有東西在滑動。'},
+      {x:44,y:77.5,r:44,act:'wetl',cls:'wlk',t:''}],
     ghost:[{n:2,x:8,y:44,w:30,h:40}], scrawl:[{x:96.5,y:86,t:'阿妹的飯　不要忘記',s:12,k:'blk'},{x:92,y:84,t:'阿妹的生日',s:12,k:'blk'}] },
   { id:'door', hs:[
       {x:50,y:62,r:90,act:'door',t:'門被人從外面鎖住了，怎麼轉都打不開。<br>外面一點聲音都沒有。'},
@@ -260,15 +265,16 @@ const view = $('view');
 // 手電筒字的位置也能點：沒開手電筒只看得出有字
 WALLS.forEach(w => w.scrawl.forEach(c => w.hs.push({x:c.x, y:c.y, r:46, act:'scrawl', t:c.t.replace(/　/g, ''), k:c.k})));
 // 第二段結尾：鏡子裂開，掉一塊碎片在梳妝台上
+const WETL = `<img class="wetl" src="img/letter_wet.svg" alt="">`;
 const HB = `<div class="hbw"><img src="img/hongbao.svg" alt=""></div>`;
 const CRACK = `<img class="bg crk" src="img/room/mirror_crack.jpg" alt=""><img class="shd" src="img/shard.png" alt="">`;
 const els = WALLS.map((w, i) => {
   const d = document.createElement('div'); d.className = 'wall' + (i ? ' hide' : '');
-  d.innerHTML = `<img class="bg" src="img/room/${w.id}.jpg" alt="">` + (w.id === 'mirror' ? CRACK : w.id === 'door' ? HB : '') +
+  d.innerHTML = `<img class="bg" src="img/room/${w.id}.jpg" alt="">` + (w.id === 'mirror' ? CRACK : w.id === 'door' ? HB : w.id === 'desk' ? WETL : '') +
     w.ghost.map(g => `<div class="ghost n${g.n}${g.inMirror ? ' mir' : ''}" style="left:${g.x}%;top:${g.y}%;width:${g.w}%;height:${g.h}%"><img src="img/room/bride.jpg" alt=""></div>`).join('') +
     (w.id === 'bed' ? '<div class="bedph" id="bedph"></div><img class="poster" src="img/room/rulesw.png?v=3" alt="">' : '') +
     w.scrawl.map(s => `<div class="scrawl ${s.k || ''}" style="left:${s.x}%;top:${s.y}%;font-size:calc(${s.s} * .13cqw)">${s.t}</div>`).join('') +
-    w.hs.map((h, j) => `<div class="hs${h.nodot ? ' nodot' : ''}${h.need ? ' need' : ''}${h.hbk ? ' hbk' : ''}" data-j="${j}" style="left:${h.x}%;top:${h.y}%;width:${h.r}px;height:${h.r}px"></div>`).join('');
+    w.hs.map((h, j) => `<div class="hs${h.nodot ? ' nodot' : ''}${h.need ? ' need' : ''}${h.hbk ? ' hbk' : ''}${h.cls ? ' ' + h.cls : ''}" data-j="${j}" style="left:${h.x}%;top:${h.y}%;width:${h.r}px;height:${h.r}px"></div>`).join('');
   view.appendChild(d); return d;
 });
 // 牆是正方形，一律以高度填滿：直的螢幕左右拖；橫的螢幕整面牆完整顯示、置中，左右留黑邊（不裁掉上下，抽屜等才點得到）
@@ -316,12 +322,13 @@ function hideSay() { $('say').classList.remove('on', 'ask'); }
 /* ---------- 進度（每一晚） ---------- */
 const RK = 'picked-room-v1';
 // 試玩跳關：room.html?jump=photo → 木盒打開、拿到姊妹照之後（手機線也做完）
+// room.html?jump=letter → 拿到小鑰匙，站在書桌前開抽屜
 // room.html?jump=hb → 剛撿起鏡子碎片，站在門前看紅包推進來
 // room.html?jump=door → 怡安傳完訊息，點門就會有人敲門
-const JUMP = (location.search.match(/[?&]jump=(photo|door|mirror|hb)\b/) || [])[1];
+const JUMP = (location.search.match(/[?&]jump=(photo|door|mirror|hb|letter)\b/) || [])[1];
 if (JUMP) {
   try {
-    localStorage.setItem(RK, JSON.stringify({night: 2, f: {phone:1, shot:1, saidDead:1, rules:1, cable:1, charged:1, box:1, ...(JUMP === 'door' ? {back:1, news:1, linked:1, vm:1, heard:1, saidVm:1, card:1, yian:1, ysent:1} : JUMP === 'hb' ? {back:1, news:1, linked:1, vm:1, heard:1, saidVm:1, card:1, yian:1, ysent:1, yend:1, broke:1, shard:1} : JUMP === 'mirror' ? {back:1, news:1, linked:1, vm:1, heard:1, saidVm:1, card:1, yian:1, ysent:1, yend:1} : {})}}));
+    localStorage.setItem(RK, JSON.stringify({night: 2, f: {phone:1, shot:1, saidDead:1, rules:1, cable:1, charged:1, box:1, ...(JUMP === 'door' ? {back:1, news:1, linked:1, vm:1, heard:1, saidVm:1, card:1, yian:1, ysent:1} : JUMP === 'letter' ? {back:1, news:1, linked:1, vm:1, heard:1, saidVm:1, card:1, yian:1, ysent:1, yend:1, broke:1, shard:1, hb:1, key:1} : JUMP === 'hb' ? {back:1, news:1, linked:1, vm:1, heard:1, saidVm:1, card:1, yian:1, ysent:1, yend:1, broke:1, shard:1} : JUMP === 'mirror' ? {back:1, news:1, linked:1, vm:1, heard:1, saidVm:1, card:1, yian:1, ysent:1, yend:1} : {})}}));
     localStorage.setItem('picked-phone-v1', JSON.stringify({stage:3, notes:[], read:{intro:1}, sent:{}, tl:'12/12', hist:{}, cnt:{}, conv:{}, bat:60}));
     sessionStorage.setItem('pp-go', '1');
   } catch(e) {}
@@ -353,8 +360,11 @@ function act(h) {
   if (h.act === 'shard') return showItem('img/shard.png', '從鏡子上掉下來的碎片，邊緣很利。', '撿起來', () => { R.f.shard = 1; rsave(); inv(); crackCls(); setTimeout(hbIn, 2500); });
   if (h.act === 'pillow') return pillow();
   if (h.act === 'hb') return hbView();
-  if (h.act === 'drawer' && R.f.key) return say('鑰匙插得進去。', [['打開', toBeContinued], ['先不要', () => {}]]);
+  if (h.act === 'drawer' && R.f.letters) return say('抽屜已經空了。');
+  if (h.act === 'drawer' && R.f.key) return say('鑰匙插得進去。', [['打開', openDrawer], ['先不要', () => {}]]);
+  if (h.act === 'wetl') return wetView();
   if (h.act === 'brick') return brick();
+  if (h.act === 'door' && R.f.letters) return slipView();
   if (h.act === 'door' && R.f.ysent && !R.f.yend && !hushed) return knocking ? showKnock() : knock();
   say(h.t);
 }
@@ -411,13 +421,42 @@ crackCls();
 const hbCls = () => document.body.classList.toggle('hbon', !!(R.f.hb && !R.f.key));
 hbCls();
 function hbIn() {
-  if (R.f.hb || R.f.key) return; R.f.hb = 1; rsave(); hbCls();
+  if (R.f.hb || R.f.key) return;
+  if ($('ov').className || $('say').classList.contains('ask')) return setTimeout(hbIn, 1500); // 正在看東西或選選項，等一下再來
+  R.f.hb = 1; rsave(); hbCls();
   const w = els[WALLS.findIndex(x => x.id === 'door')].querySelector('.hbw');
   if (WALLS[cur].id === 'door') { w.classList.add('slide'); say('門縫底下，有東西被慢慢推了進來。'); }
   else say('門那邊，有紙擦過地板的聲音。');
 }
 function hbView() {
   say('門縫底下塞進來一個紅包，封口黏得很緊。<br>隔著紙摸得出來，裡面是一把鑰匙。', [['拆開', () => bad('hb')], ['不要碰', () => say('我把手縮了回來，沒有碰它。')]]);
+}
+// 抽屜裡兩封信說法相反：夾紅花的是假的（規則二），泡水的要用手機拍下來、在相簿裡調亮才看得到
+const wetCls = () => document.body.classList.toggle('wetdesk', !!(R.f.letters && !R.f.truth));
+wetCls();
+function letter(src, text, btn, fn) { showItem(src, text, btn, fn || (() => {})); $('ov').querySelector('.item').classList.add('photo', 'letter'); }
+function openDrawer() {
+  letter('img/letter_fake.svg', '抽屜裡有兩封信。<br>第一封夾著一朵壓乾的紅花。', '看另一封', () =>
+    letter('img/letter_wet.svg', '這一封泡過水，墨都暈開了。<br>只看得出「正雄」兩個字。', '攤在桌上', () => {
+      R.f.letters = 1; rsave(); inv(); wetCls(); say('兩封信的字，是同一個人寫的。');
+      setTimeout(() => { if (!R.f.truth) say('門外有人小聲地問：<br>「他那天晚上，為什麼沒有來？」'); }, 6500);
+    }));
+}
+function wetView() {
+  if (R.f.truth) return letter('img/letter_clear.svg', '照著手機裡那張照片，<br>每個字都認得出來了。', '收起來');
+  letter('img/letter_wet.svg', '屋子裡太暗，墨又暈開了。<br>用眼睛看，只看得出「正雄」兩個字。', '放回桌上');
+}
+// 把信塞出門縫：假信＝壞結局，真信＝門開
+function slipView() {
+  if (R.f.open) return say('門沒有鎖了。', [['打開門', toBeContinued], ['先不要', () => {}]]);
+  say('「他那天晚上，為什麼沒有來？」<br>門縫底下，剛好塞得過一封信。', [
+    ['塞夾著紅花的信', () => bad('letter')],
+    ['塞泡過水的信', () => R.f.truth ? slipTrue() : say('這封信寫了什麼，我還沒看懂。<br>不能就這樣拿給她。')],
+    ['先不要', () => {}]]);
+}
+function slipTrue() {
+  R.f.open = 1; rsave(); inv();
+  beat(['信塞到一半，另一頭有人接住，慢慢抽了出去。', '門外安靜了很久。', '「原來他有來。」', '門鎖自己轉了一下，開了。'], () => say('門沒有鎖了。'));
 }
 // 鏡子裂開：鏡頭轉到鏡子 → 先裂一小條 → 裂痕往外爬滿 → 掉一塊到梳妝台上
 function breakMirror() {
@@ -457,7 +496,9 @@ function pillow() {
 }
 const ITEMS = [
   {k:'shard', on: () => R.f.shard && !R.f.key, img:'img/shard.png', use: () => say('鏡子的碎片，邊緣很利，可以割東西。')},
-  {k:'key', on: () => R.f.key, img:'img/key.png', use: () => say('從枕頭裡拿出來的小鑰匙，不像是開門用的。')},
+  {k:'key', on: () => R.f.key && !R.f.letters, img:'img/key.png', use: () => say('從枕頭裡拿出來的小鑰匙，不像是開門用的。')},
+  {k:'lfake', on: () => R.f.letters && !R.f.open, img:'img/letter_fake.svg', pic:1, use: () => letter('img/letter_fake.svg', '信裡夾著一朵壓乾的紅花。', '收起來')},
+  {k:'ltrue', on: () => R.f.truth && !R.f.open, img:'img/letter_wet.svg', pic:1, use: () => wetView()},
   {k:'cable', on: () => R.f.cable, img:'img/pbank.png', use: () => R.f.charged ? say('行動電源接在手機上，小燈一閃一閃。') : R.f.shot ? say('這是一顆舊的行動電源。', [['接上手機', charge], ['先不要', () => {}]]) : say('這是一顆舊的行動電源。')},
   {k:'photo', on: () => R.f.box, img:'img/sisters.jpg', pic:1, use: () => showPhoto()},
   {k:'id', on: () => true, img:'img/idcard.svg', pic:1, use: () => showItem('img/idcard.svg', '我的學生證。<br>林宥辰，中文系三年級。', '收起來', () => {})},
@@ -490,6 +531,7 @@ function brick() {
 function startNight() {
   if (R.f.back && R.f.news && !R.f.linked) { R.f.linked = 1; rsave(); } // 舊存檔
   if (R.f.card && !R.f.yian) yianT = setTimeout(sendYian, 9000);
+  if (R.f.shard && !R.f.key && !R.f.hb && JUMP !== 'hb') setTimeout(hbIn, 2500);
   check();
 }
 // 開場：醒來，枕頭旁邊有一支不是我的手機
@@ -601,6 +643,7 @@ function beat(lines, cb) {
 const BAD = {
   yian: ['你回了她的訊息。', '過了一下，她傳來最後一張照片：<br>是你坐在這張床上的背影。'],
   door: ['你應了一聲。', '門開了。外面不是走廊，是那條溪邊的路。<br>路口站著一個穿紅衣服的人，在等你。'],
+  letter: ['你把夾著紅花的信塞了出去。', '門外的人把信念完，哭了很久。<br>然後她說：「那你來陪我。」'],
   hb: ['你拆開了紅包。', '裡面沒有鑰匙，只有一撮頭髮，和一張寫著生辰的紅紙。<br>門外有人輕輕笑了一聲：「收了，就是我的人了。」'],
   flower: ['你拿起了紅花。', '你成為了一張照片，<br>會永遠困在這裡。']
 };
@@ -608,7 +651,7 @@ function bad(k) {
   const o = $('bad'); o.className = 'on';
   o.innerHTML = `<h3>${BAD[k][0]}</h3><p>${BAD[k][1]}</p><button class="ovx" id="badx">再試一次</button>`;
   $('badx').onclick = () => {
-    if (k === 'hb') return location.reload(); // 回到拆紅包之前
+    if (R.f.yend) return location.reload(); // 怡安那段已經過了：直接回到選錯之前，對話不動
     delete R.f.yian; delete R.f.ysent; rsave();
     try { const S = JSON.parse(localStorage.getItem('picked-phone-v1') || '{}'); if (S.hist) delete S.hist['chat:yian']; if (S.conv) delete S.conv['chat:yian']; localStorage.setItem('picked-phone-v1', JSON.stringify(S)); } catch(e) {}
     location.reload();
@@ -624,6 +667,7 @@ const raise = () => {
 const lower = () => {
   const was = document.body.classList.contains('hold'); document.body.classList.remove('hold');
   if (was && R.f.heard && !R.f.card && !R.f.saidVm) { R.f.saidVm = 1; rsave(); setTimeout(() => say('那則留言轉錄出來的字，念起來不像人話。<br>床後面那張紙，第四條是怎麼寫的？'), 400); }
+  if (was && R.f.truth && !R.f.saidTruth) { R.f.saidTruth = 1; rsave(); setTimeout(() => say('兩封信說的話，剛好相反。<br>門外那個人，還在等一個答案。'), 400); }
   if (was && !R.f.charged && !R.f.saidDead) { R.f.saidDead = 1; rsave(); setTimeout(() => say('手機沒電了。<br>這個房間裡有沒有能充電的東西？'), 400); }
 };
 $('ph').onclick = raise;
@@ -632,6 +676,7 @@ addEventListener('message', e => {
   const m = e.data; if (!m || !m.pp) return;
   if (m.a === 'cam') { lower(); setTimeout(() => setMode('cam'), 350); }
   if (m.a === 'seenme' && R.night === 1) { R.night = 2; rsave(); nightCls(); setTimeout(() => { lower(); beat(['照片裡的人彎著腰，伸手去撿地上一支紅色的手機。', '那是我。', '那是昨天晚上，在溪邊那條路上。<br>我想起來了，是我把這支手機撿起來的。'], check); }, 600); }
+  if (m.a === 'truth' && !R.f.truth) { R.f.truth = 1; rsave(); inv(); wetCls(); }
   if (m.a === 'heard') { R.f.heard = 1; rsave(); }
   if (m.a === 'ysent') { R.f.ysent = 1; rsave(); check(); }
   if (m.a === 'yend' && !R.f.yend) { setTimeout(() => { lower(); beat(['「你怎麼沒有來」……<br>跟鏡子上的字一模一樣。', '手機裡，她傳的訊息一則一則被收回了。', '桌上的時鐘，又停在四點四十四分。'], () => { R.f.yend = 1; rsave(); crackCls(); setTimeout(() => say('梳妝台那邊，有人用指甲輕輕敲著玻璃。'), 600); }); }, 1500); }
@@ -653,6 +698,10 @@ $('shut').onclick = () => {
   if (document.body.classList.contains('breaking')) return;
   if (R.f.yend && !broke() && WALLS[cur].id === 'mirror') setTimeout(breakMirror, 350);
   const f = $('flash'); f.style.transition = 'none'; f.style.opacity = .9; requestAnimationFrame(() => { f.style.transition = 'opacity .5s'; f.style.opacity = 0; });
+  if (R.f.letters && !R.f.truth && WALLS[cur].id === 'desk') {
+    if (!R.f.wet) { R.f.wet = 1; rsave(); phf.contentWindow.postMessage({pp:1, a:'wet'}, '*'); }
+    setTimeout(() => { setMode(''); say('桌上那封信拍下來了。<br>照片很暗，不過墨的痕跡好像還在。'); }, 900);
+  }
   const ls = $('lastshot'); ls.style.backgroundImage = `url(img/room/${WALLS[cur].id}.jpg)`; ls.classList.add('has');
 };
 // 開場：只給一句，不給說明
@@ -666,7 +715,7 @@ function label(r, ph) {
   if (!f.phone) return '剛醒來'; if (!f.shot && !f.charged) return '床後面的紙'; if (!f.charged) return '找行動電源';
   if ((ph.stage || 0) < 3 && r.night < 2) return STG[ph.stage || 0];
   if (!f.box || !f.back || !f.news) return '房間裡的線索';
-  return !f.heard ? '語音留言' : !f.card ? '門邊的牆' : !f.yend ? '怡安' : !(f.broke || f.shard || f.key) ? '敲玻璃的聲音' : !f.key ? '裂開的鏡子' : '書桌的抽屜';
+  return !f.heard ? '語音留言' : !f.card ? '門邊的牆' : !f.yend ? '怡安' : !(f.broke || f.shard || f.key) ? '敲玻璃的聲音' : !f.key ? '裂開的鏡子' : !f.letters ? '書桌的抽屜' : !f.truth ? '泡過水的信' : !f.open ? '門外的人' : '門開了';
 }
 const hasSave = () => !!getJ(RK);
 let begun = false;
@@ -674,7 +723,7 @@ function begin() {
   if (begun) return; begun = true; $('title').className = '';
   if (!R.f.phone) wake(); else if (JUMP === 'hb') { // 試玩：站在門前，等紅包被推進來
     turn(2); setTimeout(hbIn, 1500);
-  } else if (JUMP === 'mirror') { // 試玩：直接站到鏡子前
+  } else if (JUMP === 'letter') { turn(1); setTimeout(() => say('這把鑰匙很小，不像是開門用的。'), 700); } else if (JUMP === 'mirror') { // 試玩：直接站到鏡子前
     turn(-1); pan = 0; place(); setTimeout(() => say('梳妝台那邊，有人用指甲輕輕敲著玻璃。'), 700);
   }
   else setTimeout(() => say('我還在這個房間裡。'), 700);

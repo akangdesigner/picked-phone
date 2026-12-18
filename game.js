@@ -80,7 +80,8 @@ const PHOTOS = [
   {id:'tmp', k:'temple', d:'12月12日 週六 23:58', loc:'清溪宮', dev:'夜間模式・3 秒'}
 ];
 const RULESHOT = {id:'rules', paper:1, d:'今天 04:44', loc:'', dev:'剛剛拍的'};
-if (IN_ROOM) { PHOTOS.shift(); try { if ((JSON.parse(localStorage.getItem('picked-room-v1') || '{}').f || {}).shot) PHOTOS.push(RULESHOT); } catch(e) {} } // 密室：規則紙要自己拍才進相簿
+const WETSHOT = {id:'wet', src:'img/letter_wet.svg', clear:'img/letter_clear.svg', d:'今天 04:44', loc:'', dev:'剛剛拍的'};
+if (IN_ROOM) { PHOTOS.shift(); try { if ((JSON.parse(localStorage.getItem('picked-room-v1') || '{}').f || {}).shot) PHOTOS.push(RULESHOT); if ((JSON.parse(localStorage.getItem('picked-room-v1') || '{}').f || {}).wet) PHOTOS.push(WETSHOT); } catch(e) {} } // 密室：規則紙要自己拍才進相簿
 const HIDDEN = [
   {id:'h1', k:'street', fig:0, d:'11月19日 週四 22:10', loc:'溪洲路'},
   {id:'h2', k:'dorm', fig:1, d:'11月20日 週五 23:02', loc:'宿舍'},
@@ -91,7 +92,7 @@ const HIDDEN = [
   {id:'h7', k:'street', fig:6, d:'昨天 23:51', loc:'溪洲路・溪邊'}
 ];
 const pic = (id, cls) => `<img class="${cls}" src="img/${id}.jpg" alt="" draggable="false">`;
-const thumb = p => p.paper ? `<div class="thumbp">${RULES}</div>` : pic(p.id, 'tim');
+const thumb = p => p.clear ? `<img class="tim" src="${p.src}" alt="" draggable="false">` : p.paper ? `<div class="thumbp">${RULES}</div>` : pic(p.id, 'tim');
 
 /* ---------- 聊聊（聊天 App）與簡訊 ---------- */
 // 訊息格式：[邊, 內容, 時間, 發話人(群組用)]；邊＝l 左、r 右、st 貼圖(左)、rst 貼圖(右)、ts 日期
@@ -383,14 +384,25 @@ function viewer(list, i) {
 function step(d) { const n = pidx + d; if (n < 0 || n >= plist.length) return; pidx = n; drawView(); }
 function drawView() {
   const p = plist[pidx];
-  $('stage').innerHTML = p.paper ? `<div class="paper">${RULES}</div>` : `<div style="width:100%;aspect-ratio:3/4">${pic(p.id,'sim')}</div>`;
+  const oldE = $('vedit'); if (oldE) oldE.remove();
+  $('stage').innerHTML = p.clear ? `<div class="wetp"><img src="${p.src}" alt="" draggable="false"><img id="wclr" src="${p.clear}" alt="" draggable="false"></div>` : p.paper ? `<div class="paper">${RULES}</div>` : `<div style="width:100%;aspect-ratio:3/4">${pic(p.id,'sim')}</div>`;
   zoom = 1; tx = 0; ty = 0;
   $('vtitle').innerHTML = esc(p.d.split(' ')[0]) + '<br><small style="color:#888">' + esc(p.d.split(' ').slice(1).join(' ')) + '</small>';
   const pk = p.loc && Object.keys(PLACES).find(k => p.loc.includes(k));
   $('vinfo').innerHTML = `<b>${esc(p.d)}</b>${p.loc ? (pk ? `<button class="vloc" id="vloc">📍 ${esc(p.loc)}<small>在地圖中顯示 ›</small></button>` : `<span>📍 ${esc(p.loc)}</span>`) : ''}${p.dev?`<span>${esc(p.dev)}</span>`:''}`;
   if (pk) $('vloc').onclick = e => { e.stopPropagation(); open('map'); search(pk); };
+  if (p.clear) brightBar();
   if (p.id === 'tmp') { S.read.sawTemple = 1; save(); }
   if (p.id === 'h7' && IN_ROOM) setTimeout(() => toRoom({a:'seenme'}), 2500);
+}
+// 泡水的信：把亮度拉高，暈開的字才浮出來
+function brightBar() {
+  const e = document.createElement('div'); e.id = 'vedit'; e.className = 'vedit';
+  e.innerHTML = `<span>亮度</span><input id="vbr" type="range" min="0" max="100" value="${S.read.wetv || 0}" aria-label="亮度">`;
+  $('stage').after(e);
+  const set = () => { const v = +$('vbr').value; $('wclr').style.opacity = Math.max(0, (v - 25) / 65); S.read.wetv = v;
+    if (v >= 85) toRoom({a:'truth'}); };
+  $('vbr').oninput = set; $('vbr').onchange = save; set();
 }
 let zoom = 1, tx = 0, ty = 0;
 function bindZoom(el) {
@@ -603,6 +615,9 @@ const UHINT = {
   crack: ['剛剛是什麼東西裂開了？', '去看梳妝台，鏡子有一塊掉下來了。'],
   pillow: ['有個東西，阿嬤從來不准我碰。', '床上的枕頭。用鏡子的碎片割開。'],
   drawer: ['那把鑰匙不是開門的。', '書桌的抽屜，試試看。'],
+  wet: ['那封泡過水的信，用眼睛看不清楚。', '把信攤在書桌上，用手機的相機拍下來。'],
+  bright: ['你拍的照片太暗了。', '打開相簿最後一張，把下面的亮度往右拉到底。'],
+  slip: ['兩封信說的不一樣，有一封是假的。', '看床後面那張紙的第二條。把真的那封從門縫塞出去給她。'],
   wip: ['還沒到那一步。', '還沒到那一步。']
 };
 function hintKey() {
@@ -610,7 +625,7 @@ function hintKey() {
   if (n === 1 && !f.box) return ['s1', 's1', 's2', 's3'][S.stage] || 's3';
   if (!f.box) return 'box'; if (!f.back) return 'back'; if (!f.news) return 'news';
   if (!f.heard) return 'vm'; if (!f.card) return 'brick';
-  if (f.yend) return f.key ? 'drawer' : f.shard ? 'pillow' : f.broke ? 'crack' : 'mcam';
+  if (f.yend) return f.open ? 'wip' : f.truth ? 'slip' : f.wet ? 'bright' : f.letters ? 'wet' : f.key ? 'drawer' : f.shard ? 'pillow' : f.broke ? 'crack' : 'mcam';
   return f.yian ? 'yian' : 'wip';
 }
 function hintReply() {
@@ -1044,6 +1059,7 @@ if (IN_ROOM) {
     if (m.a === 'torch') setT(m.on);
     if (m.a === 'power') powerOn();
     if (m.a === 'shot' && !PHOTOS.includes(RULESHOT)) PHOTOS.push(RULESHOT);
+    if (m.a === 'wet' && !PHOTOS.includes(WETSHOT)) { PHOTOS.push(WETSHOT); if (cur === 'photos') renderPhotos(); }
     if (m.a === 'vm') { S.vm = 1; save(); banner(IC.phn, '電話', '語音信箱：1 則新留言', () => { ptabP = 'vm'; open('phone'); }); if (cur === 'home') renderHome(); }
     if (m.a === 'yian2') yianEnd();
     if (m.a === 'yian') {
