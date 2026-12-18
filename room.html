@@ -258,6 +258,7 @@ center(); addEventListener('resize', place);
 function turn(d) {
   els[cur].classList.add('hide'); cur = (cur + d + 4) % 4; els[cur].classList.remove('hide');
   center(); hideSay();
+  if (WALLS[cur].id === 'door' && R.f.ysent && !R.f.yend && !hushed) setTimeout(() => knocking ? showKnock() : knock(), 900);
 }
 $('tl').onclick = () => turn(-1); $('tr').onclick = () => turn(1);
 
@@ -472,21 +473,24 @@ function check() {
     phf.contentWindow.postMessage({pp:1, a:'vm'}, '*');
   }, 4500);
   // 怡安說完「回我一個好」後不回她 → 25 秒後她越傳越急、最後全部收回
-  if (R.f.ysent && !R.f.yend && !endT) endT = setTimeout(knock, 25000);
+  // 怡安說她在門外 → 轉到門那面牆就有人敲門；沒過去的話，門那邊先傳來聲音引你過去
+  if (R.f.ysent && !R.f.yend && !endT) endT = setTimeout(() => { if (knocking) return; if (WALLS[cur].id === 'door') knock(); else say('門那邊，好像有什麼聲音。'); }, 6000);
   if (R.f.yend) toBeContinued();
 }
 // 不回怡安的訊息 → 門外有人敲門、叫「正雄」（規則五：半夜有人叫你，不要應）
-let knockT = null;
+var knockT = null, knocking = false, hushed = false;
+const showKnock = () => say('「正雄……正雄……」<br>一個女人的聲音，隔著門在叫。', [['應她', () => bad('door')], ['不出聲', silent]]);
 function knock() {
+  if (knocking || R.f.yend) return; knocking = true;
   lower(); setMode('');
   say('門外有人在敲門。<br>叩、叩、叩。');
   setTimeout(() => {
-    say('「正雄……正雄……」<br>一個女人的聲音，隔著門在叫。', [['應她', () => { clearTimeout(knockT); bad('door'); }], ['不出聲', silent]]);
-    knockT = setTimeout(silent, 15000);
+    if (WALLS[cur].id !== 'door') { els[cur].classList.add('hide'); cur = WALLS.findIndex(w => w.id === 'door'); els[cur].classList.remove('hide'); center(); }
+    showKnock();
   }, 3500);
 }
 function silent() {
-  clearTimeout(knockT); if (R.f.yend) return;
+  if (R.f.yend || hushed) return; hushed = true;
   say('我摀住嘴，一點聲音都不敢出。');
   setTimeout(() => say('門外安靜了很久。<br>然後她很輕很輕地說：「你怎麼沒有來。」'), 3500);
   setTimeout(() => phf.contentWindow.postMessage({pp:1, a:'yian2'}, '*'), 8000);
