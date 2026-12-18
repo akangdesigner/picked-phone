@@ -599,6 +599,9 @@ const UHINT = {
   vm: ['剛剛手機是不是收到一則語音留言？', '打開電話的語音信箱看轉錄的字。床後面那張紙第四條寫了，要倒著聽。'],
   brick: ['留言裡說的那個地方，你去找了嗎？', '把轉錄的字倒過來讀，是「我在門右邊的牆角」。'],
   yian: ['是不是有人傳 LINE 給你？', '不要回她的訊息。'],
+  crack: ['剛剛是什麼東西裂開了？', '去看梳妝台，鏡子有一塊掉下來了。'],
+  pillow: ['有個東西，阿嬤從來不准我碰。', '床上的枕頭。用鏡子的碎片割開。'],
+  drawer: ['那把鑰匙不是開門的。', '書桌的抽屜，試試看。'],
   wip: ['還沒到那一步。', '還沒到那一步。']
 };
 function hintKey() {
@@ -606,6 +609,7 @@ function hintKey() {
   if (n === 1 && !f.box) return ['s1', 's1', 's2', 's3'][S.stage] || 's3';
   if (!f.box) return 'box'; if (!f.back) return 'back'; if (!f.news) return 'news';
   if (!f.heard) return 'vm'; if (!f.card) return 'brick';
+  if (f.yend) return f.key ? 'drawer' : f.shard ? 'pillow' : 'crack';
   return f.yian ? 'yian' : 'wip';
 }
 function hintReply() {
@@ -715,7 +719,7 @@ function showPlace(k) {
 const HERNOTES = [
   {t:'期末報告分工', d:'12/09', b:'我：前言＋第二章\n阿凱：問卷\n小芸：簡報\n\n12/18 交！！'},
   {t:'這個月要還的', d:'12/02', b:'- 阿凱 夜市 120\n- 小芸 飲料 65\n- 圖書館的書 12/20'},
-  {t:'阿嬤說的話', d:'11/19', b:'阿嬤說，有事情想不通，就去廟裡問神明。\n問之前要先講清楚自己是誰、住哪裡。\n\n籤要擲到聖筊才算數。\n\n阿嬤每年 4/17 都會多煮一碗飯，擺在神明廳旁邊。\n問她給誰的，她只說：「阿妹的。」'}
+  {t:'阿嬤說的話', d:'11/19', b:'阿嬤說，有事情想不通，就去廟裡問神明。\n問之前要先講清楚自己是誰、住哪裡。\n\n籤要擲到聖筊才算數。\n\n阿嬤每年 4/17 都會多煮一碗飯，擺在神明廳旁邊。\n問她給誰的，她只說：「阿妹的。」\n\n阿嬤每個月都會去打掃老家那間房間，床上的枕頭從來不准我碰。'}
 ];
 function renderNotes() {
   const mine = S.notes, total = mine.length + HERNOTES.length;
