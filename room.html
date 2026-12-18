@@ -306,10 +306,10 @@ function hideSay() { $('say').classList.remove('on', 'ask'); }
 const RK = 'picked-room-v1';
 // 試玩跳關：room.html?jump=photo → 木盒打開、拿到姊妹照之後（手機線也做完）
 // room.html?jump=door → 怡安傳完訊息，點門就會有人敲門
-const JUMP = (location.search.match(/[?&]jump=(photo|door)\b/) || [])[1];
+const JUMP = (location.search.match(/[?&]jump=(photo|door|mirror)\b/) || [])[1];
 if (JUMP) {
   try {
-    localStorage.setItem(RK, JSON.stringify({night: 2, f: {phone:1, shot:1, saidDead:1, rules:1, cable:1, charged:1, box:1, ...(JUMP === 'door' ? {back:1, news:1, linked:1, vm:1, heard:1, saidVm:1, card:1, yian:1, ysent:1} : {})}}));
+    localStorage.setItem(RK, JSON.stringify({night: 2, f: {phone:1, shot:1, saidDead:1, rules:1, cable:1, charged:1, box:1, ...(JUMP === 'door' ? {back:1, news:1, linked:1, vm:1, heard:1, saidVm:1, card:1, yian:1, ysent:1} : JUMP === 'mirror' ? {back:1, news:1, linked:1, vm:1, heard:1, saidVm:1, card:1, yian:1} : {})}}));
     localStorage.setItem('picked-phone-v1', JSON.stringify({stage:3, notes:[], read:{intro:1}, sent:{}, tl:'12/12', hist:{}, cnt:{}, conv:{}, bat:60}));
     sessionStorage.setItem('pp-go', '1');
   } catch(e) {}
@@ -639,7 +639,10 @@ const hasSave = () => !!getJ(RK);
 let begun = false;
 function begin() {
   if (begun) return; begun = true; $('title').className = '';
-  if (!R.f.phone) wake(); else setTimeout(() => say('我還在這個房間裡。'), 700);
+  if (!R.f.phone) wake(); else if (JUMP === 'mirror') { // 試玩：點一下就看鏡子裂開（要先點過，瀏覽器才肯放聲音）
+    setTimeout(() => { say('（試玩）點一下畫面，鏡子就會裂開。'); addEventListener('click', () => { R.f.yend = 1; rsave(); breakMirror(); }, {once:true}); }, 700);
+  }
+  else setTimeout(() => say('我還在這個房間裡。'), 700);
   startNight(); inv();
 }
 function fresh() { try { localStorage.removeItem(RK); localStorage.removeItem(PK); sessionStorage.clear(); sessionStorage.setItem('pp-go', '1'); } catch(e) {} location.reload(); }
