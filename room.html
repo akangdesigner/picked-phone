@@ -276,6 +276,15 @@ function hideSay() { $('say').classList.remove('on', 'ask'); }
 
 /* ---------- 進度（每一晚） ---------- */
 const RK = 'picked-room-v1';
+// 試玩跳關：room.html?jump=photo → 木盒打開、拿到姊妹照之後（手機線也做完）
+if (/[?&]jump=photo\b/.test(location.search)) {
+  try {
+    localStorage.setItem(RK, JSON.stringify({night: 2, f: {phone:1, shot:1, saidDead:1, rules:1, cable:1, charged:1, box:1}}));
+    localStorage.setItem('picked-phone-v1', JSON.stringify({stage:3, notes:[], read:{intro:1}, sent:{}, tl:'12/12', hist:{}, cnt:{}, conv:{}, bat:60}));
+    sessionStorage.setItem('pp-go', '1');
+  } catch(e) {}
+  history.replaceState(null, '', location.pathname);
+}
 let R = {night: 1, f: {}}; try { Object.assign(R, JSON.parse(localStorage.getItem(RK) || '{}')); } catch(e) {}
 const rsave = () => { try { localStorage.setItem(RK, JSON.stringify(R)); } catch(e) {} };
 const nightCls = () => { document.body.classList.toggle('n1', R.night === 1); document.body.classList.toggle('n2', R.night === 2); };
