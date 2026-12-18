@@ -133,6 +133,11 @@ body.nophone #ph{display:none}
 .scrawl.blk{color:rgba(0,0,0,1);opacity:.85;filter:blur(1px);white-space:nowrap;font-family:"Kaiti TC","BiauKai",serif;letter-spacing:.3em;text-shadow:none;transition:opacity .4s,filter .4s}
 body.torch .scrawl.blk{opacity:1;filter:blur(.4px)}
 .poster{position:absolute;left:45%;top:40%;width:10%;transform:rotate(-1.5deg);filter:brightness(.62) sepia(.45) contrast(.95);opacity:.95;pointer-events:none;box-shadow:0 2px 6px rgba(0,0,0,.5)}
+#ov .paper68{width:min(380px,90vw);max-height:78vh;overflow:auto;background:#e6d9b8;color:#2b2217;padding:18px 18px 20px;font-family:"Songti TC","PMingLiU",serif;font-size:13.5px;line-height:1.7;box-shadow:0 10px 40px rgba(0,0,0,.8);filter:sepia(.25)}
+#ov .paper68 .p68d{font-size:11.5px;color:#6b5a40;border-bottom:1px solid #8a7656;padding-bottom:6px;margin-bottom:8px}
+#ov .paper68 h4{margin:2px 0 8px;font-size:19px;letter-spacing:.08em}
+#ov .paper68 p{margin:0 0 6px;text-indent:2em}
+#ov .paper68 .p68c{margin-top:12px;padding-top:10px;border-top:2px double #8a7656;font-size:13.5px;color:#3d3122}
 #ov .itxt{margin-top:18px;font-size:15px;line-height:1.8;text-align:center;color:#ddd}
 #inv{position:fixed;right:58px;bottom:calc(14px + env(safe-area-inset-bottom));height:60px;padding:6px 52px 6px 6px;border-radius:16px;background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.15);display:flex;gap:6px;align-items:center;z-index:6;transition:opacity .3s}
 #inv:empty{padding:0;width:96px}
@@ -215,7 +220,7 @@ const WALLS = [
     ghost:[{n:1,x:4,y:52,w:26,h:34}], scrawl:[{x:42,y:80,t:"不要回答",s:16}] },
   { id:'mirror', hs:[
       {x:31.5,y:48.6,r:60,t:'鏡子照得到房間、蠟燭和窗戶。<br>可是照不到我。'},
-      {x:75,y:38.5,r:80,t:'窗戶上糊滿了舊報紙。<br>有一則新聞被撕掉一半：「民國五十七年十二月十三日　溪洲……新娘……婚前夜……」<br>新娘的名字只剩下「陳秀」兩個字。',act:'news'},
+      {x:75,y:38.5,r:80,t:'',act:'news'},
       {x:16,y:74,r:60,act:'cable',t:''}],
     ghost:[{n:1,x:25,y:38,w:13,h:22,inMirror:1},{n:2,x:22,y:34,w:17,h:28,inMirror:1}], scrawl:[{x:95,y:80,t:'你　怎　麼　沒　有　來',s:12}] }
 ];
@@ -305,11 +310,7 @@ function act(h) {
   if (h.act === 'rules') return rulesView();
   if (h.act === 'scrawl') return say(mode === 'torch' ? `牆上用${h.k === 'blk' ? '黑' : '紅'}色的字寫著：<br>「${h.t}」` : '牆上好像有寫字，可是太暗了，看不清楚。<br>要是有光就好了。');
   if (h.act === 'box') return R.f.box ? showPhoto() : boxLock();
-  if (h.act === 'news') {
-    R.f.news = 1; rsave();
-    if (R.f.card) return say(h.t + '<br>喜帖上的新娘，叫陳秀蓮。');
-    if (R.f.back && !R.f.linked) { say(h.t); return setTimeout(() => link('新娘的名字只剩「陳秀」兩個字。<br>木盒照片裡的妹妹，就叫秀蓮。'), 3800); }
-  }
+  if (h.act === 'news') return newsView();
   if (h.act === 'brick') return brick();
   say(h.t);
 }
@@ -328,7 +329,25 @@ function showPhoto() {
   hideSay(); const o = $('ov'); o.className = 'on';
   o.innerHTML = `<div class="oldp" id="oldp"><div class="op-f"><img src="img/sisters.jpg" alt="兩姊妹的老照片"></div><div class="op-b"><p>秀琴　秀蓮</p><p>一九六六年春</p><p>石橋</p><p class="op-s">阿妹講，以後嫁出去<br>也要每年轉來這座橋</p></div></div><div class="op-tip">點照片翻面</div><button class="ovx">放回去</button>`;
   $('oldp').onclick = () => { $('oldp').classList.toggle('flip'); if (!R.f.back) { R.f.back = 1; rsave(); } };
-  o.querySelector('.ovx').onclick = () => { closeOv(); if (R.f.back) say(R.f.saidSis ? '照片裡是兩姊妹，秀琴和秀蓮。' : '照片背面寫著，姊姊叫秀琴，妹妹叫秀蓮。<br>秀琴這個名字，我好像在哪裡看過。'); R.f.saidSis = 1; rsave(); if (R.f.back && R.f.news && !R.f.linked) setTimeout(() => link('照片背面寫著秀蓮。<br>報紙上那個新娘，名字只剩「陳秀」兩個字……是她嗎？'), 3800); };
+  o.querySelector('.ovx').onclick = () => { closeOv(); if (R.f.back) say(R.f.saidSis ? '照片裡是兩姊妹，秀琴和秀蓮。' : '照片背面寫著，姊姊叫秀琴，妹妹叫秀蓮。<br>秀琴這個名字，我好像在哪裡看過。'); R.f.saidSis = 1; rsave(); if (R.f.back && R.f.news && !R.f.linked) setTimeout(() => link('照片背面寫著秀蓮。<br>報紙上溺死的那個新娘，也叫陳秀蓮。'), 3800); };
+}
+// 窗戶上的舊報紙：新聞寫完整，關係不明講
+function newsView() {
+  hideSay(); const o = $('ov'); o.className = 'on';
+  o.innerHTML = `<div class="paper68"><div class="p68d">民國五十七年十二月十三日　星期五</div>
+<h4>溪洲新娘婚前夜溺斃</h4>
+<p>【本報訊】溪洲陳家次女陳秀蓮，十九歲，原定十三日出嫁。十二日深夜，家人發現新房空無一人，床上的嫁衣疊得整整齊齊。翌晨，村人在石橋下的溪中尋獲遺體。</p>
+<p>據附近居民說，當晚曾看到一名穿紅衣的女子站在溪邊，一直望著路口的方向，站了很久。</p>
+<p>同一晚，同村青年林正雄騎著腳踏車，帶著包袱，在路口被家人攔下帶回。林家表示，他只是要去鎮上找朋友。</p>
+<p>陳家長女秀琴對記者說，妹妹這陣子一直很安靜，沒有什麼異樣。</p>
+<div class="p68c"><b>【鄉里閒談】</b>　老一輩講，女兒未嫁就走，入不了自家的神主牌，也進不了夫家的門，只能在外頭飄。要嘛有人肯娶她，要嘛就得等，等一個肯替她的人。</div></div><button class="ovx">放下</button>`;
+  const x = o.querySelector('.ovx'); x.style.pointerEvents = 'none'; setTimeout(() => x.style.pointerEvents = '', 600);
+  x.onclick = () => {
+    closeOv(); const first = !R.f.news; R.f.news = 1; rsave();
+    if (first) say('林正雄……是我阿公。<br>這個房間裡，怎麼會有我阿公的新聞？');
+    else say(R.f.card ? '報紙上的新娘，就是喜帖上的陳秀蓮。' : '那是我阿公的名字。');
+    if (R.f.back && !R.f.linked) setTimeout(() => link('報紙上的新娘叫陳秀蓮。<br>木盒那張照片裡的妹妹，也叫秀蓮。'), first ? 4200 : 3000);
+  };
 }
 function showItem(img, text, btn, fn) {
   hideSay(); const o = $('ov'); o.className = 'on';
