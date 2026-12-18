@@ -134,6 +134,9 @@ body.nophone #ph{display:none}
 body.crack .crk{display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 body.crack.shardon .shd{display:block;position:absolute;left:47%;top:77%;width:5.5%;transform:translate(-50%,-50%) rotate(244deg) scaleY(.6);filter:brightness(.6) drop-shadow(0 2px 2px rgba(0,0,0,.8));pointer-events:none}
 body.crack.shardon .hs.need{display:block}
+/* 她傳完訊息以後，鏡頭裡的鏡子先是空的，按下快門才慢慢出現 */
+body.lure .ghost.mir{opacity:0!important;transition:opacity 1.8s ease-in}body.lure.her .ghost.mir.n2{opacity:.72!important}
+body.breaking #shut,body.breaking #camx{pointer-events:none;opacity:.35}
 body.breaking .hs,body.breaking .turn{visibility:hidden;pointer-events:none}body.breaking #inv,body.breaking #ph{opacity:0;pointer-events:none}
 .crk.b1{clip-path:circle(0 at 33.5% 43%);animation:ck1 .5s steps(4) forwards}
 .crk.b2{clip-path:circle(4.5% at 33.5% 43%);animation:ck2 .42s cubic-bezier(.2,.9,.3,1) forwards}
@@ -254,7 +257,7 @@ const CRACK = `<img class="bg crk" src="img/room/mirror_crack.jpg" alt=""><img c
 const els = WALLS.map((w, i) => {
   const d = document.createElement('div'); d.className = 'wall' + (i ? ' hide' : '');
   d.innerHTML = `<img class="bg" src="img/room/${w.id}.jpg" alt="">` + (w.id === 'mirror' ? CRACK : '') +
-    w.ghost.map(g => `<div class="ghost n${g.n}" style="left:${g.x}%;top:${g.y}%;width:${g.w}%;height:${g.h}%"><img src="img/room/bride.jpg" alt=""></div>`).join('') +
+    w.ghost.map(g => `<div class="ghost n${g.n}${g.inMirror ? ' mir' : ''}" style="left:${g.x}%;top:${g.y}%;width:${g.w}%;height:${g.h}%"><img src="img/room/bride.jpg" alt=""></div>`).join('') +
     (w.id === 'bed' ? '<div class="bedph" id="bedph"></div><img class="poster" src="img/room/rulesw.png?v=3" alt="">' : '') +
     w.scrawl.map(s => `<div class="scrawl ${s.k || ''}" style="left:${s.x}%;top:${s.y}%;font-size:calc(${s.s} * .13cqw)">${s.t}</div>`).join('') +
     w.hs.map((h, j) => `<div class="hs${h.nodot ? ' nodot' : ''}${h.need ? ' need' : ''}" data-j="${j}" style="left:${h.x}%;top:${h.y}%;width:${h.r}px;height:${h.r}px"></div>`).join('');
@@ -309,7 +312,7 @@ const RK = 'picked-room-v1';
 const JUMP = (location.search.match(/[?&]jump=(photo|door|mirror)\b/) || [])[1];
 if (JUMP) {
   try {
-    localStorage.setItem(RK, JSON.stringify({night: 2, f: {phone:1, shot:1, saidDead:1, rules:1, cable:1, charged:1, box:1, ...(JUMP === 'door' ? {back:1, news:1, linked:1, vm:1, heard:1, saidVm:1, card:1, yian:1, ysent:1} : JUMP === 'mirror' ? {back:1, news:1, linked:1, vm:1, heard:1, saidVm:1, card:1, yian:1} : {})}}));
+    localStorage.setItem(RK, JSON.stringify({night: 2, f: {phone:1, shot:1, saidDead:1, rules:1, cable:1, charged:1, box:1, ...(JUMP === 'door' ? {back:1, news:1, linked:1, vm:1, heard:1, saidVm:1, card:1, yian:1, ysent:1} : JUMP === 'mirror' ? {back:1, news:1, linked:1, vm:1, heard:1, saidVm:1, card:1, yian:1, ysent:1, yend:1} : {})}}));
     localStorage.setItem('picked-phone-v1', JSON.stringify({stage:3, notes:[], read:{intro:1}, sent:{}, tl:'12/12', hist:{}, cnt:{}, conv:{}, bat:60}));
     sessionStorage.setItem('pp-go', '1');
   } catch(e) {}
@@ -336,6 +339,7 @@ function act(h) {
   if (h.act === 'scrawl') return say(mode === 'torch' ? `牆上用${h.k === 'blk' ? '黑' : '紅'}色的字寫著：<br>「${h.t}」` : '牆上好像有寫字，可是太暗了，看不清楚。<br>要是有光就好了。');
   if (h.act === 'box') return R.f.box ? showPhoto() : boxLock();
   if (h.act === 'news') return newsView();
+  if (h.act === 'mirror' && R.f.yend && !broke()) return say('鏡子照不到我，也照不到她。<br>用手機的鏡頭，說不定看得到。', [['用手機拍鏡子', () => { pan = 0; place(); setMode('cam'); }], ['先不要', () => {}]]);
   if (h.act === 'mirror' && R.f.yend) return say('鏡子裂了，少了一塊。<br>裂開的鏡子裡，還是照不到我。');
   if (h.act === 'shard') return showItem('img/shard.png', '從鏡子上掉下來的碎片，邊緣很利。', '撿起來', () => { R.f.shard = 1; rsave(); inv(); crackCls(); });
   if (h.act === 'pillow') return pillow();
@@ -390,22 +394,25 @@ function showItem(img, text, btn, fn) {
   o.innerHTML = `<img class="item" src="${img}" alt=""><p class="itxt">${text}</p><button class="ovx">${btn}</button>`;
   o.querySelector('.ovx').onclick = () => { closeOv(); fn(); };
 }
-const crackCls = () => { document.body.classList.toggle('crack', !!R.f.yend); document.body.classList.toggle('shardon', !!R.f.yend && !R.f.shard); };
+const broke = () => !!(R.f.broke || R.f.shard || R.f.key);
+const crackCls = () => { document.body.classList.toggle('crack', broke()); document.body.classList.toggle('shardon', broke() && !R.f.shard); document.body.classList.toggle('lure', !!R.f.yend); };
 crackCls();
 // 鏡子裂開：鏡頭轉到鏡子 → 先裂一小條 → 裂痕往外爬滿 → 掉一塊到梳妝台上
 function breakMirror() {
   const i = WALLS.findIndex(w => w.id === 'mirror'), B = document.body.classList;
-  setMode(''); hideSay(); B.add('breaking');
-  els[cur].classList.add('hide'); cur = i; els[i].classList.remove('hide'); pan = 0; place();
+  if (B.contains('breaking')) return;
+  hideSay(); B.add('breaking'); pan = 0; place(); R.f.broke = 1; rsave();
   const c = els[i].querySelector('.crk'), s = els[i].querySelector('.shd');
-  setTimeout(() => { B.add('crack'); c.classList.add('b1'); glass(1); }, 1500);
-  setTimeout(() => { c.classList.replace('b1', 'b2'); els[i].querySelector('.bg').classList.add('shk'); c.classList.add('shk'); glass(2); }, 2500);
-  setTimeout(() => { s.classList.add('fall'); B.add('shardon'); }, 3000);
-  setTimeout(() => glass(3), 3620);
+  // 快門按下去 → 她慢慢出現在鏡子裡 → 停一下 → 鏡子才裂
+  setTimeout(() => B.add('her'), 700);
+  setTimeout(() => { B.add('crack'); c.classList.add('b1'); glass(1); }, 3900);
+  setTimeout(() => { c.classList.replace('b1', 'b2'); els[i].querySelector('.bg').classList.add('shk'); c.classList.add('shk'); glass(2); B.remove('her'); }, 4900);
+  setTimeout(() => { s.classList.add('fall'); B.add('shardon'); }, 5400);
+  setTimeout(() => glass(3), 6020);
   setTimeout(() => {
     B.remove('breaking'); c.classList.remove('b2', 'shk'); s.classList.remove('fall'); els[i].querySelector('.bg').classList.remove('shk');
-    crackCls(); say('鏡子自己裂開了。<br>有一塊掉在梳妝台上。');
-  }, 4700);
+    crackCls(); setMode(''); say('她剛剛就在鏡子裡。<br>鏡子裂開以後，有一塊掉在梳妝台上。');
+  }, 7300);
 }
 // 玻璃聲：1 細細一聲、2 裂開、3 碎片落在木桌上（音量都壓低，不嚇人）
 let AC = null;
@@ -603,7 +610,7 @@ addEventListener('message', e => {
   if (m.a === 'seenme' && R.night === 1) { R.night = 2; rsave(); nightCls(); setTimeout(() => { lower(); beat(['照片裡的人彎著腰，伸手去撿地上一支紅色的手機。', '那是我。', '那是昨天晚上，在溪邊那條路上。<br>我想起來了，是我把這支手機撿起來的。'], check); }, 600); }
   if (m.a === 'heard') { R.f.heard = 1; rsave(); }
   if (m.a === 'ysent') { R.f.ysent = 1; rsave(); check(); }
-  if (m.a === 'yend' && !R.f.yend) { setTimeout(() => { lower(); beat(['「你怎麼沒有來」……<br>跟鏡子上的字一模一樣。', '手機裡，她傳的訊息一則一則被收回了。', '桌上的時鐘，又停在四點四十四分。'], () => { R.f.yend = 1; rsave(); setTimeout(breakMirror, 600); }); }, 1500); }
+  if (m.a === 'yend' && !R.f.yend) { setTimeout(() => { lower(); beat(['「你怎麼沒有來」……<br>跟鏡子上的字一模一樣。', '手機裡，她傳的訊息一則一則被收回了。', '桌上的時鐘，又停在四點四十四分。'], () => { R.f.yend = 1; rsave(); crackCls(); setTimeout(() => say('梳妝台那邊，有人用指甲輕輕敲著玻璃。'), 600); }); }, 1500); }
   if (m.a === 'bad') { lower(); setTimeout(() => bad(m.k), 500); }
   if (m.a === 'notify' && !document.body.classList.contains('hold')) {
     const t = $('toast'); t.innerHTML = `<b>${m.t}</b>${m.m}`; t.classList.add('on'); $('ph').classList.add('buzz');
@@ -617,8 +624,10 @@ function setMode(m) {
   mode = m; document.body.classList.toggle('cam', m === 'cam'); document.body.classList.toggle('torch', m === 'torch');
   if (m === 'cam') { hideSay(); phf.contentWindow.postMessage({pp:1, a:'torch', on:false}, '*'); }
 }
-$('camx').onclick = () => { setMode(''); const g = WALLS[cur].ghost.find(x => x.n === R.night); if (g) say(g.inMirror ? '剛剛鏡頭裡，鏡子中坐著一個穿紅衣服的人。<br>我放下手機看鏡子，裡面一個人都沒有。' : '我放下手機，那個位置沒有人。<br>可是被子上多了一個被人坐過的凹痕。'); };
+$('camx').onclick = () => { setMode(''); const g = WALLS[cur].ghost.find(x => x.n === R.night); if (g && !(g.inMirror && R.f.yend)) say(g.inMirror ? '剛剛鏡頭裡，鏡子中坐著一個穿紅衣服的人。<br>我放下手機看鏡子，裡面一個人都沒有。' : '我放下手機，那個位置沒有人。<br>可是被子上多了一個被人坐過的凹痕。'); };
 $('shut').onclick = () => {
+  if (document.body.classList.contains('breaking')) return;
+  if (R.f.yend && !broke() && WALLS[cur].id === 'mirror') setTimeout(breakMirror, 350);
   const f = $('flash'); f.style.transition = 'none'; f.style.opacity = .9; requestAnimationFrame(() => { f.style.transition = 'opacity .5s'; f.style.opacity = 0; });
   const ls = $('lastshot'); ls.style.backgroundImage = `url(img/room/${WALLS[cur].id}.jpg)`; ls.classList.add('has');
 };
@@ -633,14 +642,14 @@ function label(r, ph) {
   if (!f.phone) return '剛醒來'; if (!f.shot && !f.charged) return '床後面的紙'; if (!f.charged) return '找行動電源';
   if ((ph.stage || 0) < 3 && r.night < 2) return STG[ph.stage || 0];
   if (!f.box || !f.back || !f.news) return '房間裡的線索';
-  return !f.heard ? '語音留言' : !f.card ? '門邊的牆' : !f.yend ? '怡安' : !f.key ? '裂開的鏡子' : '書桌的抽屜';
+  return !f.heard ? '語音留言' : !f.card ? '門邊的牆' : !f.yend ? '怡安' : !(f.broke || f.shard || f.key) ? '敲玻璃的聲音' : !f.key ? '裂開的鏡子' : '書桌的抽屜';
 }
 const hasSave = () => !!getJ(RK);
 let begun = false;
 function begin() {
   if (begun) return; begun = true; $('title').className = '';
-  if (!R.f.phone) wake(); else if (JUMP === 'mirror') { // 試玩：點一下就看鏡子裂開（要先點過，瀏覽器才肯放聲音）
-    setTimeout(() => { say('（試玩）點一下畫面，鏡子就會裂開。'); addEventListener('click', () => { R.f.yend = 1; rsave(); breakMirror(); }, {once:true}); }, 700);
+  if (!R.f.phone) wake(); else if (JUMP === 'mirror') { // 試玩：直接站到鏡子前
+    turn(-1); pan = 0; place(); setTimeout(() => say('梳妝台那邊，有人用指甲輕輕敲著玻璃。'), 700);
   }
   else setTimeout(() => say('我還在這個房間裡。'), 700);
   startNight(); inv();

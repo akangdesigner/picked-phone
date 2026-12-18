@@ -599,6 +599,7 @@ const UHINT = {
   vm: ['剛剛手機是不是收到一則語音留言？', '打開電話的語音信箱看轉錄的字。床後面那張紙第四條寫了，要倒著聽。'],
   brick: ['留言裡說的那個地方，你去找了嗎？', '把轉錄的字倒過來讀，是「我在門右邊的牆角」。'],
   yian: ['是不是有人傳 LINE 給你？', '不要回她的訊息。'],
+  mcam: ['敲玻璃的聲音是從鏡子來的。', '去梳妝台前面點鏡子，用手機的相機拍它。'],
   crack: ['剛剛是什麼東西裂開了？', '去看梳妝台，鏡子有一塊掉下來了。'],
   pillow: ['有個東西，阿嬤從來不准我碰。', '床上的枕頭。用鏡子的碎片割開。'],
   drawer: ['那把鑰匙不是開門的。', '書桌的抽屜，試試看。'],
@@ -609,7 +610,7 @@ function hintKey() {
   if (n === 1 && !f.box) return ['s1', 's1', 's2', 's3'][S.stage] || 's3';
   if (!f.box) return 'box'; if (!f.back) return 'back'; if (!f.news) return 'news';
   if (!f.heard) return 'vm'; if (!f.card) return 'brick';
-  if (f.yend) return f.key ? 'drawer' : f.shard ? 'pillow' : 'crack';
+  if (f.yend) return f.key ? 'drawer' : f.shard ? 'pillow' : f.broke ? 'crack' : 'mcam';
   return f.yian ? 'yian' : 'wip';
 }
 function hintReply() {
