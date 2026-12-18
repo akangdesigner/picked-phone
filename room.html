@@ -431,12 +431,12 @@ function hbIn() {
 function hbView() {
   say('門縫底下塞進來一個紅包，封口黏得很緊。<br>隔著紙摸得出來，裡面是一把鑰匙。', [['拆開', () => bad('hb')], ['不要碰', () => say('我把手縮了回來，沒有碰它。')]]);
 }
-// 抽屜裡兩封信說法相反：夾紅花的是假的（規則二），泡水的要用手機拍下來、在相簿裡調亮才看得到
+// 抽屜裡兩封信說法相反：乾淨的是假的（報紙上林家聲明寫正雄那晚有騎車出門），泡水的要用手機拍下來、在相簿裡調亮才看得到
 const wetCls = () => document.body.classList.toggle('wetdesk', !!(R.f.letters && !R.f.truth));
 wetCls();
 function letter(src, text, btn, fn) { showItem(src, text, btn, fn || (() => {})); $('ov').querySelector('.item').classList.add('photo', 'letter'); }
 function openDrawer() {
-  letter('img/letter_fake.svg', '抽屜裡有兩封信。<br>第一封夾著一朵壓乾的紅花。', '看另一封', () =>
+  letter('img/letter_fake.svg', '抽屜裡有兩封信。<br>第一封很乾淨，像是沒有人打開過。', '看另一封', () =>
     letter('img/letter_wet.svg', '這一封泡過水，墨都暈開了。<br>只看得出「正雄」兩個字。', '攤在桌上', () => {
       R.f.letters = 1; rsave(); inv(); wetCls(); say('兩封信的字，是同一個人寫的。');
       setTimeout(() => { if (!R.f.truth) say('門外有人小聲地問：<br>「他那天晚上，為什麼沒有來？」'); }, 6500);
@@ -450,7 +450,7 @@ function wetView() {
 function slipView() {
   if (R.f.open) return say('門沒有鎖了。', [['打開門', toBeContinued], ['先不要', () => {}]]);
   say('「他那天晚上，為什麼沒有來？」<br>門縫底下，剛好塞得過一封信。', [
-    ['塞夾著紅花的信', () => bad('letter')],
+    ['塞乾淨的信', () => bad('letter')],
     ['塞泡過水的信', () => R.f.truth ? slipTrue() : say('這封信寫了什麼，我還沒看懂。<br>不能就這樣拿給她。')],
     ['先不要', () => {}]]);
 }
@@ -497,7 +497,7 @@ function pillow() {
 const ITEMS = [
   {k:'shard', on: () => R.f.shard && !R.f.key, img:'img/shard.png', use: () => say('鏡子的碎片，邊緣很利，可以割東西。')},
   {k:'key', on: () => R.f.key && !R.f.letters, img:'img/key.png', use: () => say('從枕頭裡拿出來的小鑰匙，不像是開門用的。')},
-  {k:'lfake', on: () => R.f.letters && !R.f.open, img:'img/letter_fake.svg', pic:1, use: () => letter('img/letter_fake.svg', '信裡夾著一朵壓乾的紅花。', '收起來')},
+  {k:'lfake', on: () => R.f.letters && !R.f.open, img:'img/letter_fake.svg', pic:1, use: () => letter('img/letter_fake.svg', '乾淨的那封信。', '收起來')},
   {k:'ltrue', on: () => R.f.truth && !R.f.open, img:'img/letter_wet.svg', pic:1, use: () => wetView()},
   {k:'cable', on: () => R.f.cable, img:'img/pbank.png', use: () => R.f.charged ? say('行動電源接在手機上，小燈一閃一閃。') : R.f.shot ? say('這是一顆舊的行動電源。', [['接上手機', charge], ['先不要', () => {}]]) : say('這是一顆舊的行動電源。')},
   {k:'photo', on: () => R.f.box, img:'img/sisters.jpg', pic:1, use: () => showPhoto()},
@@ -643,7 +643,7 @@ function beat(lines, cb) {
 const BAD = {
   yian: ['你回了她的訊息。', '過了一下，她傳來最後一張照片：<br>是你坐在這張床上的背影。'],
   door: ['你應了一聲。', '門開了。外面不是走廊，是那條溪邊的路。<br>路口站著一個穿紅衣服的人，在等你。'],
-  letter: ['你把夾著紅花的信塞了出去。', '門外的人把信念完，哭了很久。<br>然後她說：「那你來陪我。」'],
+  letter: ['你把乾淨的那封信塞了出去。', '門外的人把信念完，哭了很久。<br>然後她說：「那你來陪我。」'],
   hb: ['你拆開了紅包。', '裡面沒有鑰匙，只有一撮頭髮，和一張寫著生辰的紅紙。<br>門外有人輕輕笑了一聲：「收了，就是我的人了。」'],
   flower: ['你拿起了紅花。', '你成為了一張照片，<br>會永遠困在這裡。']
 };
@@ -667,7 +667,7 @@ const raise = () => {
 const lower = () => {
   const was = document.body.classList.contains('hold'); document.body.classList.remove('hold');
   if (was && R.f.heard && !R.f.card && !R.f.saidVm) { R.f.saidVm = 1; rsave(); setTimeout(() => say('那則留言轉錄出來的字，念起來不像人話。<br>床後面那張紙，第四條是怎麼寫的？'), 400); }
-  if (was && R.f.truth && !R.f.saidTruth) { R.f.saidTruth = 1; rsave(); setTimeout(() => say('兩封信說的話，剛好相反。<br>門外那個人，還在等一個答案。'), 400); }
+  if (was && R.f.truth && !R.f.saidTruth) { R.f.saidTruth = 1; rsave(); setTimeout(() => say('一封說正雄沒有出門，一封說他有。<br>到底哪一封才是真的？'), 400); }
   if (was && !R.f.charged && !R.f.saidDead) { R.f.saidDead = 1; rsave(); setTimeout(() => say('手機沒電了。<br>這個房間裡有沒有能充電的東西？'), 400); }
 };
 $('ph').onclick = raise;
