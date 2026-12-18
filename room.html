@@ -339,7 +339,7 @@ function act(h) {
   if (h.act === 'scrawl') return say(mode === 'torch' ? `牆上用${h.k === 'blk' ? '黑' : '紅'}色的字寫著：<br>「${h.t}」` : '牆上好像有寫字，可是太暗了，看不清楚。<br>要是有光就好了。');
   if (h.act === 'box') return R.f.box ? showPhoto() : boxLock();
   if (h.act === 'news') return newsView();
-  if (h.act === 'mirror' && R.f.yend && !broke()) return say('用眼睛看，鏡子裡什麼都沒有。');
+  if (h.act === 'mirror' && R.f.yend && !broke()) return say('敲玻璃的聲音，是從鏡子裡面傳出來的。<br>用眼睛看，鏡子裡什麼都沒有。<br>可是玻璃上有一小塊霧氣，好像有人正貼著它呼吸。');
   if (h.act === 'mirror' && R.f.yend) return say('鏡子裂了，少了一塊。<br>裂開的鏡子裡，還是照不到我。');
   if (h.act === 'shard') return showItem('img/shard.png', '從鏡子上掉下來的碎片，邊緣很利。', '撿起來', () => { R.f.shard = 1; rsave(); inv(); crackCls(); });
   if (h.act === 'pillow') return pillow();
