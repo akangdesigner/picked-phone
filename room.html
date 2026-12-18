@@ -132,8 +132,17 @@ body.nophone #ph{display:none}
 .wall{container-type:inline-size}
 .crk,.shd,.hs.need{display:none}
 body.crack .crk{display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-body.crack.shardon .shd{display:block;position:absolute;left:47%;top:77%;width:5.5%;transform:translate(-50%,-50%) rotate(64deg) scaleY(.6);filter:brightness(.6) drop-shadow(0 2px 2px rgba(0,0,0,.8));pointer-events:none}
+body.crack.shardon .shd{display:block;position:absolute;left:47%;top:77%;width:5.5%;transform:translate(-50%,-50%) rotate(244deg) scaleY(.6);filter:brightness(.6) drop-shadow(0 2px 2px rgba(0,0,0,.8));pointer-events:none}
 body.crack.shardon .hs.need{display:block}
+body.breaking .hs,body.breaking .turn{visibility:hidden;pointer-events:none}body.breaking #inv,body.breaking #ph{opacity:0;pointer-events:none}
+.crk.b1{clip-path:circle(0 at 33.5% 43%);animation:ck1 .5s steps(4) forwards}
+.crk.b2{clip-path:circle(4.5% at 33.5% 43%);animation:ck2 .42s cubic-bezier(.2,.9,.3,1) forwards}
+@keyframes ck1{to{clip-path:circle(4.5% at 33.5% 43%)}}
+@keyframes ck2{to{clip-path:circle(26% at 33.5% 43%)}}
+.bg.shk:not(.crk){animation:shk .3s}.crk.b2.shk{animation:ck2 .42s cubic-bezier(.2,.9,.3,1) forwards,shk .3s}
+@keyframes shk{0%,100%{transform:none}25%{transform:translate(1.5px,-1px)}50%{transform:translate(-1.5px,1px)}75%{transform:translate(1px,1px)}}
+body.crack.shardon .shd.fall{animation:shf .7s cubic-bezier(.5,0,.9,.6) forwards}
+@keyframes shf{0%{left:34.5%;top:55.5%;width:8%;transform:translate(-50%,-50%) rotate(20deg) scaleY(1)}12%{left:34.6%;top:56.3%;width:8%;transform:translate(-50%,-50%) rotate(25deg) scaleY(1)}84%{left:44%;top:77.5%;width:5.5%;transform:translate(-50%,-50%) rotate(170deg) scaleY(.7)}92%{left:46%;top:75.8%;transform:translate(-50%,-50%) rotate(215deg) scaleY(.8)}100%{left:47%;top:77%;width:5.5%;transform:translate(-50%,-50%) rotate(244deg) scaleY(.6)}}
 .scrawl.blk{color:rgba(0,0,0,1);opacity:.85;filter:blur(1px);white-space:nowrap;font-family:"Kaiti TC","BiauKai",serif;letter-spacing:.3em;text-shadow:none;transition:opacity .4s,filter .4s}
 body.torch .scrawl.blk{opacity:1;filter:blur(.4px)}
 .poster{position:absolute;left:45%;top:40%;width:10%;transform:rotate(-1.5deg);filter:brightness(.62) sepia(.45) contrast(.95);opacity:.95;pointer-events:none;box-shadow:0 2px 6px rgba(0,0,0,.5)}
@@ -383,6 +392,33 @@ function showItem(img, text, btn, fn) {
 }
 const crackCls = () => { document.body.classList.toggle('crack', !!R.f.yend); document.body.classList.toggle('shardon', !!R.f.yend && !R.f.shard); };
 crackCls();
+// 鏡子裂開：鏡頭轉到鏡子 → 先裂一小條 → 裂痕往外爬滿 → 掉一塊到梳妝台上
+function breakMirror() {
+  const i = WALLS.findIndex(w => w.id === 'mirror'), B = document.body.classList;
+  setMode(''); hideSay(); B.add('breaking');
+  els[cur].classList.add('hide'); cur = i; els[i].classList.remove('hide'); pan = 0; place();
+  const c = els[i].querySelector('.crk'), s = els[i].querySelector('.shd');
+  setTimeout(() => { B.add('crack'); c.classList.add('b1'); glass(1); }, 1500);
+  setTimeout(() => { c.classList.replace('b1', 'b2'); els[i].querySelector('.bg').classList.add('shk'); c.classList.add('shk'); glass(2); }, 2500);
+  setTimeout(() => { s.classList.add('fall'); B.add('shardon'); }, 3000);
+  setTimeout(() => glass(3), 3620);
+  setTimeout(() => {
+    B.remove('breaking'); c.classList.remove('b2', 'shk'); s.classList.remove('fall'); els[i].querySelector('.bg').classList.remove('shk');
+    crackCls(); say('鏡子自己裂開了。<br>有一塊掉在梳妝台上。');
+  }, 4700);
+}
+// 玻璃聲：1 細細一聲、2 裂開、3 碎片落在木桌上（音量都壓低，不嚇人）
+let AC = null;
+function glass(k) {
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)(); AC.resume(); const t0 = AC.currentTime;
+    const tone = (at, f, v, d) => { const o = AC.createOscillator(), g = AC.createGain(); o.frequency.value = f; g.gain.setValueAtTime(0, t0 + at); g.gain.linearRampToValueAtTime(v, t0 + at + .003); g.gain.exponentialRampToValueAtTime(.0001, t0 + at + d); o.connect(g).connect(AC.destination); o.start(t0 + at); o.stop(t0 + at + d + .02); };
+    const tick = (at, v, d, hz) => { const n = Math.ceil(AC.sampleRate * d), b = AC.createBuffer(1, n, AC.sampleRate), x = b.getChannelData(0); for (let j = 0; j < n; j++) x[j] = (Math.random() * 2 - 1) * Math.pow(1 - j / n, 4); const q = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain(); q.buffer = b; f.type = 'bandpass'; f.frequency.value = hz; f.Q.value = .8; g.gain.value = v; q.connect(f).connect(g).connect(AC.destination); q.start(t0 + at); };
+    if (k === 1) { tick(0, .16, .04, 3800); tone(0, 4100, .012, .12); }
+    if (k === 2) { tick(0, .28, .09, 3000); for (let j = 0; j < 9; j++) { const a = Math.random() * .32; tick(a, .1, .03, 4200); tone(a, 2600 + Math.random() * 3600, .012, .14 + Math.random() * .2); } }
+    if (k === 3) { tick(0, .22, .05, 900); [0, .09, .15].forEach((a, j) => tone(a, 3300 + j * 640, .018 / (j + 1), .26)); }
+  } catch(e) {}
+}
 // 枕頭：一開始就摸得到裡面有東西，要等鏡子碎片才割得開
 function pillow() {
   if (R.f.key) return say('枕頭被我割開了，棉花都露了出來。');
@@ -567,7 +603,7 @@ addEventListener('message', e => {
   if (m.a === 'seenme' && R.night === 1) { R.night = 2; rsave(); nightCls(); setTimeout(() => { lower(); beat(['照片裡的人彎著腰，伸手去撿地上一支紅色的手機。', '那是我。', '那是昨天晚上，在溪邊那條路上。<br>我想起來了，是我把這支手機撿起來的。'], check); }, 600); }
   if (m.a === 'heard') { R.f.heard = 1; rsave(); }
   if (m.a === 'ysent') { R.f.ysent = 1; rsave(); check(); }
-  if (m.a === 'yend' && !R.f.yend) { setTimeout(() => { lower(); beat(['「你怎麼沒有來」……<br>跟鏡子上的字一模一樣。', '手機裡，她傳的訊息一則一則被收回了。', '桌上的時鐘，又停在四點四十四分。'], () => { R.f.yend = 1; rsave(); setTimeout(() => { crackCls(); say('「啪。」<br>梳妝台那邊，有什麼東西裂開了。'); }, 1200); }); }, 1500); }
+  if (m.a === 'yend' && !R.f.yend) { setTimeout(() => { lower(); beat(['「你怎麼沒有來」……<br>跟鏡子上的字一模一樣。', '手機裡，她傳的訊息一則一則被收回了。', '桌上的時鐘，又停在四點四十四分。'], () => { R.f.yend = 1; rsave(); setTimeout(breakMirror, 600); }); }, 1500); }
   if (m.a === 'bad') { lower(); setTimeout(() => bad(m.k), 500); }
   if (m.a === 'notify' && !document.body.classList.contains('hold')) {
     const t = $('toast'); t.innerHTML = `<b>${m.t}</b>${m.m}`; t.classList.add('on'); $('ph').classList.add('buzz');
