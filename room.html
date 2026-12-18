@@ -339,7 +339,7 @@ function act(h) {
   if (h.act === 'scrawl') return say(mode === 'torch' ? `牆上用${h.k === 'blk' ? '黑' : '紅'}色的字寫著：<br>「${h.t}」` : '牆上好像有寫字，可是太暗了，看不清楚。<br>要是有光就好了。');
   if (h.act === 'box') return R.f.box ? showPhoto() : boxLock();
   if (h.act === 'news') return newsView();
-  if (h.act === 'mirror' && R.f.yend && !broke()) return say(['我一靠近，聲音就停了。<br>鏡子裡只有蠟燭和窗戶。', '我才剛轉頭，後面又敲了一下。', '用眼睛看，鏡子裡什麼都沒有。'][Math.min(peek++, 2)]);
+  if (h.act === 'mirror' && R.f.yend && !broke()) return say('用眼睛看，鏡子裡什麼都沒有。');
   if (h.act === 'mirror' && R.f.yend) return say('鏡子裂了，少了一塊。<br>裂開的鏡子裡，還是照不到我。');
   if (h.act === 'shard') return showItem('img/shard.png', '從鏡子上掉下來的碎片，邊緣很利。', '撿起來', () => { R.f.shard = 1; rsave(); inv(); crackCls(); });
   if (h.act === 'pillow') return pillow();
@@ -394,7 +394,6 @@ function showItem(img, text, btn, fn) {
   o.innerHTML = `<img class="item" src="${img}" alt=""><p class="itxt">${text}</p><button class="ovx">${btn}</button>`;
   o.querySelector('.ovx').onclick = () => { closeOv(); fn(); };
 }
-let peek = 0; // 裂開前點鏡子的次數，越點越接近「要用鏡頭看」
 const broke = () => !!(R.f.broke || R.f.shard || R.f.key);
 const crackCls = () => { document.body.classList.toggle('crack', broke()); document.body.classList.toggle('shardon', broke() && !R.f.shard); document.body.classList.toggle('lure', !!R.f.yend); };
 crackCls();
