@@ -276,7 +276,7 @@ function act(h) {
   if (h.act === 'pickup') { if (R.f.phone) return say('被子上還有手機壓過的痕跡，摸起來是溫的。'); return pickup(); }
   if (h.act === 'cable') {
     if (R.f.cable) return say('抽屜已經空了，底部留著一圈水漬。');
-    if (!R.f.phone) return say('梳妝台的抽屜沒有關緊。');
+    if (!R.f.shot) return say('梳妝台的抽屜沒有關緊。');
     return showItem('img/pbank.png', '抽屜裡只有一顆舊行動電源，線還接在上面。<br>摸起來是濕的，有一股溪水的味道。', '拿走', () => { R.f.cable = 1; rsave(); inv(); say('不知道這顆行動電源還有沒有電。'); });
   }
   if (h.act === 'outlet') {
@@ -317,7 +317,7 @@ function showItem(img, text, btn, fn) {
   o.querySelector('.ovx').onclick = () => { closeOv(); fn(); };
 }
 const ITEMS = [
-  {k:'cable', on: () => R.f.cable, img:'img/pbank.png', use: () => R.f.charged ? say('行動電源接在手機上，小燈一閃一閃。') : R.f.phone ? say('這是一顆舊的行動電源。', [['接上手機', charge], ['先不要', () => {}]]) : say('這是一顆舊的行動電源。')},
+  {k:'cable', on: () => R.f.cable, img:'img/pbank.png', use: () => R.f.charged ? say('行動電源接在手機上，小燈一閃一閃。') : R.f.shot ? say('這是一顆舊的行動電源。', [['接上手機', charge], ['先不要', () => {}]]) : say('這是一顆舊的行動電源。')},
   {k:'photo', on: () => R.f.box, img:'img/sisters.jpg', pic:1, use: () => showPhoto()},
   {k:'card', on: () => R.f.card, img:'img/card.png', pic:1, use: () => showItem('img/card.png', '民國五十七年十二月十二日，陳秀蓮的喜帖。<br>新郎的名字被人用筆塗掉了。', '收起來', () => {})},
 ];
@@ -353,14 +353,31 @@ function startNight() {
 // 開場：醒來，枕頭旁邊有一支不是我的手機
 function pickup() {
   R.f.phone = 1; rsave(); document.body.classList.remove('nophone');
-  say('是一支紅色的手機。<br>這是誰的？');
-  setTimeout(raise, 1600);
+  say('是一支紅色的手機，螢幕亮著，電量只剩 1%。<br>床後面的牆上，貼著一張寫滿字的紙。');
+}
+// 拿著手機點規則紙：決定拍下來，拍完手機沒電
+function shotSeq() {
+  hideSay(); const o = $('ov'); o.className = 'on';
+  o.innerHTML = `<div class="shot"><img src="img/rules.jpg" alt=""><div class="sui"><i></i></div><div class="sfl"></div><div class="sbat"><svg viewBox="0 0 120 60" width="70"><rect x="2" y="8" width="100" height="44" rx="9" fill="none" stroke="#ff3b30" stroke-width="4"/><rect x="106" y="22" width="8" height="16" rx="3" fill="#ff3b30"/><rect x="9" y="15" width="7" height="30" rx="3" fill="#ff3b30"/></svg></div></div><p class="itxt" id="stx">字太多了，一時記不住。<br>先用這支手機拍下來。</p>`;
+  const sh = o.querySelector('.shot');
+  setTimeout(() => { sh.classList.add('snap'); }, 2400);
+  setTimeout(() => { $('stx').innerHTML = '拍到了。'; }, 3200);
+  setTimeout(() => { sh.classList.add('dead'); $('stx').innerHTML = '……螢幕黑掉了。'; }, 4800);
+  setTimeout(() => {
+    closeOv(); R.f.shot = 1; R.f.saidDead = 1; R.f.rules = 1; rsave();
+    phf.contentWindow.postMessage({pp:1, a:'shot'}, '*');
+    say('手機沒電了。<br>這個房間裡有沒有能充電的東西？');
+  }, 7000);
 }
 function rulesView() {
   hideSay(); const o = $('ov'); o.className = 'on';
   o.innerHTML = `<img class="item photo rules" src="img/rules_full.png" alt=""><button class="ovx">放下</button>`;
   const x = o.querySelector('.ovx'); x.style.pointerEvents = 'none'; setTimeout(() => x.style.pointerEvents = '', 500);
-  x.onclick = () => { closeOv(); if (!R.f.rules) { R.f.rules = 1; rsave(); say('這張紙的膠帶還是濕的，<br>好像剛剛才有人貼上去。'); } };
+  x.onclick = () => {
+    closeOv();
+    if (R.f.phone && !R.f.shot && !R.f.charged) return setTimeout(shotSeq, 300);
+    if (!R.f.phone) return say('這張紙的膠帶還是濕的，好像剛剛才有人貼上去。<br>上面的字好多，一時記不住。');
+  };
 }
 function flowerView() {
   say('瓶子裡插著一朵紅花，<br>花瓣上還有水珠。', [['拿起來', pickFlower], ['放著', () => {}]]);
@@ -419,7 +436,10 @@ function bad(k) {
 
 // 手機：點角落 → 拿起來佔滿主畫面；點旁邊 → 放下
 const phf = $('phf');
-const raise = () => { document.body.classList.add('hold'); hideSay(); };
+const raise = () => {
+  if (R.f.phone && !R.f.shot && !R.f.charged) return say('電量只剩 1%，螢幕一直跳出低電量警告。<br>要用的話得快一點。');
+  document.body.classList.add('hold'); hideSay();
+};
 const lower = () => {
   const was = document.body.classList.contains('hold'); document.body.classList.remove('hold');
   if (was && !R.f.charged && !R.f.saidDead) { R.f.saidDead = 1; rsave(); setTimeout(() => say('手機沒電了。<br>這個房間裡有沒有能充電的東西？'), 400); }
@@ -458,7 +478,7 @@ const slots = () => getJ(SK) || [null, null, null];
 const STG = ['手機還沒解鎖', '找她最後去了哪', '那晚的籤詩', '隱藏的照片'];
 function label(r, ph) {
   r = r || {night: 1, f: {}}; ph = ph || {}; const f = r.f || {};
-  if (!f.phone) return '剛醒來'; if (!f.charged) return '找行動電源';
+  if (!f.phone) return '剛醒來'; if (!f.shot && !f.charged) return '床後面的紙'; if (!f.charged) return '找行動電源';
   if ((ph.stage || 0) < 3 && r.night < 2) return STG[ph.stage || 0];
   if (!f.box || !f.back || !f.news) return '房間裡的線索';
   return !f.heard ? '語音留言' : !f.card ? '門邊的牆' : '怡安';

@@ -79,7 +79,8 @@ const PHOTOS = [
   {id:'mk2', k:'market', d:'12月12日 週六 21:44', loc:'東門夜市', dev:''},
   {id:'tmp', k:'temple', d:'12月12日 週六 23:58', loc:'清溪宮', dev:'夜間模式・3 秒'}
 ];
-if (IN_ROOM) PHOTOS.shift(); // 密室：規則紙貼在床後面的牆上，不在相簿
+const RULESHOT = {id:'rules', paper:1, d:'今天 03:33', loc:'', dev:'剛剛拍的'};
+if (IN_ROOM) { PHOTOS.shift(); try { if ((JSON.parse(localStorage.getItem('picked-room-v1') || '{}').f || {}).shot) PHOTOS.push(RULESHOT); } catch(e) {} } // 密室：規則紙要自己拍才進相簿
 const HIDDEN = [
   {id:'h1', k:'street', fig:0, d:'11月19日 週四 22:10', loc:'溪洲路'},
   {id:'h2', k:'dorm', fig:1, d:'11月20日 週五 23:02', loc:'宿舍'},
@@ -583,7 +584,7 @@ const TALK = {
 // 問陌生號碼要提示：第一次講一半，第二次講明白，再問就不耐煩
 const HINTQ = /怎麼辦|卡住|卡關|下一步|提示|要幹嘛|幹嘛|要做什麼|做什麼|怎麼做|幫我|幫幫|救|不知道|然後呢|接下來|help|hint/i;
 const UHINT = {
-  s1: ['她最後去的地方，可以從照片看出來。', '看相簿最後一張照片，是 12/12 半夜拍的。用地圖找那個地點。'],
+  s1: ['她最後去的地方，可以從照片看出來。', '看相簿裡 12/12 半夜拍的那張照片，是她最後拍的。用地圖找那個地點。'],
   s2: ['隱藏的相簿要密碼，答案在她那天晚上求到的籤裡。', '看第十二籤，每一句的第一個字都是數字。'],
   s3: ['隱藏相簿的最後一張照片，你有仔細看嗎？', '打開「已隱藏」的最後一張，是昨天 23:51 拍的。看看照片裡的人是誰。'],
   box: ['書桌上的木盒要密碼。阿嬤每年都會記得一個日子。', '去看備忘錄裡的〈阿嬤說的話〉。'],
@@ -979,7 +980,7 @@ function introCall() {
 // ask＝對方還以為是語晴本人；known＝對方已經知道是陌生人撿到；對方不跟你聊了就改用系統通知
 const NUDGE = {
   0: [{at: 120, who: 'yun', ask: '語晴～小饅頭生日那天的蛋糕照片傳我啦 🎂'}],
-  1: [{at: 180, who: 'kai', ask: '語晴 你那天傳給我的那張廟的照片是哪裡？', known: '欸 撿到手機的 你看過她相簿最後一張了嗎？那是她傳給我的最後一張照片', sys: ['pho', '相簿', '回憶：12月12日 深夜', 'photos']},
+  1: [{at: 180, who: 'kai', ask: '語晴 你那天傳給我的那張廟的照片是哪裡？', known: '欸 撿到手機的 你看過她相簿裡 12/12 半夜那張了嗎？那是她傳給我的最後一張照片', sys: ['pho', '相簿', '回憶：12月12日 深夜', 'photos']},
       {at: 360, who: 'mom', ask: '晴晴 你那天打給我說在廟裡 是哪一間廟？', known: '你還在嗎 她最後一次打給我 說她在一間廟裡 照片上應該看得到地點', sys: ['map', '地圖', '12月12日的時間軸，有 1 個地點沒有顯示', 'map']}],
   2: [{at: 180, who: 'kai', ask: '語晴 你上次說抽到的籤很怪 是寫什麼', known: '她那晚有去求籤 求籤 App 裡應該還有紀錄', sys: ['tem', '求籤', '你有 1 則籤詩尚未解籤', 'temple']},
       {at: 360, who: 'mom', ask: '晴晴 阿嬤說你上次求的籤 每一句開頭都是數字 很少見', known: '她阿嬤說 她求的那支籤每一句開頭都是數字 很少見', sys: ['tem', '求籤', '解籤小提示：留意每一句的第一個字', 'temple']}]
@@ -1032,6 +1033,7 @@ if (IN_ROOM) {
     const m = e.data; if (!m || !m.pp) return;
     if (m.a === 'torch') setT(m.on);
     if (m.a === 'power') powerOn();
+    if (m.a === 'shot' && !PHOTOS.includes(RULESHOT)) PHOTOS.push(RULESHOT);
     if (m.a === 'vm') { S.vm = 1; save(); banner(IC.phn, '電話', '語音信箱：1 則新留言', () => { ptabP = 'vm'; open('phone'); }); if (cur === 'home') renderHome(); }
     if (m.a === 'yian') {
       if (!S.name) { // 還不知道你的名字：陌生號碼先問
