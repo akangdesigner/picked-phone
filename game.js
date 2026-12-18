@@ -45,7 +45,7 @@ unk:'<span>?</span>'
 };
 
 /* ---------- 照片 ---------- */
-const RULES = `<ol><li><span class="r">手上拿紅花</span>的人，說的話都是假的。</li><li>照片裡<span class="r">沒有影子</span>的人，不要回他訊息。</li><li>凌晨 <span class="r">3:33</span> 的語音留言，要倒著聽。</li><li>叫你<span class="r">全名</span>的人，不是你認識的人。</li><li>籤詩要擲到<span class="r">聖筊</span>，才算數。</li><li>路邊<span class="r">紅色</span>的東西，不要撿。</li></ol>`;
+const RULES = `<ol><li>桌上的<span class="r">紅花</span>，是給要走的人的。</li><li>手上拿<span class="r">紅花</span>的人，說的話都是假的。</li><li>照片裡<span class="r">沒有影子</span>的人，不要回他訊息。</li><li>凌晨 <span class="r">4:44</span> 的語音留言，要倒著聽。</li><li>半夜有人<span class="r">叫你</span>，不要應。</li><li>籤詩要擲到<span class="r">聖筊</span>，才算數。</li><li>路邊的<span class="r">紅包</span>，不要撿。</li><li>新床安好之後，不可以<span class="r">空著</span>。</li></ol>`;
 
 function scene(kind, fig) {
   const sky = {cat:'#2a2430', market:'#1d1626', school:'#3d5a78', temple:'#120a0c', dorm:'#1b1e2e', street:'#16141c'}[kind] || '#111';
@@ -79,7 +79,7 @@ const PHOTOS = [
   {id:'mk2', k:'market', d:'12月12日 週六 21:44', loc:'東門夜市', dev:''},
   {id:'tmp', k:'temple', d:'12月12日 週六 23:58', loc:'清溪宮', dev:'夜間模式・3 秒'}
 ];
-const RULESHOT = {id:'rules', paper:1, d:'今天 03:33', loc:'', dev:'剛剛拍的'};
+const RULESHOT = {id:'rules', paper:1, d:'今天 04:44', loc:'', dev:'剛剛拍的'};
 if (IN_ROOM) { PHOTOS.shift(); try { if ((JSON.parse(localStorage.getItem('picked-room-v1') || '{}').f || {}).shot) PHOTOS.push(RULESHOT); } catch(e) {} } // 密室：規則紙要自己拍才進相簿
 const HIDDEN = [
   {id:'h1', k:'street', fig:0, d:'11月19日 週四 22:10', loc:'溪洲路'},
@@ -124,7 +124,7 @@ const CHATS = [
     ['ts','12/1（二）'],['l','12 月限定！免費貼圖已上架，期限內下載就送。','12:00']]}
 ];
 const SMS = [
-  {id:'unk', n:'+886 9••• ••• 333', av:AV.unk, c:'#2a2a2e', msgs:[['ts','今天'],['l','真的真的很對不起……','03:33'],['l','我不是故意的……','03:34'],['l','我會盡量幫你的。','03:35']], reply:['不要怪我……','你遇到麻煩的話，就跟我說。我會幫你的。']},
+  {id:'unk', n:'+886 9••• ••• 444', av:AV.unk, c:'#2a2a2e', msgs:[['ts','今天'],['l','真的真的很對不起……','04:44'],['l','我不是故意的……','04:45'],['l','我會盡量幫你的。','04:46']], reply:['不要怪我……','你遇到麻煩的話，就跟我說。我會幫你的。']},
   {id:'pkg', n:'店到店取件', av:'<span>📦</span>', c:'#ee4d2d', official:1, msgs:[['ts','12/13（日）'],['l','【店到店】您的包裹已送達 宿舍旁門市，請於 12/20 前取件，取件驗證碼 7724。','09:12']]},
   {id:'tel', n:'電信公司', av:'<span>📶</span>', c:'#0b5ea8', official:1, msgs:[['ts','12/05（六）'],['l','【電信】您 11 月帳單金額 $499，繳費期限 12/20。','10:00']]},
   {id:'otp', n:'網路銀行', av:'<span>🏦</span>', c:'#555', official:1, msgs:[['ts','12/12（六）'],['l','【網銀】您的驗證碼為 482913，請勿告知他人。','22:47']]}
@@ -244,7 +244,7 @@ function renderLockNts() {
   <div class="nt"><small>3 天前</small><b>提醒事項</b>別忘了小饅頭生日 03/12 🎂</div>
   <div class="nt"><small>12/14</small><b>未接來電</b>媽媽（5）</div>
   <div class="nt"><small>12/13</small><b>LINE</b>期末報告🔥：有人聯絡得到她嗎（+12）</div>
-  <div class="nt"><small>03:35</small><b>+886 9••• ••• 333</b>真的真的很對不起……（+2）</div>`;
+  <div class="nt"><small>04:46</small><b>+886 9••• ••• 444</b>真的真的很對不起……（+2）</div>`;
 }
 renderLockNts();
 let sy = null;
@@ -585,7 +585,7 @@ const TALK = {
   grp: {her: [['？？？','小芸'],['語晴你終於出現了','小芸'],['你在哪啦','阿凱']],
         steps: [[['……等等 這不是語晴吧','阿凱'],['你是誰','阿凱']], [['語晴 12/12 晚上說她要去「問神明」','阿凱'],['之後就沒消息了','阿凱']], [['好了 不要再亂傳','阿凱'],'SYS:阿凱已將你移出群組']],
         off1: [['這誰啊','阿凱']], off2: [['不要亂','阿凱'],'SYS:阿凱已將你移出群組']},
-  unk: {steps: [['不要怪我……','你遇到麻煩的話，就跟我說。我會幫你的。'], ['你叫什麼名字？'], ['……好。', IN_ROOM ? '床後面牆上那張紙，你看過了嗎' : '相簿第一張，你看過了嗎'], ['3:33 再說。']], silentOff: 1}
+  unk: {steps: [['不要怪我……','你遇到麻煩的話，就跟我說。我會幫你的。'], [IN_ROOM ? '床後面牆上那張紙，你看過了嗎' : '相簿第一張，你看過了嗎'], ['4:44 再說。']], silentOff: 1}
 };
 // 問陌生號碼要提示：第一次講一半，第二次講明白，再問就不耐煩
 const HINTQ = /怎麼辦|卡住|卡關|下一步|提示|要幹嘛|幹嘛|要做什麼|做什麼|怎麼做|幫我|幫幫|救|不知道|然後呢|接下來|help|hint/i;
@@ -617,18 +617,14 @@ const convOf = (src, t) => S.conv[src + ':' + t.id] = S.conv[src + ':' + t.id] |
 function pickReply(src, t, v) {
   const T = TALK[t.id], c = convOf(src, t); if (!T) return null;
   let out;
-  if (t.id === 'unk' && S.yianWait) { S.name = v.replace(/[^\p{L}\p{N}]/gu, '').slice(0, 8) || v.slice(0, 8); S.yianWait = 0; c.n = Math.max(c.n, 3); save(); setTimeout(yianMsg, 8000); return ['……好。']; }
   if (t.id === 'unk' && IN_ROOM && HINTQ.test(v)) {
     if (c.n === 0) { c.n = 1; save(); return T.steps[0].concat(hintReply()); }
-    if (c.n === 2) return ['先告訴我，你叫什麼名字。'];
     return hintReply();
   }
   if (c.done) return null;
   // 第一次回：對方以為是語晴本人；除非一開口就露餡（說撿到、說我是誰）
   if (T.her && !c.n && !c.her) { c.her = 1; save(); if (!REVEAL.test(v)) { c.her = 2; save(); return T.her; } }
   if (c.her === 2 && !c.n && T.herNext) { c.n = 1; save(); return T.herNext; }
-  // 陌生號碼問完名字：下一句不管寫什麼都當成名字（阿嬤的方法：替身要交出名字）
-  if (t.id === 'unk' && c.n === 2) { S.name = v.replace(/[^\p{L}\p{N}]/gu, '').slice(0, 8) || v.slice(0, 8); out = T.steps[c.n++]; save(); return out; }
   if (!REL.test(v) && !(c.her && !c.n)) { // 剛以為是語晴的下一句：不管講什麼都直接起疑
     if (T.silentOff) return null;
     if (c.off) { out = T.off2; c.done = 1; }
@@ -833,7 +829,7 @@ const searchI = (ph = '搜尋') => `<div class="srch">${SV.search}<span>${ph}</s
 
 /* ---------- 電話（照 iOS） ---------- */
 let ptabP = 'rec', recF = 'all';
-const CALLS = [['媽媽','行動電話',12,14,'21:15',1,5],['媽媽','行動電話',12,13,'10:20',1,3],['+886 9••• ••• 333','台灣',12,14,'03:33',1,1],['阿凱','行動電話',12,13,'09:02',1,2],['小芸','行動電話',12,12,'18:40',0,1],['阿嬤','住家',12,6,'19:30',0,1]];
+const CALLS = [['媽媽','行動電話',12,14,'21:15',1,5],['媽媽','行動電話',12,13,'10:20',1,3],['+886 9••• ••• 444','台灣',12,14,'04:44',1,1],['阿凱','行動電話',12,13,'09:02',1,2],['小芸','行動電話',12,12,'18:40',0,1],['阿嬤','住家',12,6,'19:30',0,1]];
 const CONTACTS = ['小芸','怡安','阿凱','阿嬤','媽媽','爸爸','宿舍櫃台','房東 林先生'];
 function renderPhone() {
   S.read.calls = 1; save();
@@ -852,7 +848,7 @@ function renderPhone() {
   } else {
     if (S.vm) S.vmSeen = 1;
     body = navI('<span class="lk">問候語</span>', '') + `<div class="hd">語音信箱</div><div class="body">${!S.vm ? '<div class="iempty">沒有語音留言</div>' :
-      `<div class="vm"><div class="vm-h"><span class="dot${S.vmHeard ? ' off' : ''}"></span><b>+886 9••• ••• 333</b><small>今天 03:33</small></div>
+      `<div class="vm"><div class="vm-h"><span class="dot${S.vmHeard ? ' off' : ''}"></span><b>+886 9••• ••• 444</b><small>今天 04:44</small></div>
       <div class="vm-p"><button id="vmplay" class="vm-b">▶</button><div class="vm-bar"><i id="vmprog"></i></div><span class="vm-t">0:07</span><button id="vmmore" class="vm-m">⋯</button></div>
       <div class="vm-menu" id="vmmenu"><button data-v="share">分享</button><button data-v="del">刪除</button></div>
       <p class="vm-tx" id="vmtx">「角牆的邊右門在我」</p><p class="vm-q">語音留言轉錄（信心度低）</p></div>`}</div>`;
@@ -1044,24 +1040,38 @@ if (IN_ROOM) {
     if (m.a === 'power') powerOn();
     if (m.a === 'shot' && !PHOTOS.includes(RULESHOT)) PHOTOS.push(RULESHOT);
     if (m.a === 'vm') { S.vm = 1; save(); banner(IC.phn, '電話', '語音信箱：1 則新留言', () => { ptabP = 'vm'; open('phone'); }); if (cur === 'home') renderHome(); }
+    if (m.a === 'yian2') yianEnd();
     if (m.a === 'yian') {
-      if (!S.name) { // 還不知道你的名字：陌生號碼先問
-        const u = SMS.find(t => t.id === 'unk'), hm = pad2(new Date().getHours()) + ':' + pad2(new Date().getMinutes());
-        S.yianWait = 1; ensureToday(u, 'sms'); pushMsg('sms', u, ['l', '你叫什麼名字？', hm]); u.unread = 1; save();
-        banner(IC.msg, '+886 9••• ••• 333', '你叫什麼名字？', () => { renderList('sms'); openChat('sms', 'unk'); });
-        return;
-      }
       yianMsg();
     }
   });
 }
+// 怡安：叫「正雄」，說要幫你開門，只要你回一個「好」
+function yianPush(text) {
+  const th = CHATS.find(t => t.id === 'yian'), d = new Date(), hm = pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+  ensureToday(th, 'chat'); const m = ['l', text, hm]; pushMsg('chat', th, m);
+  if (ct === th && cur === 'chatl') { addMsg(m, th); return; }
+  th.unread = 1; UNREAD.yian = (UNREAD.yian || 0) + 1; save();
+  banner(IC.chat, 'LINE', '怡安：' + text, () => { renderList('chat'); openChat('chat', 'yian'); });
+  if (cur === 'home') renderHome(); if (cur === 'chatapp') renderList('chat');
+}
 function yianMsg() {
-      const th = CHATS.find(t => t.id === 'yian'); if (th.msgs.length) return;
-      const d = new Date(), hm = pad2(d.getHours()) + ':' + pad2(d.getMinutes()), nm = S.name;
-      ensureToday(th, 'chat'); pushMsg('chat', th, ['l', nm + '，你終於來了。', hm]); th.unread = 1; UNREAD.yian = 1; save();
-      banner(IC.chat, 'LINE', '怡安：' + nm + '，你終於來了。', () => { renderList('chat'); openChat('chat', 'yian'); });
-      toRoom({a:'ysent'});
-      if (cur === 'home') renderHome(); if (cur === 'chatapp') renderList('chat');
+  const th = CHATS.find(t => t.id === 'yian'); if (th.msgs.length) return;
+  const L = ['正雄', '你被關在房間裡對不對', '我在外面 我幫你開門', '你只要回我一個「好」'];
+  L.forEach((t, k) => setTimeout(() => { yianPush(t); if (k === L.length - 1) toRoom({a:'ysent'}); }, k * 3500));
+}
+// 不回她：越傳越急，最後一句跟鏡子上的字一樣，然後全部收回
+function yianEnd() {
+  const th = CHATS.find(t => t.id === 'yian');
+  if (th.msgs.some(m => m[0] === 'sys')) return;
+  yianPush('正雄？');
+  setTimeout(() => yianPush('你怎麼沒有來'), 4000);
+  setTimeout(() => {
+    const rc = m => m[0] === 'l' ? ['sys', '怡安已收回訊息'] : m;
+    th.msgs = th.msgs.map(rc); S.hist['chat:yian'] = (S.hist['chat:yian'] || []).map(rc); save();
+    if (ct === th && cur === 'chatl') openChat('chat', 'yian'); else if (cur === 'chatapp') renderList('chat');
+    toRoom({a:'yend'});
+  }, 9000);
 }
 // 已解鎖過：重新整理直接回到上次的畫面，不用再滑一次、輸一次密碼
 if (S.stage >= 1) {

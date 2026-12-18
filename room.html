@@ -206,7 +206,7 @@ const WALLS = [
       {x:50,y:47,r:70,act:'rules',t:''}],
     ghost:[{n:1,x:36,y:46,w:30,h:38}], scrawl:[{x:4.5,y:62,t:'等　你　等　你　等　你',s:13}] },
   { id:'desk', hs:[
-      {x:32.5,y:65,r:50,t:'時鐘停在三點三十三分。<br>秒針一直在抖，可是沒有往前走。'},
+      {x:32.5,y:65,r:50,t:'時鐘停在四點四十四分。<br>秒針一直在抖，可是沒有往前走。'},
       {x:48.6,y:58,r:45,act:'flower',t:''},
       {x:71,y:65,r:50,act:'box',t:''},
       {x:50,y:87,r:70,t:'書桌的抽屜卡住了，拉不開。<br>搖一下，聽得到裡面有東西在滑動。'}],
@@ -357,6 +357,7 @@ function showItem(img, text, btn, fn) {
 const ITEMS = [
   {k:'cable', on: () => R.f.cable, img:'img/pbank.png', use: () => R.f.charged ? say('行動電源接在手機上，小燈一閃一閃。') : R.f.shot ? say('這是一顆舊的行動電源。', [['接上手機', charge], ['先不要', () => {}]]) : say('這是一顆舊的行動電源。')},
   {k:'photo', on: () => R.f.box, img:'img/sisters.jpg', pic:1, use: () => showPhoto()},
+  {k:'id', on: () => true, img:'img/idcard.svg', pic:1, use: () => showItem('img/idcard.svg', '我的學生證。<br>林宥辰，中文系三年級。', '收起來', () => {})},
   {k:'card', on: () => R.f.card, img:'img/card.png', pic:1, use: () => showItem('img/card.png', '民國五十七年十二月十二日，陳秀蓮的喜帖。<br>新郎的名字被人用筆塗掉了。', '收起來', () => {})},
 ];
 function inv() {
@@ -371,7 +372,7 @@ function charge() {
 }
 function closeOv() { $('ov').className = ''; $('ov').innerHTML = ''; }
 
-// 不分夜：手機線＋房間線都做完 → 3:33 語音留言 → 門邊的磚 → 喜帖 → 怡安
+// 不分夜：手機線＋房間線都做完 → 4:44 語音留言 → 門邊的磚 → 喜帖 → 怡安
 let yianT = null;
 function sendYian() { if (R.f.yian || !R.f.card) return; R.f.yian = 1; rsave(); phf.contentWindow.postMessage({pp:1, a:'yian'}, '*'); check(); }
 function brick() {
@@ -433,7 +434,7 @@ function rulesView() {
   };
 }
 function flowerView() {
-  say('瓶子裡插著一朵紅花，<br>花瓣上還有水珠。', [['拿起來', pickFlower], ['放著', () => {}]]);
+  say('瓶子裡插著一朵紅色的彼岸花，<br>花瓣細細長長地往外翻，上面還有水珠。', [['拿起來', pickFlower], ['放著', () => {}]]);
 }
 // 拿起紅花：手機自己拍了一張你拿著紅花的照片
 function pickFlower() {
@@ -458,11 +459,14 @@ function check() {
     R.f.vm = 1; rsave(); say('桌上的時鐘好像動了。');
     phf.contentWindow.postMessage({pp:1, a:'vm'}, '*');
   }, 4500);
-  if (R.f.ysent && !endT) endT = setTimeout(() => beat(['怡安沒有再傳訊息來。', '桌上的時鐘，又停在三點三十三分。'], () => {
-    const o = $('nt'); o.className = 'on';
-    o.innerHTML = '<p class="nt3" style="opacity:.6">第三段製作中</p><button class="ovx" id="ntx">留在房間</button>';
-    $('ntx').onclick = () => { o.className = ''; };
-  }), 40000);
+  // 怡安說完「回我一個好」後不回她 → 25 秒後她越傳越急、最後全部收回
+  if (R.f.ysent && !R.f.yend && !endT) endT = setTimeout(() => phf.contentWindow.postMessage({pp:1, a:'yian2'}, '*'), 25000);
+  if (R.f.yend) toBeContinued();
+}
+function toBeContinued() {
+  const o = $('nt'); o.className = 'on';
+  o.innerHTML = '<p class="nt3" style="opacity:.6">第三段製作中</p><button class="ovx" id="ntx">留在房間</button>';
+  $('ntx').onclick = () => { o.className = ''; };
 }
 // 認出報紙上的新娘就是秀蓮 → 時鐘動、語音留言進來
 function link(t) { R.f.linked = 1; rsave(); say(t); check(); }
@@ -474,7 +478,7 @@ function beat(lines, cb) {
 }
 // 壞結局
 const BAD = {
-  yian: ['你回了她的訊息。', '她一直沒有已讀。<br>可是你聽到有人在你耳邊說：「好。」'],
+  yian: ['你回了她一個「好」。', '門開了。外面不是走廊，是那條溪邊的路。<br>路口站著一個穿紅衣服的人，在等你。'],
   flower: ['你拿起了紅花。', '你成為了一張照片，<br>會永遠困在這裡。']
 };
 function bad(k) {
@@ -505,6 +509,7 @@ addEventListener('message', e => {
   if (m.a === 'seenme' && R.night === 1) { R.night = 2; rsave(); nightCls(); setTimeout(() => { lower(); beat(['照片裡的人彎著腰，伸手去撿地上一支紅色的手機。', '那是我。', '那是昨天晚上，在溪邊那條路上。<br>我想起來了，是我把這支手機撿起來的。'], check); }, 600); }
   if (m.a === 'heard') { R.f.heard = 1; rsave(); }
   if (m.a === 'ysent') { R.f.ysent = 1; rsave(); check(); }
+  if (m.a === 'yend' && !R.f.yend) { setTimeout(() => { lower(); beat(['她傳的訊息，一則一則被收回了。', '最後那一句「你怎麼沒有來」，<br>跟鏡子上的字一模一樣。', '桌上的時鐘，又停在四點四十四分。'], () => { R.f.yend = 1; rsave(); toBeContinued(); }); }, 1500); }
   if (m.a === 'bad') { lower(); setTimeout(() => bad(m.k), 500); }
   if (m.a === 'notify' && !document.body.classList.contains('hold')) {
     const t = $('toast'); t.innerHTML = `<b>${m.t}</b>${m.m}`; t.classList.add('on'); $('ph').classList.add('buzz');
