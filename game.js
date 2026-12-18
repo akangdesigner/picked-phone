@@ -1046,6 +1046,12 @@ if (IN_ROOM) {
     }
   });
 }
+// 聊天裡的照片：點一下全螢幕看，再點一下關掉
+document.addEventListener('click', e => {
+  const i = e.target.closest('.mpic img'); if (!i) return;
+  const v = document.createElement('div'); v.className = 'pview'; v.innerHTML = `<img src="${i.src}" alt="">`;
+  v.onclick = () => v.remove(); (document.querySelector('.phone') || document.body).appendChild(v);
+});
 // 怡安：叫「正雄」，說要幫你開門，只要你回一個「好」
 function yianPush(text) {
   const th = CHATS.find(t => t.id === 'yian'), d = new Date(), hm = pad2(d.getHours()) + ':' + pad2(d.getMinutes());

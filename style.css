@@ -550,3 +550,5 @@ body.inroom #sb{cursor:pointer}
 .vm-q{margin:4px 0 0;font-size:12px;color:#8a8a8e}
 
 .mpic{max-width:200px;border-radius:14px;overflow:hidden;margin:2px 0}.mpic img{display:block;width:100%;height:auto}
+.mpic img{cursor:zoom-in}
+.pview{position:fixed;inset:0;z-index:999;background:#000;display:flex;align-items:center;justify-content:center}.pview img{max-width:100%;max-height:100%;object-fit:contain}
