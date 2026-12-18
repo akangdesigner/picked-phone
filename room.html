@@ -238,7 +238,7 @@ const els = WALLS.map((w, i) => {
   const d = document.createElement('div'); d.className = 'wall' + (i ? ' hide' : '');
   d.innerHTML = `<img class="bg" src="img/room/${w.id}.jpg" alt="">` +
     w.ghost.map(g => `<div class="ghost n${g.n}" style="left:${g.x}%;top:${g.y}%;width:${g.w}%;height:${g.h}%"><img src="img/room/bride.jpg" alt=""></div>`).join('') +
-    (w.id === 'bed' ? '<div class="bedph" id="bedph"></div><img class="poster" src="img/room/rulesw.png" alt="">' : '') +
+    (w.id === 'bed' ? '<div class="bedph" id="bedph"></div><img class="poster" src="img/room/rulesw.png?v=3" alt="">' : '') +
     w.scrawl.map(s => `<div class="scrawl ${s.k || ''}" style="left:${s.x}%;top:${s.y}%;font-size:calc(${s.s} * .13cqw)">${s.t}</div>`).join('') +
     w.hs.map((h, j) => `<div class="hs${h.nodot ? ' nodot' : ''}" data-j="${j}" style="left:${h.x}%;top:${h.y}%;width:${h.r}px;height:${h.r}px"></div>`).join('');
   view.appendChild(d); return d;
@@ -437,7 +437,7 @@ function shotSeq() {
 }
 function rulesView() {
   hideSay(); const o = $('ov'); o.className = 'on';
-  o.innerHTML = `<img class="item photo rules" src="img/rules_full.png" alt=""><button class="ovx">放下</button>`;
+  o.innerHTML = `<img class="item photo rules" src="img/rules_full.png?v=3" alt=""><button class="ovx">放下</button>`;
   const x = o.querySelector('.ovx'); x.style.pointerEvents = 'none'; setTimeout(() => x.style.pointerEvents = '', 500);
   x.onclick = () => {
     closeOv();
@@ -511,6 +511,7 @@ const raise = () => {
 };
 const lower = () => {
   const was = document.body.classList.contains('hold'); document.body.classList.remove('hold');
+  if (was && R.f.heard && !R.f.card && !R.f.saidVm) { R.f.saidVm = 1; rsave(); setTimeout(() => say('那則留言轉錄出來的字，念起來不像人話。<br>床後面那張紙，第四條是怎麼寫的？'), 400); }
   if (was && !R.f.charged && !R.f.saidDead) { R.f.saidDead = 1; rsave(); setTimeout(() => say('手機沒電了。<br>這個房間裡有沒有能充電的東西？'), 400); }
 };
 $('ph').onclick = raise;

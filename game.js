@@ -45,7 +45,7 @@ unk:'<span>?</span>'
 };
 
 /* ---------- 照片 ---------- */
-const RULES = `<ol><li>桌上的<span class="r">紅花</span>，是給要走的人的。</li><li>手上拿<span class="r">紅花</span>的人，說的話都是假的。</li><li>照片裡<span class="r">沒有影子</span>的人，不要回他訊息。</li><li>凌晨 <span class="r">4:44</span> 的語音留言，要倒著聽。</li><li>半夜有人<span class="r">叫你</span>，不要應。</li><li>籤詩要擲到<span class="r">聖筊</span>，才算數。</li><li>路邊的<span class="r">紅包</span>，不要撿。</li><li>新床安好之後，不可以<span class="r">空著</span>。</li></ol>`;
+const RULES = `<ol><li>桌上的<span class="r">紅花</span>，是給要走的人的。</li><li>手上拿<span class="r">紅花</span>的人，說的話都是假的。</li><li>照片裡<span class="r">沒有影子</span>的人，不要回他訊息。</li><li>凌晨 <span class="r">4:44</span> 的語音留言，要倒著聽。</li><li>半夜有人<span class="r">叫你</span>，不要應。</li><li>籤詩要擲到<span class="r">聖筊</span>，才算數。</li><li>路邊的<span class="r">紅包</span>，不要撿。</li><li>出嫁前一晚，新床上要有人<span class="r">陪新娘睡</span>。</li></ol>`;
 
 function scene(kind, fig) {
   const sky = {cat:'#2a2430', market:'#1d1626', school:'#3d5a78', temple:'#120a0c', dorm:'#1b1e2e', street:'#16141c'}[kind] || '#111';
