@@ -133,11 +133,20 @@ body.nophone #ph{display:none}
 .scrawl.blk{color:rgba(0,0,0,1);opacity:.85;filter:blur(1px);white-space:nowrap;font-family:"Kaiti TC","BiauKai",serif;letter-spacing:.3em;text-shadow:none;transition:opacity .4s,filter .4s}
 body.torch .scrawl.blk{opacity:1;filter:blur(.4px)}
 .poster{position:absolute;left:45%;top:40%;width:10%;transform:rotate(-1.5deg);filter:brightness(.62) sepia(.45) contrast(.95);opacity:.95;pointer-events:none;box-shadow:0 2px 6px rgba(0,0,0,.5)}
-#ov .paper68{width:min(380px,90vw);max-height:78vh;overflow:auto;background:#e6d9b8;color:#2b2217;padding:18px 18px 20px;font-family:"Songti TC","PMingLiU",serif;font-size:13.5px;line-height:1.7;box-shadow:0 10px 40px rgba(0,0,0,.8);filter:sepia(.25)}
-#ov .paper68 .p68d{font-size:11.5px;color:#6b5a40;border-bottom:1px solid #8a7656;padding-bottom:6px;margin-bottom:8px}
-#ov .paper68 h4{margin:2px 0 8px;font-size:19px;letter-spacing:.08em}
-#ov .paper68 p{margin:0 0 6px;text-indent:2em}
-#ov .paper68 .p68c{margin-top:12px;padding-top:10px;border-top:2px double #8a7656;font-size:13.5px;color:#3d3122}
+#ov .clips{width:min(400px,92vw);max-height:80vh;overflow:auto;padding:6px 4px 10px;display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:flex-start}
+#ov .clip{background:linear-gradient(170deg,#e9dcbc,#d9c79e);color:#2b2217;padding:10px 12px 12px;font-family:"Songti TC","PMingLiU",serif;font-size:12.5px;line-height:1.65;box-shadow:0 4px 14px rgba(0,0,0,.6);filter:sepia(.25)}
+#ov .clip .cd{font-size:10.5px;color:#6b5a40;border-bottom:1px solid #8a7656;padding-bottom:3px;margin-bottom:5px}
+#ov .clip h4{margin:2px 0 6px;font-size:18px;letter-spacing:.06em}
+#ov .clip h5{margin:2px 0 5px;font-size:15px;letter-spacing:.3em;text-align:center}
+#ov .clip p{margin:0 0 5px;text-indent:2em}
+#ov .clip p.cc{text-indent:0;text-align:center}
+#ov .clip.c1{width:44%;transform:rotate(-2deg)}
+#ov .clip.c2{width:100%;transform:rotate(.6deg)}
+#ov .clip.c3{width:52%;transform:rotate(1.5deg)}
+#ov .clip.c4{width:38%;transform:rotate(-1.8deg)}
+#ov .clip.c5{width:58%;transform:rotate(-.8deg);filter:sepia(.1)}
+#ov .clip.c7{width:100%;transform:rotate(1deg)}
+#ov .clip.c6{width:34%;transform:rotate(2deg);font-size:12px}
 #ov .itxt{margin-top:18px;font-size:15px;line-height:1.8;text-align:center;color:#ddd}
 #inv{position:fixed;right:58px;bottom:calc(14px + env(safe-area-inset-bottom));height:60px;padding:6px 52px 6px 6px;border-radius:16px;background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.15);display:flex;gap:6px;align-items:center;z-index:6;transition:opacity .3s}
 #inv:empty{padding:0;width:96px}
@@ -334,17 +343,19 @@ function showPhoto() {
 // 窗戶上的舊報紙：新聞寫完整，關係不明講
 function newsView() {
   hideSay(); const o = $('ov'); o.className = 'on';
-  o.innerHTML = `<div class="paper68"><div class="p68d">民國五十七年十二月十三日　星期五</div>
-<h4>溪洲新娘婚前夜溺斃</h4>
-<p>【本報訊】溪洲陳家次女陳秀蓮，十九歲，原定十三日出嫁。十二日深夜，家人發現新房空無一人，床上的嫁衣疊得整整齊齊。翌晨，村人在石橋下的溪中尋獲遺體。</p>
-<p>據附近居民說，當晚曾看到一名穿紅衣的女子站在溪邊，一直望著路口的方向，站了很久。</p>
-<p>同一晚，同村青年林正雄騎著腳踏車，帶著包袱，在路口被家人攔下帶回。林家表示，他只是要去鎮上找朋友。</p>
-<p>陳家長女秀琴對記者說，妹妹這陣子一直很安靜，沒有什麼異樣。</p>
-<div class="p68c"><b>【鄉里閒談】</b>　老一輩講，女兒未嫁就走，入不了自家的神主牌，也進不了夫家的門，只能在外頭飄。要嘛有人肯娶她，要嘛就得等，等一個肯替她的人。</div></div><button class="ovx">放下</button>`;
+  o.innerHTML = `<div class="clips">
+<div class="clip c1"><div class="cd">民國五十七年十二月十日</div><h5>結婚啟事</h5><p class="cc">吳府長男　文德<br>陳府次女　秀蓮<br>謹訂於十二月十三日<br>舉行婚禮</p></div>
+<div class="clip c2"><div class="cd">民國五十七年十二月十三日</div><h4>溪洲新娘婚前夜溺斃</h4><p>溪洲陳家次女陳秀蓮，十九歲，原定今日出嫁。十二日深夜，家人發現新房空無一人，床上的嫁衣疊得整整齊齊。今晨村人在石橋下的溪中尋獲遺體。</p><p>附近居民說，當晚曾看到一名穿紅衣的女子站在溪邊，一直望著路口的方向，站了很久。</p><p>陳家長女秀琴說，妹妹這陣子一直很安靜，沒有什麼異樣。</p></div>
+<div class="clip c3"><div class="cd">民國五十七年十二月十五日</div><h5>聲明</h5><p class="cc">小兒正雄十二日夜係騎車赴鎮上訪友，<br>當晚即由家人接回，與他事無涉。<br>外界傳言，請勿輕信。<br>林家　謹啟</p></div>
+<div class="clip c4"><div class="cd">民國五十八年一月八日</div><h5>結婚啟事</h5><p class="cc">林府長男　正雄<br>王府長女　美玉<br>謹訂於一月十二日舉行婚禮</p></div>
+<div class="clip c5"><div class="cd">民國六十一年八月三日</div><h5>石橋夜間勿近</h5><p>溪洲里長表示，近來常有村民反映，入夜後在石橋附近聽到女子叫人的聲音，叫的都是同一個名字。里長呼籲民眾夜間避免靠近，若聽見有人叫喚，切勿回應。</p></div>
+<div class="clip c7"><div class="cd">民國八十六年十一月二十日</div><h5>路邊撿紅包　騎士嚇壞</h5><p>溪洲路一名機車騎士日前在路邊撿到一個紅包，打開一看，裡面只有一撮頭髮、一張紙寫著生辰，還有一張女子穿舊式嫁衣的黑白照片。地方老人說這叫「討嫁」，撿到的人就要娶她。騎士連夜把紅包送到廟裡，廟方說，隔天早上紅包就不見了。</p></div>
+<div class="clip c6"><b>【鄉里閒談】</b>老一輩講，女兒未嫁就走，入不了自家的神主牌，也進不了夫家的門，只能在外頭飄。要嘛有人肯娶她，要嘛就得等，等一個肯替她的人。</div>
+</div><button class="ovx">放下</button>`;
   const x = o.querySelector('.ovx'); x.style.pointerEvents = 'none'; setTimeout(() => x.style.pointerEvents = '', 600);
   x.onclick = () => {
     closeOv(); const first = !R.f.news; R.f.news = 1; rsave();
-    if (first) say('林正雄……是我阿公。<br>這個房間裡，怎麼會有我阿公的新聞？');
+    if (first) say('林正雄、王美玉……是我阿公跟阿嬤。<br>這個房間裡，怎麼會有我阿公的新聞？');
     else say(R.f.card ? '報紙上的新娘，就是喜帖上的陳秀蓮。' : '那是我阿公的名字。');
     if (R.f.back && !R.f.linked) setTimeout(() => link('報紙上的新娘叫陳秀蓮。<br>木盒那張照片裡的妹妹，也叫秀蓮。'), first ? 4200 : 3000);
   };
