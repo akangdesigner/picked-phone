@@ -589,7 +589,7 @@ const UHINT = {
   box: ['書桌上的木盒要密碼。阿嬤每年都會記得一個日子。', '去看備忘錄裡的〈阿嬤說的話〉。'],
   back: ['那張老照片的背面，你還沒看。', '再打開木盒，把照片翻過來看背面。'],
   news: ['窗戶上糊的舊報紙，你看過了嗎？', '在有鏡子的那面牆，窗戶上的報紙。'],
-  vm: ['剛剛手機是不是收到一則語音留言？', '打開電話的語音信箱。床後面那張紙第四條寫了，要倒著聽。'],
+  vm: ['剛剛手機是不是收到一則語音留言？', '打開電話的語音信箱看轉錄的字。床後面那張紙第四條寫了，要倒著聽。'],
   brick: ['留言裡說的那個地方，你去找了嗎？', '門那面牆，門的左邊有一塊露出來的紅磚。'],
   yian: ['是不是有人傳 LINE 給你？', '不要回她的訊息。'],
   wip: ['還沒到那一步。', '還沒到那一步。']
@@ -844,8 +844,8 @@ function renderPhone() {
     body = navI('<span class="lk">問候語</span>', '') + `<div class="hd">語音信箱</div><div class="body">${!S.vm ? '<div class="iempty">沒有語音留言</div>' :
       `<div class="vm"><div class="vm-h"><span class="dot${S.vmHeard ? ' off' : ''}"></span><b>+886 9••• ••• 333</b><small>今天 03:33</small></div>
       <div class="vm-p"><button id="vmplay" class="vm-b">▶</button><div class="vm-bar"><i id="vmprog"></i></div><span class="vm-t">0:07</span><button id="vmmore" class="vm-m">⋯</button></div>
-      <div class="vm-menu" id="vmmenu"><button data-v="share">分享</button><button data-v="rev">倒轉播放</button><button data-v="del">刪除</button></div>
-      <p class="vm-tx" id="vmtx">${S.vmHeard ? '「我在門旁邊的牆裡面。」' : '轉錄文字無法使用'}</p></div>`}</div>`;
+      <div class="vm-menu" id="vmmenu"><button data-v="share">分享</button><button data-v="del">刪除</button></div>
+      <p class="vm-tx" id="vmtx">「面裡牆的邊旁門在我」</p><p class="vm-q">語音留言轉錄（信心度低）</p></div>`}</div>`;
   }
   const tabs = [['fav','喜好項目',IS.star],['rec','最近通話',IS.clock],['con','聯絡資訊',IS.user],['key','鍵盤',IS.pad],['vm','語音信箱',IS.vm]];
   el.innerHTML = body + `<nav class="itab">${tabs.map(t => `<button data-p="${t[0]}" class="${ptabP===t[0]?'on':''}">${t[2]}<span>${t[1]}</span></button>`).join('')}</nav>`;
@@ -854,21 +854,20 @@ function renderPhone() {
   const nosim = () => banner(IC.phn, '電話', '通話失敗：網路連線不穩定。', null);
   el.querySelectorAll('.irow.ical').forEach(r => r.onclick = nosim);
   if (ptabP === 'vm' && S.vm) {
-    const play = (rev) => {
+    if (!S.vmHeard) { S.vmHeard = 1; save(); toRoom({a:'heard'}); }
+    const play = () => {
       const pr = $('vmprog'); pr.style.transition = 'none'; pr.style.width = '0'; $('vmtx').textContent = '播放中…';
       requestAnimationFrame(() => { pr.style.transition = 'width 7s linear'; pr.style.width = '100%'; });
       setTimeout(() => {
-        if (!rev) { $('vmtx').textContent = '只聽得到沙沙的雜音，中間好像有人在講話，可是聽不出來在講什麼。'; return; }
-        $('vmtx').textContent = '倒過來聽，聽得出是一個女生的聲音：「我在門旁邊的牆裡面。」';
-        if (!S.vmHeard) { S.vmHeard = 1; save(); toRoom({a:'heard'}); }
+        $('vmtx').textContent = '「面裡牆的邊旁門在我」';
+        banner(IC.phn, '電話', '只聽得到沙沙的雜音，中間好像有人在講話，聽不出來在講什麼。', null);
       }, 7000);
     };
-    $('vmplay').onclick = () => play(false);
+    $('vmplay').onclick = () => play();
     $('vmmore').onclick = () => $('vmmenu').classList.toggle('on');
     el.querySelectorAll('[data-v]').forEach(b => b.onclick = () => {
       $('vmmenu').classList.remove('on');
-      if (b.dataset.v === 'rev') play(true);
-      else banner(IC.phn, '電話', b.dataset.v === 'del' ? '無法刪除這則留言。' : '無法分享這則留言。', null);
+      banner(IC.phn, '電話', b.dataset.v === 'del' ? '無法刪除這則留言。' : '無法分享這則留言。', null);
     });
   }
   if (ptabP === 'key') {
