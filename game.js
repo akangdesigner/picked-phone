@@ -946,16 +946,17 @@ const SETG = [
   [['#8e8e93','⚙︎','一般',''],['#8e8e93','◐','控制中心',''],['#007aff','☀︎','螢幕顯示與亮度',''],['#5856d6','▦','主畫面與 App 資料庫',''],['#32ade6','❀','背景圖片','']],
   [['#34c759','☺︎','面容 ID 與密碼',''],['#007aff','✋︎','隱私權與安全性','']]
 ];
+const DEV = /^(localhost|127\.|192\.168\.)/.test(location.hostname); // 跳關只在本機出現
 function renderSettings() {
   const row = r => `<div class="srow"><span class="sic" style="background:${r[0]}">${r[1]}</span><span class="st">${r[2]}</span>${r[3] === 'tg' ? '<span class="tg"></span>' : `<span class="sv">${r[2] === '電池' ? bat + '%' : r[3]}</span>${IS.chev}`}</div>`;
   $('settings').innerHTML = `<div class="hd">設定</div>${searchI()}<div class="body grp">
     <div class="card"><div class="srow prof"><span class="av big">${iniAv('語')}</span><span class="st"><b>陳語晴</b><small>帳號、雲端、媒體與購買項目</small></span>${IS.chev}</div></div>
     ${SETG.map(g => `<div class="card">${g.map(row).join('')}</div>`).join('')}
-    <div class="gh">試玩（開發用）</div>
-    <div class="card"><button class="srow" data-j="1"><span class="st">跳到第 2 關：她最後去了哪</span>${IS.chev}</button><button class="srow" data-j="2"><span class="st">跳到第 3 關：第一首籤詩</span>${IS.chev}</button><button class="srow" id="reset"><span class="st" style="color:#ff3b30">重新開始</span></button></div>
+    ${DEV ? `<div class="gh">試玩（開發用）</div>
+    <div class="card"><button class="srow" data-j="1"><span class="st">跳到第 2 關：她最後去了哪</span>${IS.chev}</button><button class="srow" data-j="2"><span class="st">跳到第 3 關：第一首籤詩</span>${IS.chev}</button><button class="srow" id="reset"><span class="st" style="color:#ff3b30">重新開始</span></button></div>` : ''}
     <div class="gf">語晴的手機・iOS 風格模擬</div></div>`;
   $('settings').querySelectorAll('[data-j]').forEach(b => b.onclick = () => { S.stage = +b.dataset.j; save(); banner(IC.set, '試玩跳關', '已跳到第 ' + (S.stage + 1) + ' 關', null); renderHome(); go('home'); });
-  $('reset').onclick = () => { try { localStorage.removeItem(KEY); localStorage.removeItem('picked-room-v1'); sessionStorage.clear(); } catch(e) {} (IN_ROOM ? top : window).location.reload(); };
+  if (DEV) $('reset').onclick = () => { try { localStorage.removeItem(KEY); localStorage.removeItem('picked-room-v1'); sessionStorage.clear(); } catch(e) {} (IN_ROOM ? top : window).location.reload(); };
   const tg = $('settings').querySelector('.tg'); tg.onclick = () => tg.classList.toggle('on');
 }
 

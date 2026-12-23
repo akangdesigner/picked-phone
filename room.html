@@ -3,7 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<title>喜房（密室試玩）</title>
+<title>撿到的手機｜第一章</title>
+<meta name="description" content="醒來的時候，枕頭旁邊有一支不是你的手機。怪談解謎網頁遊戲，第一章開放試玩。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="撿到的手機｜怪談解謎網頁遊戲">
+<meta property="og:description" content="醒來的時候，枕頭旁邊有一支不是你的手機。第一章開放試玩。">
+<meta property="og:image" content="https://akangdesigner.github.io/picked-phone/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;background:#000;overflow:hidden;font-family:-apple-system,"PingFang TC","Noto Sans TC",sans-serif;color:#eee;user-select:none;-webkit-user-select:none}
@@ -107,6 +114,13 @@ body.cam #ph{display:none}
 .op-b p{transform:rotate(-2deg)}.op-s{font-size:14px;margin-top:30px;opacity:.75;line-height:1.8}
 .op-tip{font-size:12px;color:#888;margin-top:12px}
 #nt{background:#000;text-align:center}
+/* 直式手機：牆面底部讓出道具列的高度，門縫、抽屜才不會被蓋住 */
+@media (orientation:portrait){#view{bottom:calc(80px + env(safe-area-inset-bottom))!important;height:auto!important}}
+.che{display:flex;flex-direction:column;align-items:center;animation:fin 1.5s}
+.che h2{font-family:"Noto Serif TC","Songti TC",serif;font-size:28px;letter-spacing:.25em;color:#e9d2c2;font-weight:700;margin:0 0 10px;padding-left:.25em}
+.che p{color:#a89a92;font-size:14px;margin:0 0 14px}
+.che .ovx{width:200px;margin-top:12px;text-align:center;text-decoration:none;box-sizing:border-box}
+.tt .chp{margin-top:14px;font-size:13px;opacity:.7}
 .nt1{font-size:16px;letter-spacing:.2em;color:#ddd;animation:fin 1.5s}
 .nt2{font-size:64px;font-family:Georgia,serif;color:#b3122c;letter-spacing:.1em;animation:fin 1.5s}
 .nt3{font-size:13px;color:#999;margin-top:10px;animation:fin 2s}
@@ -172,6 +186,7 @@ body.torch .scrawl.blk{opacity:1;filter:blur(.4px)}
 #ov .cnav button{background:none;border:0;color:#ddd;font-size:26px;padding:0 10px;cursor:pointer}
 #ov .itxt{margin-top:18px;font-size:15px;line-height:1.8;text-align:center;color:#ddd}
 #inv{position:fixed;right:58px;bottom:calc(14px + env(safe-area-inset-bottom));height:60px;padding:6px 52px 6px 6px;border-radius:16px;background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.15);display:flex;gap:6px;align-items:center;z-index:6;transition:opacity .3s}
+#inv{max-width:calc(100vw - 68px);overflow-x:auto;scrollbar-width:none}#inv::-webkit-scrollbar{display:none}#inv .it{flex:0 0 46px}
 #inv:empty{padding:0;width:96px}
 #inv .it{width:46px;height:46px;border-radius:10px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;cursor:pointer;overflow:hidden}
 #inv .it img{width:82%}#inv .it img.pic{width:100%;height:100%;object-fit:cover;filter:grayscale(1) brightness(.8)}
@@ -225,7 +240,7 @@ body.hold #mbtn,body.cam #mbtn{display:none}
 <div id="bad"></div>
 <div id="ph" aria-label="拿出手機"></div>
 <div id="tind">🔦 關閉手電筒</div>
-<div id="hold"><div id="down">點旁邊放下手機</div><div id="case"><iframe id="phf" src="index.html?room=1&v=8" title="手機"></iframe></div></div>
+<div id="hold"><div id="down">點旁邊放下手機</div><div id="case"><iframe id="phf" src="index.html?room=1&v=10" title="手機"></iframe></div></div>
 <script>
 (() => {
 const $ = id => document.getElementById(id);
@@ -626,10 +641,14 @@ function silent() {
   setTimeout(() => say('門外安靜了很久。<br>然後她很輕很輕地說：「你怎麼沒有來。」'), 3500);
   setTimeout(() => phf.contentWindow.postMessage({pp:1, a:'yian2'}, '*'), 8000);
 }
+// 第一章結尾：門打開（溪邊是第二章）
 function toBeContinued() {
-  const o = $('nt'); o.className = 'on';
-  o.innerHTML = '<p class="nt3" style="opacity:.6">第三段製作中</p><button class="ovx" id="ntx">留在房間</button>';
-  $('ntx').onclick = () => { o.className = ''; };
+  R.f.ch1 = 1; rsave(); hideSay();
+  beat(['門後面不是走廊。', '是一條溪邊的路，遠遠的地方有一座石橋。', '橋上，好像站著一個人。'], () => {
+    const o = $('nt'); o.className = 'on ch1';
+    o.innerHTML = '<div class="che"><h2>第一章　完</h2><p>第二章還在製作中</p><button class="ovx" id="ntx">回到房間</button><a class="ovx" href="https://17kuku.aiqkangber.com/">玩其他遊戲</a></div>';
+    $('ntx').onclick = () => { o.className = ''; o.innerHTML = ''; };
+  });
 }
 // 認出報紙上的新娘就是秀蓮 → 時鐘動、語音留言進來
 function link(t) { R.f.linked = 1; rsave(); say(t); check(); }
@@ -767,7 +786,7 @@ function confirmNew(back) {
 function titleScreen() {
   const t = $('title'); t.className = 'on';
   const anySlot = slots().some(Boolean);
-  t.innerHTML = `<div class="tt"><h1>撿到的手機</h1><p>醒來的時候，枕頭旁邊有一支不是你的手機。</p></div><div class="tb">
+  t.innerHTML = `<div class="tt"><h1>撿到的手機</h1><p>醒來的時候，枕頭旁邊有一支不是你的手機。</p><p class="chp">第一章　試玩版</p></div><div class="tb">
     ${hasSave() ? `<button data-t="go">繼續遊戲<small>${label(R, getJ(PK))}</small></button>` : ''}
     <button data-t="new">新遊戲</button>${anySlot ? '<button data-t="load">讀取進度</button>' : ''}</div>`;
   t.querySelectorAll('[data-t]').forEach(b => b.onclick = () => {
